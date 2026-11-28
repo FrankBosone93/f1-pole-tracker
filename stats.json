@@ -1,6 +1,6 @@
 {
   "year": 2026,
-  "updatedAt": "2026-11-28T23:38:18.091Z",
+  "updatedAt": "2026-11-28T23:47:37.822Z",
   "lastGp": {
     "round": 21,
     "circuit": "Las Vegas",
@@ -333,7 +333,7 @@
         "team": "Alpine",
         "a": "Pierre Gasly",
         "b": "Franco Colapinto",
-        "aAhead": 16,
+        "aAhead": 17,
         "bAhead": 5
       },
       {
@@ -341,27 +341,27 @@
         "a": "Nico Hulkenberg",
         "b": "Gabriel Bortoleto",
         "aAhead": 12,
-        "bAhead": 9
+        "bAhead": 10
       },
       {
         "team": "Cadillac",
         "a": "Sergio Pérez",
         "b": "Valtteri Bottas",
         "aAhead": 12,
-        "bAhead": 9
+        "bAhead": 10
       },
       {
         "team": "Ferrari",
         "a": "Charles Leclerc",
         "b": "Lewis Hamilton",
-        "aAhead": 12,
+        "aAhead": 13,
         "bAhead": 9
       },
       {
         "team": "McLaren",
         "a": "Lando Norris",
         "b": "Oscar Piastri",
-        "aAhead": 14,
+        "aAhead": 15,
         "bAhead": 7
       },
       {
@@ -369,20 +369,20 @@
         "a": "Andrea Kimi Antonelli",
         "b": "George Russell",
         "aAhead": 12,
-        "bAhead": 9
+        "bAhead": 10
       },
       {
         "team": "Williams",
         "a": "Carlos Sainz",
         "b": "Alex Albon",
-        "aAhead": 16,
+        "aAhead": 17,
         "bAhead": 4
       },
       {
         "team": "Aston Martin",
         "a": "Fernando Alonso",
         "b": "Lance Stroll",
-        "aAhead": 17,
+        "aAhead": 18,
         "bAhead": 2
       },
       {
@@ -390,7 +390,14 @@
         "a": "Liam Lawson",
         "b": "Arvid Lindblad",
         "aAhead": 10,
-        "bAhead": 8
+        "bAhead": 9
+      },
+      {
+        "team": "Red Bull",
+        "a": "Max Verstappen",
+        "b": "Isack Hadjar",
+        "aAhead": 13,
+        "bAhead": 5
       },
       {
         "team": "Haas",
@@ -400,11 +407,11 @@
         "bAhead": 4
       },
       {
-        "team": "Red Bull",
-        "a": "Max Verstappen",
-        "b": "Isack Hadjar",
-        "aAhead": 13,
-        "bAhead": 4
+        "team": "Haas",
+        "a": "Oliver Bearman",
+        "b": "Rafael Câmara",
+        "aAhead": 2,
+        "bAhead": 1
       },
       {
         "team": "RB",
@@ -419,13 +426,6 @@
         "b": "Liam Lawson",
         "aAhead": 3,
         "bAhead": 0
-      },
-      {
-        "team": "Haas",
-        "a": "Oliver Bearman",
-        "b": "Rafael Câmara",
-        "aAhead": 1,
-        "bAhead": 1
       },
       {
         "team": "Haas",
