@@ -1,5 +1,5 @@
 {
-  "ok": true,
-  "lastRun": "2026-11-28T23:47:13.617Z",
-  "error": null
+  "ok": false,
+  "lastRun": "2026-11-29T15:43:56.254Z",
+  "error": "HTTP 401 per https://api.openf1.org/v1/sessions?year=2023"
 }
