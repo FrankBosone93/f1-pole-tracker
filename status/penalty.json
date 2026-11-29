@@ -1,5 +1,5 @@
 {
-  "ok": true,
-  "lastRun": "2026-11-23T18:42:53.305Z",
-  "error": null
+  "ok": false,
+  "lastRun": "2026-11-29T18:11:28.986Z",
+  "error": "HTTP 403 per https://api.jolpi.ca/ergast/f1/2025.json?limit=100&offset=0"
 }
