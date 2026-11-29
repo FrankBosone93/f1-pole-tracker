@@ -1,15 +1,8 @@
 {
   "source": "Open-Meteo",
-  "updatedAt": "2026-11-29T07:53:35.666Z",
+  "updatedAt": "2026-11-29T18:12:31.524Z",
   "season": 2026,
-  "round": 22,
-  "circuit": "Qatar (Lusail)",
-  "sessions": {
-    "race": {
-      "rain": 0,
-      "temp": 25,
-      "icon": "☁️",
-      "sky": "Coperto"
-    }
-  }
+  "round": null,
+  "circuit": null,
+  "sessions": {}
 }
