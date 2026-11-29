@@ -1,6 +1,6 @@
 {
   "year": 2026,
-  "updatedAt": "2026-11-28T23:47:37.822Z",
+  "updatedAt": "2026-11-29T02:57:55.383Z",
   "lastGp": {
     "round": 21,
     "circuit": "Las Vegas",
@@ -1278,9 +1278,9 @@
       }
     ],
     "story": {
-      "text": "Andrea Kimi Antonelli ha dominato il 2026. George Russell aveva aperto da leader vincendo a Melbourne, ma dopo Suzuka Antonelli è passato in testa e non l'ha più lasciata, arrivando a 156 punti dopo Monaco con 66 di vantaggio. La vittoria più spettacolare è arrivata a Monza, partendo 19° e recuperando 18 posizioni. Il titolo si è deciso a Città del Messico, gara 19, con 4 gare d'anticipo: per lui 9 vittorie, 16 podi e 8 pole.\n\nLa Mercedes ha chiuso il mondiale costruttori a Interlagos con 3 gare d'anticipo, forte di 12 vittorie e 13 pole. Nella seconda metà è cresciuta la Red Bull di Max Verstappen, vincitore a Sepang, Singapore, Città del Messico e Las Vegas e secondo a Interlagos partendo 21°. Tra le sorprese ci sono la pole di Pierre Gasly con l'Alpine a Monza e il terzo posto di Oscar Piastri a Las Vegas dal 17° posto. In qualifica i duelli più netti sono stati quelli di Fernando Alonso su Lance Stroll (17-2) e di Carlos Sainz su Alex Albon (16-4).\n\nMancano 2 gare, a partire dal Qatar (Lusail). Resta da decidere la piazza d'onore: Verstappen è secondo con 304 punti, davanti a Lewis Hamilton con 267 e a George Russell e Lando Norris, appaiati a 264. Tra i costruttori la Ferrari, con 517 punti, precede la Red Bull, ferma a 440.",
+      "text": "La stagione 2026 ha avuto un padrone: Andrea Kimi Antonelli. George Russell ha guidato il Mondiale dopo Melbourne e Shanghai, ma da Suzuka la vetta è passata ad Antonelli, che non l'ha più lasciata. Con 9 vittorie, 16 podi e 8 pole, ha chiuso i conti a Città del Messico con 4 gare d'anticipo. Mercedes ha conquistato il titolo costruttori a Interlagos, con 3 gare d'anticipo, forte di 12 vittorie.\n\nNella seconda parte è risalito Max Verstappen. Ha vinto a Sepang, Singapore, Città del Messico e Las Vegas ed è arrivato secondo a Interlagos partendo 21°, salendo fino al secondo posto con 304 punti. Ferrari ha vinto con Lewis Hamilton a Barcellona e con Charles Leclerc a Silverstone, mentre Lando Norris ha firmato tre successi con la McLaren. A Monza Pierre Gasly ha portato l'Alpine in pole, ma ha vinto Antonelli partendo 19°. In qualifica i duelli più netti sono stati quelli di Fernando Alonso su Lance Stroll (18-2), di Gasly su Franco Colapinto (17-5) e di Carlos Sainz su Alex Albon (17-4).\n\nMancano 2 gare, a partire dal Qatar (Lusail). Verstappen deve difendere il secondo posto da Hamilton, a 267 punti, e da Russell e Norris, entrambi a 264. Tra i costruttori Ferrari, con 517 punti, precede Red Bull, ferma a 440.",
       "model": "claude-opus-5-5",
-      "hash": "29ebd68b2fcbbf31",
+      "hash": "b246fcd70a068849",
       "round": 21,
       "circuit": "Las Vegas"
     }
