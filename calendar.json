@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "updatedAt": "2026-11-28T23:50:47.463Z",
+  "updatedAt": "2026-11-30T00:36:07.992Z",
   "races": [
     {
       "round": 1,
@@ -8795,7 +8795,10 @@
       "raceName": "Qatar Grand Prix",
       "date": "2026-11-29",
       "weekendStart": "2026-11-27",
-      "winner": null,
+      "winner": {
+        "driver": "Andrea Kimi Antonelli",
+        "team": "Mercedes"
+      },
       "schedule": {
         "fp1": {
           "date": "2026-11-27",
@@ -8821,408 +8824,9 @@
         }
       },
       "results": {
-        "fp1": [
-          {
-            "position": 1,
-            "driver": "Andrea Kimi Antonelli",
-            "team": "Mercedes",
-            "time": "1:23.217"
-          },
-          {
-            "position": 2,
-            "driver": "George Russell",
-            "team": "Mercedes",
-            "time": "1:23.724"
-          },
-          {
-            "position": 3,
-            "driver": "Isack Hadjar",
-            "team": "Red Bull",
-            "time": "1:23.878"
-          },
-          {
-            "position": 4,
-            "driver": "Lando Norris",
-            "team": "McLaren",
-            "time": "1:24.067"
-          },
-          {
-            "position": 5,
-            "driver": "Oscar Piastri",
-            "team": "McLaren",
-            "time": "1:24.077"
-          },
-          {
-            "position": 6,
-            "driver": "Max Verstappen",
-            "team": "Red Bull",
-            "time": "1:24.133"
-          },
-          {
-            "position": 7,
-            "driver": "Charles Leclerc",
-            "team": "Ferrari",
-            "time": "1:24.473"
-          },
-          {
-            "position": 8,
-            "driver": "Lewis Hamilton",
-            "team": "Ferrari",
-            "time": "1:24.575"
-          },
-          {
-            "position": 9,
-            "driver": "Arvid Lindblad",
-            "team": "RB",
-            "time": "1:24.601"
-          },
-          {
-            "position": 10,
-            "driver": "Pierre Gasly",
-            "team": "Alpine",
-            "time": "1:24.874"
-          },
-          {
-            "position": 11,
-            "driver": "Gabriel Bortoleto",
-            "team": "Audi",
-            "time": "1:25.053"
-          },
-          {
-            "position": 12,
-            "driver": "Franco Colapinto",
-            "team": "Alpine",
-            "time": "1:25.409"
-          },
-          {
-            "position": 13,
-            "driver": "Nico Hulkenberg",
-            "team": "Audi",
-            "time": "1:25.437"
-          },
-          {
-            "position": 14,
-            "driver": "Liam Lawson",
-            "team": "RB",
-            "time": "1:25.593"
-          },
-          {
-            "position": 15,
-            "driver": "Rafael Câmara",
-            "team": "Haas",
-            "time": "1:25.685"
-          },
-          {
-            "position": 16,
-            "driver": "Alex Albon",
-            "team": "Williams",
-            "time": "1:25.692"
-          },
-          {
-            "position": 17,
-            "driver": "Oliver Bearman",
-            "team": "Haas",
-            "time": "1:25.766"
-          },
-          {
-            "position": 18,
-            "driver": "Carlos Sainz",
-            "team": "Williams",
-            "time": "1:25.992"
-          },
-          {
-            "position": 19,
-            "driver": "Jak Crawford",
-            "team": "Aston Martin",
-            "time": "1:26.306"
-          },
-          {
-            "position": 20,
-            "driver": "Lance Stroll",
-            "team": "Aston Martin",
-            "time": "1:26.416"
-          },
-          {
-            "position": 21,
-            "driver": "Sergio Pérez",
-            "team": "Cadillac",
-            "time": "1:26.686"
-          },
-          {
-            "position": 22,
-            "driver": "Valtteri Bottas",
-            "team": "Cadillac",
-            "time": "1:26.909"
-          }
-        ],
-        "fp2": [
-          {
-            "position": 1,
-            "driver": "Andrea Kimi Antonelli",
-            "team": "Mercedes",
-            "time": "1:23.077"
-          },
-          {
-            "position": 2,
-            "driver": "George Russell",
-            "team": "Mercedes",
-            "time": "1:23.204"
-          },
-          {
-            "position": 3,
-            "driver": "Lando Norris",
-            "team": "McLaren",
-            "time": "1:23.522"
-          },
-          {
-            "position": 4,
-            "driver": "Oscar Piastri",
-            "team": "McLaren",
-            "time": "1:23.549"
-          },
-          {
-            "position": 5,
-            "driver": "Max Verstappen",
-            "team": "Red Bull",
-            "time": "1:23.576"
-          },
-          {
-            "position": 6,
-            "driver": "Isack Hadjar",
-            "team": "Red Bull",
-            "time": "1:23.583"
-          },
-          {
-            "position": 7,
-            "driver": "Charles Leclerc",
-            "team": "Ferrari",
-            "time": "1:24.099"
-          },
-          {
-            "position": 8,
-            "driver": "Lewis Hamilton",
-            "team": "Ferrari",
-            "time": "1:24.216"
-          },
-          {
-            "position": 9,
-            "driver": "Liam Lawson",
-            "team": "RB",
-            "time": "1:24.425"
-          },
-          {
-            "position": 10,
-            "driver": "Arvid Lindblad",
-            "team": "RB",
-            "time": "1:24.547"
-          },
-          {
-            "position": 11,
-            "driver": "Gabriel Bortoleto",
-            "team": "Audi",
-            "time": "1:24.614"
-          },
-          {
-            "position": 12,
-            "driver": "Pierre Gasly",
-            "team": "Alpine",
-            "time": "1:24.764"
-          },
-          {
-            "position": 13,
-            "driver": "Nico Hulkenberg",
-            "team": "Audi",
-            "time": "1:24.871"
-          },
-          {
-            "position": 14,
-            "driver": "Alex Albon",
-            "team": "Williams",
-            "time": "1:25.276"
-          },
-          {
-            "position": 15,
-            "driver": "Franco Colapinto",
-            "team": "Alpine",
-            "time": "1:25.733"
-          },
-          {
-            "position": 16,
-            "driver": "Carlos Sainz",
-            "team": "Williams",
-            "time": "1:25.839"
-          },
-          {
-            "position": 17,
-            "driver": "Rafael Câmara",
-            "team": "Haas",
-            "time": "1:25.962"
-          },
-          {
-            "position": 18,
-            "driver": "Oliver Bearman",
-            "team": "Haas",
-            "time": "1:25.996"
-          },
-          {
-            "position": 19,
-            "driver": "Fernando Alonso",
-            "team": "Aston Martin",
-            "time": "1:26.046"
-          },
-          {
-            "position": 20,
-            "driver": "Lance Stroll",
-            "team": "Aston Martin",
-            "time": "1:26.648"
-          },
-          {
-            "position": 21,
-            "driver": "Valtteri Bottas",
-            "team": "Cadillac",
-            "time": "1:27.394"
-          },
-          {
-            "position": 22,
-            "driver": "Sergio Pérez",
-            "team": "Cadillac",
-            "time": "1:27.511"
-          }
-        ],
-        "fp3": [
-          {
-            "position": 1,
-            "driver": "Andrea Kimi Antonelli",
-            "team": "Mercedes",
-            "time": "1:22.400"
-          },
-          {
-            "position": 2,
-            "driver": "George Russell",
-            "team": "Mercedes",
-            "time": "1:22.649"
-          },
-          {
-            "position": 3,
-            "driver": "Max Verstappen",
-            "team": "Red Bull",
-            "time": "1:22.910"
-          },
-          {
-            "position": 4,
-            "driver": "Isack Hadjar",
-            "team": "Red Bull",
-            "time": "1:23.087"
-          },
-          {
-            "position": 5,
-            "driver": "Charles Leclerc",
-            "team": "Ferrari",
-            "time": "1:23.208"
-          },
-          {
-            "position": 6,
-            "driver": "Lando Norris",
-            "team": "McLaren",
-            "time": "1:23.268"
-          },
-          {
-            "position": 7,
-            "driver": "Oscar Piastri",
-            "team": "McLaren",
-            "time": "1:23.289"
-          },
-          {
-            "position": 8,
-            "driver": "Arvid Lindblad",
-            "team": "RB",
-            "time": "1:23.651"
-          },
-          {
-            "position": 9,
-            "driver": "Lewis Hamilton",
-            "team": "Ferrari",
-            "time": "1:23.776"
-          },
-          {
-            "position": 10,
-            "driver": "Liam Lawson",
-            "team": "RB",
-            "time": "1:24.059"
-          },
-          {
-            "position": 11,
-            "driver": "Nico Hulkenberg",
-            "team": "Audi",
-            "time": "1:24.197"
-          },
-          {
-            "position": 12,
-            "driver": "Gabriel Bortoleto",
-            "team": "Audi",
-            "time": "1:24.231"
-          },
-          {
-            "position": 13,
-            "driver": "Oliver Bearman",
-            "team": "Haas",
-            "time": "1:24.343"
-          },
-          {
-            "position": 14,
-            "driver": "Pierre Gasly",
-            "team": "Alpine",
-            "time": "1:24.381"
-          },
-          {
-            "position": 15,
-            "driver": "Rafael Câmara",
-            "team": "Haas",
-            "time": "1:24.630"
-          },
-          {
-            "position": 16,
-            "driver": "Franco Colapinto",
-            "team": "Alpine",
-            "time": "1:24.638"
-          },
-          {
-            "position": 17,
-            "driver": "Fernando Alonso",
-            "team": "Aston Martin",
-            "time": "1:25.096"
-          },
-          {
-            "position": 18,
-            "driver": "Carlos Sainz",
-            "team": "Williams",
-            "time": "1:25.177"
-          },
-          {
-            "position": 19,
-            "driver": "Alex Albon",
-            "team": "Williams",
-            "time": "1:25.321"
-          },
-          {
-            "position": 20,
-            "driver": "Lance Stroll",
-            "team": "Aston Martin",
-            "time": "1:25.765"
-          },
-          {
-            "position": 21,
-            "driver": "Valtteri Bottas",
-            "team": "Cadillac",
-            "time": "1:26.257"
-          },
-          {
-            "position": 22,
-            "driver": "Sergio Pérez",
-            "team": "Cadillac",
-            "time": "1:26.906"
-          }
-        ],
+        "fp1": null,
+        "fp2": null,
+        "fp3": null,
         "sprintQualy": null,
         "sprintRace": null,
         "qualy": [
@@ -9360,8 +8964,164 @@
             "time": "1:25.799"
           }
         ],
-        "race": null
+        "race": [
+          {
+            "position": 1,
+            "driver": "Andrea Kimi Antonelli",
+            "team": "Mercedes",
+            "time": "1:23:58.209",
+            "retired": null
+          },
+          {
+            "position": 2,
+            "driver": "George Russell",
+            "team": "Mercedes",
+            "time": "+31.476",
+            "retired": null
+          },
+          {
+            "position": 3,
+            "driver": "Oscar Piastri",
+            "team": "McLaren",
+            "time": "+33.017",
+            "retired": null
+          },
+          {
+            "position": 4,
+            "driver": "Max Verstappen",
+            "team": "Red Bull",
+            "time": "+34.254",
+            "retired": null
+          },
+          {
+            "position": 5,
+            "driver": "Lando Norris",
+            "team": "McLaren",
+            "time": "+39.131",
+            "retired": null
+          },
+          {
+            "position": 6,
+            "driver": "Lewis Hamilton",
+            "team": "Ferrari",
+            "time": "+57.518",
+            "retired": null
+          },
+          {
+            "position": 7,
+            "driver": "Charles Leclerc",
+            "team": "Ferrari",
+            "time": "+58.001",
+            "retired": null
+          },
+          {
+            "position": 8,
+            "driver": "Isack Hadjar",
+            "team": "Red Bull",
+            "time": "+59.323",
+            "retired": null
+          },
+          {
+            "position": 9,
+            "driver": "Liam Lawson",
+            "team": "RB",
+            "time": "+1 giro",
+            "retired": null
+          },
+          {
+            "position": 10,
+            "driver": "Gabriel Bortoleto",
+            "team": "Audi",
+            "time": "+1 giro",
+            "retired": null
+          },
+          {
+            "position": 11,
+            "driver": "Oliver Bearman",
+            "team": "Haas",
+            "time": "+1 giro",
+            "retired": null
+          },
+          {
+            "position": 12,
+            "driver": "Nico Hulkenberg",
+            "team": "Audi",
+            "time": "+1 giro",
+            "retired": null
+          },
+          {
+            "position": 13,
+            "driver": "Franco Colapinto",
+            "team": "Alpine",
+            "time": "+1 giro",
+            "retired": null
+          },
+          {
+            "position": 14,
+            "driver": "Pierre Gasly",
+            "team": "Alpine",
+            "time": "+1 giro",
+            "retired": null
+          },
+          {
+            "position": 15,
+            "driver": "Carlos Sainz",
+            "team": "Williams",
+            "time": "+1 giro",
+            "retired": null
+          },
+          {
+            "position": 16,
+            "driver": "Rafael Câmara",
+            "team": "Haas",
+            "time": "+1 giro",
+            "retired": null
+          },
+          {
+            "position": 17,
+            "driver": "Alex Albon",
+            "team": "Williams",
+            "time": "+2 giri",
+            "retired": null
+          },
+          {
+            "position": 18,
+            "driver": "Sergio Pérez",
+            "team": "Cadillac",
+            "time": "+2 giri",
+            "retired": null
+          },
+          {
+            "position": 19,
+            "driver": "Valtteri Bottas",
+            "team": "Cadillac",
+            "time": "+3 giri",
+            "retired": null
+          },
+          {
+            "position": 20,
+            "driver": "Fernando Alonso",
+            "team": "Aston Martin",
+            "time": null,
+            "retired": "Ritirato"
+          },
+          {
+            "position": 21,
+            "driver": "Lance Stroll",
+            "team": "Aston Martin",
+            "time": null,
+            "retired": "Ritirato"
+          },
+          {
+            "position": 22,
+            "driver": "Arvid Lindblad",
+            "team": "RB",
+            "time": null,
+            "retired": "Ritirato"
+          }
+        ]
       },
+      "raceSource": "openf1",
       "qualySource": "openf1"
     },
     {
