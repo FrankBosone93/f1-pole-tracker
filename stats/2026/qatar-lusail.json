@@ -1,0 +1,116 @@
+{
+  "round": 22,
+  "circuit": "Qatar (Lusail)",
+  "date": "2026-11-29",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:21.695**: 2,308 s più lenta della pole 2025 (Oscar Piastri), prima stagione qui con le regole 2026."
+    },
+    {
+      "icon": "🏁",
+      "text": "**George Russell**, autore della pole, chiude 2°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Andrea Kimi Antonelli** vince partendo 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Sergio Pérez, da 22° a 18° (+4)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Isack Hadjar, da 5° a 8° (-3)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta Mercedes**: Antonelli davanti a Russell."
+    },
+    {
+      "icon": "🔒",
+      "text": "**Prima fila** tutta Mercedes."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Andrea Kimi Antonelli in 1:25.407 (giro 37)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Andrea Kimi Antonelli** ha vinto con 2 soste (Medium → Hard → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (19 piloti su 19 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 327 km/h (2025: 327 km/h)."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Andrea Kimi Antonelli** è già Campione del Mondo 2026: titolo deciso a Città del Messico, con 4 gare d'anticipo."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Mercedes** è già Campione del Mondo Costruttori 2026: titolo deciso a Interlagos, con 3 gare d'anticipo."
+    }
+  ],
+  "standings": {
+    "drivers": [
+      {
+        "position": 1,
+        "driver": "Andrea Kimi Antonelli",
+        "points": 427
+      },
+      {
+        "position": 2,
+        "driver": "Max Verstappen",
+        "points": 316
+      },
+      {
+        "position": 3,
+        "driver": "George Russell",
+        "points": 282
+      },
+      {
+        "position": 4,
+        "driver": "Lewis Hamilton",
+        "points": 275
+      },
+      {
+        "position": 5,
+        "driver": "Lando Norris",
+        "points": 274
+      }
+    ],
+    "constructors": [
+      {
+        "position": 1,
+        "team": "Mercedes",
+        "points": 709
+      },
+      {
+        "position": 2,
+        "team": "Ferrari",
+        "points": 531
+      }
+    ]
+  },
+  "raceControl": [
+    {
+      "giro": 11,
+      "messaggio": "VSC DEPLOYED"
+    },
+    {
+      "giro": 12,
+      "messaggio": "VSC ENDING"
+    }
+  ],
+  "storyStatus": "complete",
+  "story": {
+    "text": "Andrea Kimi Antonelli vince in Qatar partendo 2° e firma la doppietta Mercedes, chiudendo con 31,476 s di margine su George Russell, pilota in pole. Completa il podio Oscar Piastri a 33,017 s, davanti a Max Verstappen, risalito dalla sesta casella al quarto posto. Antonelli, già Campione del Mondo, firma anche il giro più veloce in 1:25.407 e vince con 2 soste, la strategia usata da tutti i classificati. Nel mondiale sale a 427 punti, con Verstappen secondo a 316 e Russell terzo a 282.",
+    "model": "claude-opus-5-5",
+    "hash": "6a52d64e2420f8b5"
+  }
+}
