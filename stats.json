@@ -1,6 +1,6 @@
 {
   "year": 2026,
-  "updatedAt": "2026-12-05T17:23:32.001Z",
+  "updatedAt": "2026-12-05T23:59:14.654Z",
   "lastGp": {
     "round": 22,
     "circuit": "Qatar (Lusail)",
@@ -342,14 +342,14 @@
         "team": "Alpine",
         "a": "Pierre Gasly",
         "b": "Franco Colapinto",
-        "aAhead": 17,
+        "aAhead": 18,
         "bAhead": 5
       },
       {
         "team": "Audi",
         "a": "Nico Hulkenberg",
         "b": "Gabriel Bortoleto",
-        "aAhead": 12,
+        "aAhead": 13,
         "bAhead": 10
       },
       {
@@ -357,56 +357,56 @@
         "a": "Sergio Pérez",
         "b": "Valtteri Bottas",
         "aAhead": 12,
-        "bAhead": 10
+        "bAhead": 11
       },
       {
         "team": "Ferrari",
         "a": "Charles Leclerc",
         "b": "Lewis Hamilton",
         "aAhead": 13,
-        "bAhead": 9
+        "bAhead": 10
       },
       {
         "team": "McLaren",
         "a": "Lando Norris",
         "b": "Oscar Piastri",
         "aAhead": 15,
-        "bAhead": 7
+        "bAhead": 8
       },
       {
         "team": "Mercedes",
         "a": "Andrea Kimi Antonelli",
         "b": "George Russell",
-        "aAhead": 12,
+        "aAhead": 13,
         "bAhead": 10
       },
       {
         "team": "Williams",
         "a": "Carlos Sainz",
         "b": "Alex Albon",
-        "aAhead": 17,
+        "aAhead": 18,
         "bAhead": 4
       },
       {
         "team": "Aston Martin",
         "a": "Fernando Alonso",
         "b": "Lance Stroll",
-        "aAhead": 18,
+        "aAhead": 19,
         "bAhead": 2
       },
       {
         "team": "RB",
-        "a": "Liam Lawson",
-        "b": "Arvid Lindblad",
+        "a": "Arvid Lindblad",
+        "b": "Liam Lawson",
         "aAhead": 10,
-        "bAhead": 9
+        "bAhead": 10
       },
       {
         "team": "Red Bull",
         "a": "Max Verstappen",
         "b": "Isack Hadjar",
         "aAhead": 13,
-        "bAhead": 5
+        "bAhead": 6
       },
       {
         "team": "Haas",
@@ -419,7 +419,7 @@
         "team": "Haas",
         "a": "Oliver Bearman",
         "b": "Rafael Câmara",
-        "aAhead": 2,
+        "aAhead": 3,
         "bAhead": 1
       },
       {
