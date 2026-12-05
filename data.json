@@ -1223,5 +1223,14 @@
     "timeStr": "1:21.695",
     "seconds": 81.695,
     "weather": "🌙 Notturno Sereno"
+  },
+  {
+    "year": 2026,
+    "circuit": "Abu Dhabi (Yas Marina)",
+    "driver": "Isack Hadjar",
+    "team": "Red Bull",
+    "timeStr": "1:23.956",
+    "seconds": 83.956,
+    "weather": "🌙 Notturno Sereno"
   }
 ]
