@@ -1,54 +1,46 @@
 {
   "year": 2026,
-  "updatedAt": "2026-12-05T23:59:14.654Z",
+  "updatedAt": "2026-12-06T17:22:25.520Z",
   "lastGp": {
-    "round": 22,
-    "circuit": "Qatar (Lusail)",
-    "date": "2026-11-29",
+    "round": 23,
+    "circuit": "Abu Dhabi (Yas Marina)",
+    "date": "2026-12-06",
     "facts": [
       {
         "icon": "⏱️",
-        "text": "**Pole 1:21.695**: 2,308 s più lenta della pole 2025 (Oscar Piastri), prima stagione qui con le regole 2026."
+        "text": "**Pole 1:23.956**: 1,749 s più lenta della pole 2025 (Max Verstappen), prima stagione qui con le regole 2026."
       },
       {
         "icon": "🏁",
-        "text": "**George Russell**, autore della pole, chiude 2°."
+        "text": "**Isack Hadjar**, autore della pole, chiude 8°."
       },
       {
         "icon": "🚀",
-        "text": "**Andrea Kimi Antonelli** vince partendo 2°."
+        "text": "**Max Verstappen** vince partendo 4°."
       },
       {
         "icon": "📈",
-        "text": "**Più posizioni guadagnate**: Sergio Pérez, da 22° a 18° (+4)."
+        "text": "**Più posizioni guadagnate**: Oliver Bearman, da 14° a 10° (+4)."
       },
       {
         "icon": "📉",
-        "text": "**Più posizioni perse**: Isack Hadjar, da 5° a 8° (-3)."
-      },
-      {
-        "icon": "🤝",
-        "text": "**Doppietta Mercedes**: Antonelli davanti a Russell."
-      },
-      {
-        "icon": "🔒",
-        "text": "**Prima fila** tutta Mercedes."
+        "text": "**Più posizioni perse**: Isack Hadjar, da 1° a 8° (-7)."
       },
       {
         "icon": "⚡",
-        "text": "**Giro più veloce**: Andrea Kimi Antonelli in 1:25.407 (giro 37)."
+        "text": "**Giro più veloce**: Max Verstappen in 1:27.335 (giro 36)."
       },
       {
         "icon": "🛞",
-        "text": "**Andrea Kimi Antonelli** ha vinto con 2 soste (Medium → Hard → Hard)."
+        "text": "**Max Verstappen** ha vinto con 2 soste."
       },
       {
         "icon": "🔧",
-        "text": "**Strategia più usata**: 2 soste (19 piloti su 19 classificati)."
+        "text": "**Strategia più usata**: 2 soste (13 piloti su 19 classificati)."
       },
       {
         "icon": "💨",
-        "text": "**Velocità massima** nel giro di pole: 327 km/h (2025: 327 km/h)."
+        "text": "**Velocità massima** nel giro di pole: 323 km/h (2025: 331 km/h)."
       },
       {
         "icon": "🏆",
@@ -64,57 +56,81 @@
         {
           "position": 1,
           "driver": "Andrea Kimi Antonelli",
-          "points": 427
+          "points": 442
         },
         {
           "position": 2,
           "driver": "Max Verstappen",
-          "points": 316
+          "points": 341
         },
         {
           "position": 3,
           "driver": "George Russell",
-          "points": 282
+          "points": 292
         },
         {
           "position": 4,
-          "driver": "Lewis Hamilton",
-          "points": 275
+          "driver": "Lando Norris",
+          "points": 286
         },
         {
           "position": 5,
-          "driver": "Lando Norris",
-          "points": 274
+          "driver": "Lewis Hamilton",
+          "points": 283
         }
       ],
       "constructors": [
         {
           "position": 1,
           "team": "Mercedes",
-          "points": 709
+          "points": 734
         },
         {
           "position": 2,
           "team": "Ferrari",
-          "points": 531
+          "points": 545
         }
       ]
     },
     "raceControl": [
       {
-        "giro": 11,
+        "giro": 2,
         "messaggio": "VSC DEPLOYED"
       },
       {
-        "giro": 12,
+        "giro": 2,
         "messaggio": "VSC ENDING"
+      },
+      {
+        "giro": 7,
+        "messaggio": "FIA STEWARDS: 5 SECOND TIME PENALTY FOR Pierre Gasly - CAUSING A COLLISION"
+      },
+      {
+        "giro": 19,
+        "messaggio": "FIA STEWARDS: 5 SECOND TIME PENALTY FOR Lance Stroll - TRACK LIMITS"
+      },
+      {
+        "giro": 38,
+        "messaggio": "VSC DEPLOYED"
+      },
+      {
+        "giro": 39,
+        "messaggio": "VSC ENDING"
+      },
+      {
+        "giro": 40,
+        "messaggio": "FIA STEWARDS: 5 SECOND TIME PENALTY FOR Liam Lawson - TRACK LIMITS"
+      },
+      {
+        "giro": 43,
+        "messaggio": "FIA STEWARDS: 5 SECOND TIME PENALTY FOR Alex Albon - TRACK LIMITS"
       }
     ],
     "storyStatus": "complete",
     "story": {
-      "text": "Andrea Kimi Antonelli vince in Qatar partendo 2° e firma la doppietta Mercedes, chiudendo con 31,476 s di margine su George Russell, pilota in pole. Completa il podio Oscar Piastri a 33,017 s, davanti a Max Verstappen, risalito dalla sesta casella al quarto posto. Antonelli, già Campione del Mondo, firma anche il giro più veloce in 1:25.407 e vince con 2 soste, la strategia usata da tutti i classificati. Nel mondiale sale a 427 punti, con Verstappen secondo a 316 e Russell terzo a 282.",
+      "text": "Ad Abu Dhabi Max Verstappen vince partendo 4° con la Red Bull, con una strategia a 2 soste e il giro più veloce in 1:27.335, precedendo Oscar Piastri di 1,672 s e Andrea Kimi Antonelli di 2,315 s. Serata difficile per il poleman Isack Hadjar, che chiude 8° perdendo sette posizioni, il calo più pesante della gara. La sua pole in 1:23.956 è stata 1,749 s più lenta di quella 2025, prima stagione qui con le regole 2026. Nel mondiale Antonelli, già Campione, è a 442 punti, con Verstappen secondo a 341.",
       "model": "claude-opus-5-5",
-      "hash": "6a52d64e2420f8b5"
+      "hash": "42fa41cb03b75732"
     }
   },
   "gps": [
@@ -227,16 +243,21 @@
       "round": 22,
       "circuit": "Qatar (Lusail)",
       "file": "stats/2026/qatar-lusail.json"
+    },
+    {
+      "round": 23,
+      "circuit": "Abu Dhabi (Yas Marina)",
+      "file": "stats/2026/abu-dhabi-yas-marina.json"
     }
   ],
   "season": {
-    "racesDone": 22,
+    "racesDone": 23,
     "racesTotal": 23,
     "winners": 6,
     "poleSitters": 7,
     "poleToWin": {
       "converted": 14,
-      "of": 22
+      "of": 23
     },
     "frontRowLockouts": 5,
     "wetQualifyings": 1,
@@ -245,14 +266,14 @@
         "name": "Andrea Kimi Antonelli",
         "team": "Mercedes",
         "wins": 10,
-        "podiums": 17,
+        "podiums": 18,
         "poles": 8
       },
       {
         "name": "Max Verstappen",
         "team": "Red Bull",
-        "wins": 4,
-        "podiums": 13,
+        "wins": 5,
+        "podiums": 14,
         "poles": 2
       },
       {
@@ -287,7 +308,7 @@
         "name": "Oscar Piastri",
         "team": "McLaren",
         "wins": 0,
-        "podiums": 4,
+        "podiums": 5,
         "poles": 0
       },
       {
@@ -309,19 +330,19 @@
       {
         "name": "Mercedes",
         "wins": 13,
-        "podiums": 26,
+        "podiums": 27,
         "poles": 14
       },
       {
         "name": "Red Bull",
-        "wins": 4,
-        "podiums": 16,
+        "wins": 5,
+        "podiums": 17,
         "poles": 3
       },
       {
         "name": "McLaren",
         "wins": 3,
-        "podiums": 11,
+        "podiums": 12,
         "poles": 4
       },
       {
