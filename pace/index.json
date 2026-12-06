@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T00:29:44.675Z",
+  "updatedAt": "2026-12-06T17:21:46.692Z",
   "races": {
     "2023": [
       {
@@ -467,6 +467,11 @@
         "circuit": "Qatar (Lusail)",
         "date": "2026-11-29",
         "file": "pace/2026/qatar-lusail.json"
+      },
+      {
+        "circuit": "Abu Dhabi (Yas Marina)",
+        "date": "2026-12-06",
+        "file": "pace/2026/abu-dhabi-yas-marina.json"
       }
     ]
   }
