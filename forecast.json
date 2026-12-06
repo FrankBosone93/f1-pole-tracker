@@ -1,15 +1,15 @@
 {
   "source": "Open-Meteo",
-  "updatedAt": "2026-12-05T18:22:19.180Z",
+  "updatedAt": "2026-12-06T08:03:59.704Z",
   "season": 2026,
   "round": 23,
   "circuit": "Abu Dhabi (Yas Marina)",
   "sessions": {
     "race": {
       "rain": 0,
-      "temp": 26,
+      "temp": 25,
       "icon": "🌙",
-      "sky": "Sereno"
+      "sky": "Poco nuvoloso"
     }
   }
 }
