@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "updatedAt": "2026-12-05T17:22:35.580Z",
+  "updatedAt": "2026-12-06T17:21:06.700Z",
   "races": [
     {
       "round": 1,
@@ -9130,7 +9130,10 @@
       "raceName": "Abu Dhabi Grand Prix",
       "date": "2026-12-06",
       "weekendStart": "2026-12-04",
-      "winner": null,
+      "winner": {
+        "driver": "Max Verstappen",
+        "team": "Red Bull"
+      },
       "schedule": {
         "fp1": {
           "date": "2026-12-04",
@@ -9694,8 +9697,164 @@
             "time": "1:26.994"
           }
         ],
-        "race": null
+        "race": [
+          {
+            "position": 1,
+            "driver": "Max Verstappen",
+            "team": "Red Bull",
+            "time": "1:27:36.635",
+            "retired": null
+          },
+          {
+            "position": 2,
+            "driver": "Oscar Piastri",
+            "team": "McLaren",
+            "time": "+1.672",
+            "retired": null
+          },
+          {
+            "position": 3,
+            "driver": "Andrea Kimi Antonelli",
+            "team": "Mercedes",
+            "time": "+2.315",
+            "retired": null
+          },
+          {
+            "position": 4,
+            "driver": "Lando Norris",
+            "team": "McLaren",
+            "time": "+8.790",
+            "retired": null
+          },
+          {
+            "position": 5,
+            "driver": "George Russell",
+            "team": "Mercedes",
+            "time": "+9.533",
+            "retired": null
+          },
+          {
+            "position": 6,
+            "driver": "Lewis Hamilton",
+            "team": "Ferrari",
+            "time": "+15.802",
+            "retired": null
+          },
+          {
+            "position": 7,
+            "driver": "Charles Leclerc",
+            "team": "Ferrari",
+            "time": "+17.050",
+            "retired": null
+          },
+          {
+            "position": 8,
+            "driver": "Isack Hadjar",
+            "team": "Red Bull",
+            "time": "+23.772",
+            "retired": null
+          },
+          {
+            "position": 9,
+            "driver": "Pierre Gasly",
+            "team": "Alpine",
+            "time": "+1:14.443",
+            "retired": null
+          },
+          {
+            "position": 10,
+            "driver": "Oliver Bearman",
+            "team": "Haas",
+            "time": "+1:23.174",
+            "retired": null
+          },
+          {
+            "position": 11,
+            "driver": "Franco Colapinto",
+            "team": "Alpine",
+            "time": "+1:25.366",
+            "retired": null
+          },
+          {
+            "position": 12,
+            "driver": "Nico Hulkenberg",
+            "team": "Audi",
+            "time": "+1:26.310",
+            "retired": null
+          },
+          {
+            "position": 13,
+            "driver": "Liam Lawson",
+            "team": "RB",
+            "time": "+1:26.852",
+            "retired": null
+          },
+          {
+            "position": 14,
+            "driver": "Carlos Sainz",
+            "team": "Williams",
+            "time": "+1 giro",
+            "retired": null
+          },
+          {
+            "position": 15,
+            "driver": "Rafael Câmara",
+            "team": "Haas",
+            "time": "+1 giro",
+            "retired": null
+          },
+          {
+            "position": 16,
+            "driver": "Fernando Alonso",
+            "team": "Aston Martin",
+            "time": "+1 giro",
+            "retired": null
+          },
+          {
+            "position": 17,
+            "driver": "Alex Albon",
+            "team": "Williams",
+            "time": "+1 giro",
+            "retired": null
+          },
+          {
+            "position": 18,
+            "driver": "Lance Stroll",
+            "team": "Aston Martin",
+            "time": "+1 giro",
+            "retired": null
+          },
+          {
+            "position": 19,
+            "driver": "Sergio Pérez",
+            "team": "Cadillac",
+            "time": "+2 giri",
+            "retired": null
+          },
+          {
+            "position": 20,
+            "driver": "Gabriel Bortoleto",
+            "team": "Audi",
+            "time": null,
+            "retired": "Ritirato"
+          },
+          {
+            "position": 21,
+            "driver": "Valtteri Bottas",
+            "team": "Cadillac",
+            "time": null,
+            "retired": "Ritirato"
+          },
+          {
+            "position": 22,
+            "driver": "Arvid Lindblad",
+            "team": "RB",
+            "time": null,
+            "retired": "Ritirato"
+          }
+        ]
       },
+      "raceSource": "openf1",
       "qualySource": "openf1"
     }
   ]
