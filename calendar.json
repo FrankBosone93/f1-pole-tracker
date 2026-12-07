@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "updatedAt": "2026-12-06T17:21:06.700Z",
+  "updatedAt": "2026-12-07T00:28:44.983Z",
   "races": [
     {
       "round": 1,
@@ -9721,16 +9721,16 @@
           },
           {
             "position": 4,
-            "driver": "Lando Norris",
-            "team": "McLaren",
-            "time": "+8.790",
+            "driver": "George Russell",
+            "team": "Mercedes",
+            "time": "+9.533",
             "retired": null
           },
           {
             "position": 5,
-            "driver": "George Russell",
-            "team": "Mercedes",
-            "time": "+9.533",
+            "driver": "Lando Norris",
+            "team": "McLaren",
+            "time": "+13.790",
             "retired": null
           },
           {
