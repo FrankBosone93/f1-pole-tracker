@@ -44,9 +44,13 @@
            barre delle app di sistema, che stanno accanto alla lineetta. */
         .tab-bar { display: none; position: fixed; left: 0; right: 0; bottom: max(8px, calc(env(safe-area-inset-bottom) - 14px)); z-index: 40; justify-content: center; pointer-events: none; }
         /* Con una finestra aperta (Classifica, Calendario, ...) la barra sparisce:
-           sotto lo sfondo scuro restava una pillola grigia tra finestra e fondo. */
-        .tab-bar { transition: opacity .2s; }
-        html.dialog-open .tab-bar { opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
+           sotto lo sfondo scuro restava una pillola grigia tra finestra e fondo.
+           Scivola giù fuori dallo schermo e risale, senza dissolvenza: su iPhone
+           un elemento semitrasparente perde la sfocatura del vetro, che alla
+           fine della dissolvenza ricompariva di colpo (scatto). */
+        .tab-bar { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+        html.dialog-open .tab-bar { transform: translateY(calc(100% + 48px)); visibility: hidden;
+            transition: transform .2s cubic-bezier(.4, 0, 1, 1), visibility 0s .2s; }
         .tab-bar-glass { pointer-events: auto; position: relative; display: flex; gap: 2px; padding: 5px; border-radius: 999px;
             background: rgba(44, 44, 48, .55); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
             border: 1px solid rgba(255, 255, 255, .14);
@@ -614,6 +618,8 @@
             if (box) box.animate([{ transform: 'translateY(8px)' }, { transform: 'none' }], { duration: 200, easing: EASE_OUT });
         }
         function dialogLeave(overlay, done) {
+            // La barra delle sezioni risale mentre la finestra sfuma, non dopo.
+            document.documentElement.classList.remove('dialog-open');
             if (reducedMotion()) { done(); return; }
             const anim = overlay.animate([{ opacity: getComputedStyle(overlay).opacity }, { opacity: 0 }], { duration: 150, easing: EASE_IN, fill: 'forwards' });
             anim.onfinish = () => { done(); anim.cancel(); };
