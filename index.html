@@ -43,6 +43,10 @@
            2026-12-08 la barra scende dentro quello spazio (14px meno), come le
            barre delle app di sistema, che stanno accanto alla lineetta. */
         .tab-bar { display: none; position: fixed; left: 0; right: 0; bottom: max(8px, calc(env(safe-area-inset-bottom) - 14px)); z-index: 40; justify-content: center; pointer-events: none; }
+        /* Con una finestra aperta (Classifica, Calendario, ...) la barra sparisce:
+           sotto lo sfondo scuro restava una pillola grigia tra finestra e fondo. */
+        .tab-bar { transition: opacity .2s; }
+        html.dialog-open .tab-bar { opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
         .tab-bar-glass { pointer-events: auto; position: relative; display: flex; gap: 2px; padding: 5px; border-radius: 999px;
             background: rgba(44, 44, 48, .55); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
             border: 1px solid rgba(255, 255, 255, .14);
@@ -588,6 +592,14 @@
             };
             return anim;
         }
+
+        // Pagina sotto bloccata mentre una finestra è aperta: overflow hidden
+        // sulla radice, che iPhone rispetta da iOS 16. Prima era position
+        // fixed sul body, ma con la web app a tutto schermo (viewport-fit=cover)
+        // iPhone spostava la pagina in su e lasciava una striscia grigia in fondo.
+        // Aggiunge anche dialog-open, che nasconde la barra delle sezioni.
+        function lockPageScroll() { document.documentElement.style.overflow = 'hidden'; document.documentElement.classList.add('dialog-open'); }
+        function unlockPageScroll() { document.documentElement.style.overflow = ''; document.documentElement.classList.remove('dialog-open'); }
 
         // Finestre (Classifica, Calendario, Stagioni, News, Novità,
         // Notifiche): sfondo e finestra compaiono insieme sfumando, con la
@@ -2397,13 +2409,12 @@
             box.classList.toggle('max-w-lg', open !== 'classificaPanel');
             if (open && panelDialogScrollY === null) {
                 panelDialogScrollY = window.scrollY;
-                Object.assign(document.body.style, { position: 'fixed', top: `-${panelDialogScrollY}px`, left: '0', right: '0', overflow: 'hidden' });
+                lockPageScroll();
                 dlg.style.display = 'flex';
                 dialogEnter(dlg, box);
             } else if (!open && panelDialogScrollY !== null) {
                 dlg.style.display = 'none';
-                Object.assign(document.body.style, { position: '', top: '', left: '', right: '', overflow: '' });
-                window.scrollTo(0, panelDialogScrollY);
+                unlockPageScroll();
                 panelDialogScrollY = null;
             }
         }
@@ -3806,9 +3817,10 @@
             el.addEventListener('click', e => {
                 if (closing || !(e.target === el || e.target.hasAttribute('data-close'))) return;
                 closing = true;
-                dialogLeave(el, () => el.remove());
+                dialogLeave(el, () => { el.remove(); unlockPageScroll(); });
             });
             document.body.appendChild(el);
+            lockPageScroll();
             if (!previous) dialogEnter(el, el.firstElementChild);
             return el;
         }
@@ -3954,12 +3966,9 @@
                             </details>`).join('')}
                     </div>
                 </div>`;
-            // Pagina sotto bloccata mentre le Novità sono aperte (desktop e
-            // telefono): position fixed sul body, perché su iPhone il solo
-            // overflow hidden non ferma lo scorrimento col dito. Alla chiusura
-            // si torna allo stesso punto della pagina.
-            const scrollY = window.scrollY;
-            Object.assign(document.body.style, { position: 'fixed', top: `-${scrollY}px`, left: '0', right: '0', overflow: 'hidden' });
+            // Pagina sotto bloccata mentre le Novità sono aperte (vedi
+            // lockPageScroll).
+            lockPageScroll();
             // Chiusura sfumata (dialogLeave); un secondo tocco nel frattempo
             // non conta.
             let closing = false;
@@ -3968,8 +3977,7 @@
                 closing = true;
                 dialogLeave(el, () => {
                     el.remove();
-                    Object.assign(document.body.style, { position: '', top: '', left: '', right: '', overflow: '' });
-                    window.scrollTo(0, scrollY);
+                    unlockPageScroll();
                 });
             };
             el.addEventListener('click', ev => { if (ev.target === el || ev.target.closest('[data-close]')) close(); });
