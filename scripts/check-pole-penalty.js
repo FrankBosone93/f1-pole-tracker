@@ -149,8 +149,19 @@ async function main() {
         const d = q.time ? new Date(`${q.date}T${q.time}`) : new Date(`${q.date}T23:59:59Z`);
         return isNaN(d) ? null : d;
     };
+    // Dalla qualifica in poi, non dalla gara (dal 2026-12-08): la griglia di
+    // OpenF1 con le penalità esce prima del via, e il controllo parte anche
+    // dal workflow del calendario appena la griglia cambia (pole-pending.js
+    // grid). Prima del via Jolpica non ha i risultati: il suo 404 rientra
+    // nell'attesa qui sotto (ore dal via negative).
+    const qualyStart = r => {
+        const q = r.schedule?.qualy;
+        if (!q?.date) return null;
+        const d = new Date(`${q.date}T${q.time || '23:59:59Z'}`);
+        return isNaN(d) ? null : d;
+    };
     const recent = races
-        .filter(r => { const d = raceStart(r); return d && d <= now; })
+        .filter(r => { const d = qualyStart(r) || raceStart(r); return d && d <= now; })
         .sort((a, b) => a.round - b.round)
         .slice(-RECENT_RACES);
     if (recent.length === 0) {
@@ -171,7 +182,7 @@ async function main() {
         try {
             if (await checkRound(season, race, currentData, openf1Sessions)) changed = true;
         } catch (err) {
-            const hoursSince = (now - raceStart(race)) / 3600000;
+            const hoursSince = raceStart(race) ? (now - raceStart(race)) / 3600000 : 0;
             if (err instanceof HttpError && err.status === 404 && hoursSince < PENDING_GRACE_HOURS) {
                 console.warn(`⏳ Round ${race.round}: risultati di gara non ancora pubblicati (404, gara conclusa ${hoursSince.toFixed(1)}h fa): riproverò al prossimo run.`);
             } else {

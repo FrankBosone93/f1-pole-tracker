@@ -19,12 +19,20 @@
 //       UTC), e una gara corsa di notte o al mattino in Italia (Las Vegas,
 //       Melbourne, Suzuka) restava senza dati e senza notifica per tutto il
 //       giorno.
+//   node scripts/pole-pending.js grid       -> stampa "true" se in una qualifica
+//       delle ultime 72 ore la griglia di partenza in calendar.json (con le
+//       penalità) e l'avviso sotto la pole in data.json non vanno d'accordo:
+//       in griglia davanti c'è un altro pilota ma l'avviso manca, o viceversa.
+//       Dal 2026-12-08: prima l'avviso aspettava i run della domenica sera
+//       anche se la griglia esce prima della gara, e il Calendario mostrava
+//       la penalità ore prima del riquadro della pole.
 //
 // Stampa "false" altrimenti. Gli orari fissi restano come recupero.
 
 const fs = require('fs');
 const path = require('path');
 const { standingsIncludeRace } = require('./lib/standings-fresh');
+const { surnameKey } = require('./lib/driver-names');
 
 const ROOT = path.join(__dirname, '..');
 const read = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf-8'));
@@ -77,8 +85,22 @@ function main() {
             return what.length > 0;
         });
         console.log(missing.length > 0);
+    } else if (mode === 'grid') {
+        const now = Date.now();
+        const missing = withQualy.filter(r => {
+            const start = qualyStart(r);
+            if (!start || start.getTime() > now || now - start.getTime() >= RECENT_HOURS * 3600000) return false;
+            const pole = poles.find(p => p.circuit === r.circuit);
+            const front = r.results.qualy.find(x => x.position === 1);
+            if (!pole || !front) return false;
+            const penalized = surnameKey(front.driver) !== surnameKey(pole.driver);
+            if (penalized === !!pole.penaltyNote) return false;
+            console.error(`Avviso della pole da ${penalized ? 'aggiungere' : 'togliere'}: ${r.circuit} (in griglia davanti ${front.driver}, pole ${pole.driver})`);
+            return true;
+        });
+        console.log(missing.length > 0);
     } else {
-        throw new Error('uso: node scripts/pole-pending.js poles|telemetry|race');
+        throw new Error('uso: node scripts/pole-pending.js poles|telemetry|race|grid');
     }
 }
 

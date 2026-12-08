@@ -128,6 +128,36 @@ jobs:
             push_with_retry
           fi
 
+      # Avviso sotto la pole appena la griglia di partenza (con le penalità,
+      # già nei risultati della qualifica in calendar.json) mette davanti un
+      # altro pilota, prima del via (dal 2026-12-08). Prima l'avviso aspettava
+      # i run della domenica sera di check-pole-penalty.yml, mentre il
+      # Calendario mostrava la penalità già al run dopo l'uscita della griglia.
+      - name: Avviso della pole diverso dalla griglia di partenza?
+        id: pending_grid
+        run: |
+          echo "grid=$(node scripts/pole-pending.js grid)" >> "$GITHUB_OUTPUT"
+
+      - name: Controlla subito la penalità della pole
+        id: grid_penalty
+        if: steps.pending_grid.outputs.grid == 'true'
+        continue-on-error: true
+        run: node scripts/check-pole-penalty.js
+
+      - name: Commit e push dell'avviso della pole se cambiato
+        if: steps.grid_penalty.conclusion != 'skipped'
+        run: |
+          if [ -z "$(git status --porcelain -- data.json status/penalty.json)" ]; then
+            echo "Nessuna modifica, niente da committare."
+          else
+            git config user.name "F1 Pole Tracker Bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add data.json status/penalty.json
+            git commit -m "🚩 Aggiornamento automatico avviso penalità pole (dalla griglia di partenza)"
+            source scripts/lib/push-with-retry.sh
+            push_with_retry
+          fi
+
       # Classifica, penalità della pole e passo gara subito dopo i risultati
       # della gara (dal 2026-11-10), senza aspettare gli orari fissi di
       # update-standings.yml, check-pole-penalty.yml e update-race-pace.yml
@@ -182,5 +212,5 @@ jobs:
           fi
 
       - name: Fallisci il run se uno script è fallito
-        if: steps.run.outcome != 'success' || steps.poles.outcome == 'failure' || steps.telemetry.outcome == 'failure' || steps.race_standings.outcome == 'failure' || steps.race_penalty.outcome == 'failure' || steps.race_pace.outcome == 'failure'
+        if: steps.run.outcome != 'success' || steps.poles.outcome == 'failure' || steps.telemetry.outcome == 'failure' || steps.grid_penalty.outcome == 'failure' || steps.race_standings.outcome == 'failure' || steps.race_penalty.outcome == 'failure' || steps.race_pace.outcome == 'failure'
         run: exit 1
