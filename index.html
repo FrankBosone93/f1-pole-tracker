@@ -62,6 +62,12 @@
             body { padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
             #toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
         }
+        /* Spazio della barra di stato in cima: con viewport-fit=cover la web
+           app aperta dalla schermata Home parte dal bordo dello schermo, e il
+           titolo finiva sotto ora e batteria. Nel browser e su computer
+           env(safe-area-inset-top) vale 0 e resta il margine di prima. */
+        body { padding-top: calc(.75rem + env(safe-area-inset-top)) !important; }
+        @media (min-width: 768px) { body { padding-top: calc(1rem + env(safe-area-inset-top)) !important; } }
         body.phone-landscape .tab-bar { display: flex; }
         body.phone-landscape #modeToggle { display: none !important; }
         body.phone-landscape { padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
