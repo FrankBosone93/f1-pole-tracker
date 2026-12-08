@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>F1 Pole Position Tracker Completo (2021-2026)</title>
 
     <!-- PWA: installabile su home screen (iOS/Android) come app a schermo
@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=4cfba6bc20">
+    <link rel="stylesheet" href="styles.css?v=094e20e08e">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -33,12 +33,46 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
     <style>
         body { background-color: #121212; color: #ffffff; font-family: system-ui, sans-serif; }
+        /* Barra delle sezioni in basso, solo su telefono (dal 2026-12-08), in
+           stile vetro di iOS: pillola che galleggia sopra il contenuto, sfondo
+           traslucido e sfocato, bordo chiaro e una "goccia" che scivola sulla
+           sezione attiva. Scorrendo giù si rimpicciolisce, risalendo torna
+           grande. Sul telefono sostituisce l'interruttore in alto (#modeToggle),
+           che su computer resta. viewport-fit=cover nel meta viewport serve per
+           env(safe-area-inset-bottom): lo spazio della barra di sistema. */
+        .tab-bar { display: none; position: fixed; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 40; justify-content: center; pointer-events: none; }
+        .tab-bar-glass { pointer-events: auto; position: relative; display: flex; gap: 2px; padding: 5px; border-radius: 999px;
+            background: rgba(44, 44, 48, .55); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, .14);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -1px 0 rgba(255, 255, 255, .06);
+            transform-origin: 50% 100%; transition: transform .35s cubic-bezier(.34, 1.4, .64, 1); }
+        .tab-bar.compact .tab-bar-glass { transform: scale(.84); }
+        .tab-bar-blob { position: absolute; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 999px;
+            background: rgba(255, 255, 255, .13); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+            transition: left .4s cubic-bezier(.34, 1.3, .64, 1), width .4s cubic-bezier(.34, 1.3, .64, 1); }
+        .tab-bar button { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 88px;
+            padding: 7px 14px 6px; border-radius: 999px; color: rgba(235, 235, 245, .62); font-size: 10.5px; font-weight: 600; letter-spacing: .01em;
+            cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .25s; }
+        .tab-bar button svg { width: 23px; height: 23px; }
+        .tab-bar button[aria-pressed="true"] { color: #FF3B30; }
+        .tab-bar button:active { transform: scale(.94); }
+        @media (max-width: 767px) {
+            .tab-bar { display: flex; }
+            #modeToggle { display: none; }
+            body { padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+            #toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
+        }
+        body.phone-landscape .tab-bar { display: flex; }
+        body.phone-landscape #modeToggle { display: none !important; }
+        body.phone-landscape { padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
+        body.phone-landscape #toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+        @media (prefers-reduced-transparency: reduce) { .tab-bar-glass { background: rgba(44, 44, 48, .97); } }
         /* Telefono ruotato in orizzontale (classe messa da applyLayoutMode):
            lo schermo è largo come un tablet ma alto meno di 500px, quindi il
            layout desktop a due colonne (grafico alto 440px) non ci starebbe.
            Si usa una colonna sola, col grafico a tutta larghezza e alto
            quanto lo schermo, e il widget "Prossimo GP" in versione mobile. */
-        body.phone-landscape { padding-left: 12px; padding-right: 12px; max-width: none !important; }
+        body.phone-landscape { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); max-width: none !important; }
         body.phone-landscape #mainGrid { display: block !important; }
         body.phone-landscape #leftColumn { position: static !important; }
         body.phone-landscape #chartCard { margin-bottom: 1.5rem; }
@@ -453,6 +487,25 @@
                 </div>
         </div>
     </div>
+
+    <!-- Barra delle sezioni in basso, solo su telefono (vedi .tab-bar nello stile). -->
+    <nav id="tabBar" class="tab-bar" aria-label="Sezioni">
+        <div class="tab-bar-glass">
+            <span class="tab-bar-blob" aria-hidden="true"></span>
+            <button type="button" data-mode="quali" onclick="setSiteMode('quali')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/></svg>
+                <span>Qualifiche</span>
+            </button>
+            <button type="button" data-mode="pace" onclick="setSiteMode('pace')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18"/><path d="M6.5 14.5l4-4.5 3.5 3 5.5-6.5"/></svg>
+                <span>Passo gara</span>
+            </button>
+            <button type="button" data-mode="stats" onclick="setSiteMode('stats')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V12M10 20V5M15 20V9M20 20V14"/></svg>
+                <span>Statistiche</span>
+            </button>
+        </div>
+    </nav>
 
     <div id="toast" role="status" aria-live="polite" class="fixed left-1/2 -translate-x-1/2 bottom-6 z-[60] bg-gray-800 text-gray-100 text-sm px-4 py-2 rounded-lg border border-gray-700 shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
@@ -2634,7 +2687,45 @@
                 btn.classList.add(...(on ? active : inactive));
                 btn.setAttribute('aria-pressed', String(on));
             });
+            updateTabBar();
         }
+
+        // Barra delle sezioni in basso (telefono): sezione attiva e "goccia"
+        // sotto di lei. La goccia si posiziona sul pulsante attivo (anche dopo
+        // una rotazione o un cambio di dimensioni della finestra).
+        function updateTabBar() {
+            const bar = document.getElementById('tabBar');
+            if (!bar) return;
+            let activeBtn = null;
+            bar.querySelectorAll('button[data-mode]').forEach(btn => {
+                const on = btn.dataset.mode === siteMode;
+                btn.setAttribute('aria-pressed', String(on));
+                if (on) activeBtn = btn;
+            });
+            const blob = bar.querySelector('.tab-bar-blob');
+            if (blob && activeBtn && activeBtn.offsetWidth) {
+                blob.style.left = activeBtn.offsetLeft + 'px';
+                blob.style.width = activeBtn.offsetWidth + 'px';
+            }
+        }
+        window.addEventListener('resize', updateTabBar);
+        // Scorrendo giù la barra si rimpicciolisce, risalendo (o in cima alla
+        // pagina) torna grande, come nelle app di sistema.
+        (() => {
+            let lastY = window.scrollY, ticking = false;
+            window.addEventListener('scroll', () => {
+                if (ticking) return;
+                ticking = true;
+                requestAnimationFrame(() => {
+                    const y = window.scrollY, bar = document.getElementById('tabBar');
+                    if (bar && Math.abs(y - lastY) > 6) {
+                        bar.classList.toggle('compact', y > lastY && y > 80);
+                        lastY = y;
+                    }
+                    ticking = false;
+                });
+            }, { passive: true });
+        })();
 
         // Parti della pagina di ogni vista: quella appena aperta sfuma in
         // entrata invece di sostituire l'altra di colpo.
