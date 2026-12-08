@@ -1,6 +1,41 @@
 {
   "entries": [
     {
+      "date": "2026-12-08",
+      "title": "Changelog — 8 Dicembre 2026",
+      "sections": [
+        {
+          "title": "Telefono",
+          "items": [
+            "Nuova **barra delle sezioni in basso** in stile vetro di iOS, per passare tra **Qualifiche**, **Passo gara** e **Statistiche** con un tocco. Scorrendo giù si rimpicciolisce seguendo il dito, risalendo torna grande.",
+            "Aprendo **Classifica**, **Calendario**, **Stagioni** e **News** la finestra compare **al centro dello schermo**, la pagina sotto resta ferma e la barra scivola via, per tornare quando chiudi.",
+            "Aperto dalla schermata Home dell'iPhone, il titolo non finisce più sotto **ora e batteria**.",
+            "In **Passo gara** e **Statistiche** lo spazio sotto la riga delle Novità è uguale a quello di Qualifiche."
+          ]
+        },
+        {
+          "title": "Prossimo GP",
+          "items": [
+            "Finita la stagione, il riquadro mostra già il **primo GP della stagione dopo**, con l'anno accanto alle date (ora **Bahrain · R1 · 12-14 Marzo 2027**). Gli orari delle sessioni sono ancora provvisori e si aggiorneranno da soli quando la F1 pubblicherà quelli ufficiali."
+          ]
+        },
+        {
+          "title": "Qualifiche",
+          "items": [
+            "Nei **Dettagli Qualifiche** la gomma del giro di pole è scritta per intero sul telefono (**Soft**, **Medium**...) e con la sola sigla su computer (**S**, **M**...).",
+            "L'avviso di **penalità in griglia** del pilota in pole compare appena esce la griglia di partenza, prima della gara, non più solo dopo."
+          ]
+        },
+        {
+          "title": "Dati aggiornati",
+          "items": [
+            "Dal GP del Qatar **classifiche**, **duelli in qualifica** e **racconto della stagione** erano fermi: ora sono aggiornati fino ad **Abu Dhabi**, con Antonelli campione a 442 punti.",
+            "Il **meteo previsto** dei weekend di gara è più affidabile: un breve intoppo del servizio meteo non interrompe più l'aggiornamento."
+          ]
+        }
+      ]
+    },
+    {
       "date": "2026-11-11",
       "title": "Changelog — 11 Novembre 2026",
       "sections": [
