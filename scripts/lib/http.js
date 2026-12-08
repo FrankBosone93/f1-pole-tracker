@@ -19,9 +19,12 @@ function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 //  - retries: tentativi totali per errori di rete/5xx (pausa 1s); i 404 non
 //    si ritentano mai (non cambierebbero).
 //  - headers: intestazioni della richiesta (es. User-Agent per Jolpica).
+//  - retryDelays: pause in ms prima del 2°, 3°, ... tentativo (es. [5000,
+//    15000, 30000] per il meteo, dove un intoppo di Open-Meteo dura anche
+//    più di qualche secondo); senza, 1s fisso.
 // Un 429 (troppe richieste: OpenF1 ha un rate limit reale) viene sempre
 // ritentato con backoff crescente, fino a 5 tentativi.
-async function fetchJson(url, { allow404 = false, retries = 1, headers } = {}) {
+async function fetchJson(url, { allow404 = false, retries = 1, headers, retryDelays } = {}) {
     for (let attempt = 1; ; attempt++) {
         try {
             const res = await fetch(url, headers ? { headers } : undefined);
@@ -40,7 +43,9 @@ async function fetchJson(url, { allow404 = false, retries = 1, headers } = {}) {
         } catch (err) {
             const is404 = err instanceof HttpError && err.status === 404;
             if (attempt >= retries || is404) throw err;
-            await sleep(1000);
+            const waitMs = retryDelays?.[attempt - 1] ?? 1000;
+            if (retryDelays) console.warn(`   ⏳ ${err.message}, riprovo tra ${waitMs / 1000}s...`);
+            await sleep(waitMs);
         }
     }
 }

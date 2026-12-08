@@ -34,6 +34,12 @@ const SESSIONS = { sprintQualy: 60, sprintRace: 45, qualy: 60, race: 130 };
 // dice quando le previsioni sono state ricontrollate: il sito le nasconde se
 // sono più vecchie di 24 ore (automazione ferma).
 const REFRESH_HOURS = 12;
+// Se Open-Meteo non risponde (succede: "fetch failed" per qualche minuto)
+// e forecast.json ha già le previsioni di questo GP scaricate da meno di
+// STALE_HOURS ore, lo script le tiene e finisce senza errore: il giro dopo
+// (3 ore) riprova. Il workflow fallisce, e manda la mail, solo se le
+// previsioni sono più vecchie: il sito le nasconde dopo 24 ore.
+const STALE_HOURS = 12;
 
 const HOUR = 3600000;
 
@@ -116,7 +122,9 @@ async function fetchForecast(info, hours) {
         `?latitude=${info.lat}&longitude=${info.lon}` +
         '&hourly=precipitation_probability,temperature_2m,weather_code,is_day&timezone=UTC' +
         `&start_date=${day(Math.min(...all))}&end_date=${day(Math.max(...all))}`;
-    const j = await fetchJson(url, { retries: 3 });
+    // 4 tentativi con pause crescenti: con 1s fisso un intoppo breve di
+    // Open-Meteo bastava a far fallire il workflow.
+    const j = await fetchJson(url, { retries: 4, retryDelays: [5000, 15000, 30000] });
     const index = new Map((j.hourly?.time || []).map((t, i) => [t, i]));
     return (field, ms) => {
         const v = j.hourly?.[field]?.[index.get(hourKey(ms))];
@@ -159,7 +167,18 @@ async function main() {
 
         const upcoming = times.filter(t => t.end > now);
         const hours = upcoming.map(sessionHours);
-        const value = await fetchForecast(info, hours);
+        let value;
+        try {
+            value = await fetchForecast(info, hours);
+        } catch (err) {
+            const old = readJson(FORECAST_PATH);
+            const oldAge = old && old.updatedAt ? (now - new Date(old.updatedAt)) / HOUR : Infinity;
+            const usable = old && old.round === race.round && old.circuit === race.circuit
+                && Object.keys(old.sessions || {}).length > 0 && oldAge < STALE_HOURS;
+            if (!usable) throw err;
+            console.log(`::warning::Open-Meteo non risponde (${err.message}): tengo le previsioni di ${oldAge.toFixed(1)} ore fa, riprovo al prossimo giro.`);
+            return;
+        }
         const sessions = {};
         upcoming.forEach((t, i) => {
             const h = hours[i];
