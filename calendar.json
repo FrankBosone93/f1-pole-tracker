@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "updatedAt": "2026-12-07T00:28:44.983Z",
+  "updatedAt": "2026-12-08T21:28:27.481Z",
   "races": [
     {
       "round": 1,
@@ -9857,5 +9857,39 @@
       "raceSource": "openf1",
       "qualySource": "openf1"
     }
-  ]
+  ],
+  "nextSeason": {
+    "season": 2027,
+    "race": {
+      "round": 1,
+      "circuit": "Bahrain (Sakhir)",
+      "raceName": "Bahrain Grand Prix",
+      "date": "2027-03-14",
+      "weekendStart": "2027-03-12",
+      "schedule": {
+        "fp1": {
+          "date": "2027-03-12",
+          "time": "08:00:00Z"
+        },
+        "fp2": null,
+        "fp3": null,
+        "sprintQualy": {
+          "date": "2027-03-12",
+          "time": "11:00:00Z"
+        },
+        "sprintRace": {
+          "date": "2027-03-13",
+          "time": "08:00:00Z"
+        },
+        "qualy": {
+          "date": "2027-03-13",
+          "time": "11:00:00Z"
+        },
+        "race": {
+          "date": "2027-03-14",
+          "time": "11:00:00Z"
+        }
+      }
+    }
+  }
 }
