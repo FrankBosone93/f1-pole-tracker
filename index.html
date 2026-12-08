@@ -2584,6 +2584,11 @@
             const todayStr = localDateStr();
             const upcoming = calendarData.races.find(r => r.date && r.date >= todayStr);
             if (upcoming) return upcoming;
+            // Stagione finita: il primo GP della stagione dopo, se il
+            // calendario c'è già (dal 2026-12-08, vedi update-calendar.js),
+            // invece dell'ultimo GP disputato fino a gennaio.
+            const next = calendarData.nextSeason;
+            if (next?.race?.date && next.race.date >= todayStr) return { ...next.race, season: next.season };
             const past = calendarData.races.filter(r => r.date).sort((a, b) => b.date.localeCompare(a.date));
             return past.length > 0 ? past[0] : null;
         }
@@ -2630,7 +2635,7 @@
             // "20. Interlagos (San Paolo)"; col puntino dal 2026-11-12, prima
             // "- R20" come le schede GP delle Stats); stesso carattere di prima.
             const headerHtml = `<span class="font-bold text-gray-200 text-xs">🏁 ${escapeHtml(race.circuit)} <span class="whitespace-nowrap">· R${race.round}</span></span>
-                <span class="text-gray-500"> · ${formatRaceDateRange(race.weekendStart, race.date)}</span>` +
+                <span class="text-gray-500"> · ${formatRaceDateRange(race.weekendStart, race.date)}${race.season ? ' ' + race.season : ''}</span>` +
                 // Countdown su una riga a sé, sotto nome e date del weekend.
                 (countdown ? `<div class="featured-countdown text-gray-400 mt-0.5">⏳ ${countdown}</div>` : '');
 
@@ -2712,8 +2717,14 @@
             });
             const blob = bar.querySelector('.tab-bar-blob');
             if (blob && activeBtn && activeBtn.offsetWidth) {
+                // La prima volta (all'apertura, o quando la barra compare
+                // ruotando il telefono) la goccia è già al suo posto, senza
+                // scivolare dal bordo sinistro.
+                const first = !blob.style.width;
+                if (first) blob.style.transition = 'none';
                 blob.style.left = activeBtn.offsetLeft + 'px';
                 blob.style.width = activeBtn.offsetWidth + 'px';
+                if (first) { void blob.offsetWidth; blob.style.transition = ''; }
             }
         }
         window.addEventListener('resize', updateTabBar);

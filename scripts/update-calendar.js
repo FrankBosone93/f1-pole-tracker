@@ -295,11 +295,39 @@ async function main() {
         console.log(`Round ${round} - ${mappedCircuit}: ${winner ? `${winner.driver} (${winner.team})` : 'da disputare'}`);
     }
 
-    const newCalendar = { season, updatedAt: new Date().toISOString(), races: calendarRaces };
+    // Primo GP della stagione dopo (dal 2026-12-08), solo quando quella in
+    // corso non ha più gare da correre: il riquadro "Prossimo GP" lo mostra
+    // subito invece di restare sull'ultimo GP fino a gennaio, quando la
+    // stagione nuova diventa quella in corso (currentSeason). Il resto del
+    // sito (classifiche, statistiche, Calendario) resta sulla stagione in
+    // corso. Se la stagione dopo non ha ancora un calendario, niente.
+    let nextSeason = null;
+    if (upcomingRace === undefined) {
+        try {
+            const next = await loadSeasonCalendar(Number(season) + 1, { learn: true });
+            const first = next.races.slice().sort((a, b) => a.round - b.round)[0];
+            const date = first.schedule.race?.date || first.date || null;
+            nextSeason = {
+                season: next.season,
+                race: {
+                    round: first.round, circuit: first.circuit, raceName: first.raceName || '', date,
+                    weekendStart: first.schedule.fp1?.date || first.schedule.qualy?.date || date,
+                    schedule: first.schedule,
+                },
+            };
+            console.log(`Stagione ${season} finita: prossimo GP ${next.season} R${first.round} ${first.circuit} (${date}).`);
+        } catch (err) {
+            nextSeason = sameSeason ? existingCalendar.nextSeason || null : null;
+            console.log(`Calendario ${Number(season) + 1} non ancora disponibile (${err.message}).`);
+        }
+    }
+
+    const newCalendar = { season, updatedAt: new Date().toISOString(), races: calendarRaces, ...(nextSeason ? { nextSeason } : {}) };
 
     const isSame = existingCalendar &&
         existingCalendar.season === newCalendar.season &&
-        JSON.stringify(existingCalendar.races) === JSON.stringify(newCalendar.races);
+        JSON.stringify(existingCalendar.races) === JSON.stringify(newCalendar.races) &&
+        JSON.stringify(existingCalendar.nextSeason || null) === JSON.stringify(newCalendar.nextSeason || null);
 
     if (isSame) {
         console.log('Nessuna modifica: il calendario era già aggiornato.');
