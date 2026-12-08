@@ -5,7 +5,7 @@
 | Fonte | Usata per |
 |---|---|
 | [OpenF1](https://openf1.org) | **fonte principale della stagione in corso**: calendario e orari ufficiali, prove libere, qualifiche (griglia di partenza con penalità), pole, risultati di gara, penalità, classifica del mondiale, telemetria, mappe, passo gara. Dal 2023 |
-| [Jolpica](https://github.com/jolpica/jolpica-f1) (`api.jolpi.ca`, erede di Ergast) | **ripiego** di tutto quanto sopra quando OpenF1 non risponde (la versione gratuita è bloccata durante le sessioni live) e unica fonte per il 2021-2022; coordinate dei circuiti nuovi; terza fonte per i controlli (`verify-data.js`) |
+| [Jolpica](https://github.com/jolpica/jolpica-f1) (`api.jolpi.ca`, erede di Ergast) | **ripiego** di tutto quanto sopra quando OpenF1 non risponde (la versione gratuita è bloccata durante le sessioni live) e unica fonte per il 2021-2022; coordinate dei circuiti nuovi; terza fonte per i controlli (`verify-data.js`) Le richieste partono con User-Agent `data-fetcher/1.0` (`JOLPICA_HEADERS` in `scripts/lib/jolpica.js`): dal 2026-11-23 Jolpica rispondeva 403 allo User-Agent di default di Node, e classifiche dopo ogni gara, duelli in qualifica e racconto della stagione sono rimasti fermi a Las Vegas fino al 2026-12-08. |
 | [MultiViewer](https://multiviewer.app) | orientamento delle mappe e numeri delle curve |
 | [Open-Meteo](https://open-meteo.com) | meteo delle qualifiche, previsioni del weekend nel "Prossimo GP", fuso orario dei circuiti |
 | FormulaPassion.it | news |

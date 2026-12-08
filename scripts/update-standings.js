@@ -18,6 +18,7 @@ const path = require('path');
 const { matchTeam } = require('./lib/f1-mapping');
 const { writeStatus } = require('./lib/status');
 const { fetchJson } = require('./lib/http');
+const { JOLPICA_HEADERS } = require('./lib/jolpica');
 const { knownDriverNames, siteDriverName } = require('./lib/driver-names');
 const { openf1Json, openf1Sessions } = require('./lib/openf1');
 
@@ -77,8 +78,8 @@ async function standingsFromOpenF1(season) {
 // Classifica da Jolpica nel formato del sito, o null se non disponibile.
 async function standingsFromJolpica() {
     const [d, c] = [
-        await fetchJson('https://api.jolpi.ca/ergast/f1/current/driverStandings.json', { retries: 3 }),
-        await fetchJson('https://api.jolpi.ca/ergast/f1/current/constructorStandings.json', { retries: 3 }),
+        await fetchJson('https://api.jolpi.ca/ergast/f1/current/driverStandings.json', { retries: 3, headers: JOLPICA_HEADERS }),
+        await fetchJson('https://api.jolpi.ca/ergast/f1/current/constructorStandings.json', { retries: 3, headers: JOLPICA_HEADERS }),
     ];
     const dl = d?.MRData?.StandingsTable?.StandingsLists?.[0];
     const cl = c?.MRData?.StandingsTable?.StandingsLists?.[0];

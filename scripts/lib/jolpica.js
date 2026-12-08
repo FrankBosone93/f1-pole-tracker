@@ -17,13 +17,18 @@ const { siteDriverName } = require('./driver-names');
 
 // Limite pubblico: 4 richieste al secondo (e 500 l'ora): una ogni 300 ms.
 const MIN_INTERVAL_MS = 300;
+// Dal 2026-11-23 Jolpica risponde 403 alle richieste con lo User-Agent di
+// default di Node ("node"), sia da GitHub sia dal Mac: per due settimane
+// classifiche dopo ogni gara, duelli in qualifica e racconto della stagione
+// sono rimasti fermi a Las Vegas. Con un nome qualsiasi risponde 200.
+const JOLPICA_HEADERS = { 'User-Agent': 'data-fetcher/1.0' };
 let nextSlot = 0;
 async function jolpicaJson(pathAndQuery) {
     const now = Date.now();
     const wait = Math.max(0, nextSlot - now);
     nextSlot = Math.max(now, nextSlot) + MIN_INTERVAL_MS;
     if (wait > 0) await sleep(wait);
-    return fetchJson(`https://api.jolpi.ca/ergast/f1/${pathAndQuery}`, { retries: 3 });
+    return fetchJson(`https://api.jolpi.ca/ergast/f1/${pathAndQuery}`, { retries: 3, headers: JOLPICA_HEADERS });
 }
 
 // Tutte le gare di un endpoint, unendo le pagine (massimo 100 righe per
@@ -89,4 +94,4 @@ function jolpicaQualyRows(qualyRace, names, resultsRace = null) {
     }));
 }
 
-module.exports = { jolpicaJson, jolpicaRaces, jolpicaDriver, jolpicaRaceRows, jolpicaQualyRows };
+module.exports = { JOLPICA_HEADERS, jolpicaJson, jolpicaRaces, jolpicaDriver, jolpicaRaceRows, jolpicaQualyRows };
