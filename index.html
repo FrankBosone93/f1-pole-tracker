@@ -48,6 +48,9 @@
            Scivola giù fuori dallo schermo e risale, senza dissolvenza: su iPhone
            un elemento semitrasparente perde la sfocatura del vetro, che alla
            fine della dissolvenza ricompariva di colpo (scatto). */
+        /* Classifica, Calendario, Stagioni e News: finestra al centro dello
+           schermo, lontana da tacca e lineetta di sistema dell'iPhone. */
+        #panelDialog { padding-top: max(1rem, env(safe-area-inset-top)); padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
         .tab-bar { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
         html.dialog-open .tab-bar { transform: translateY(calc(100% + 48px)); visibility: hidden;
             transition: transform .2s cubic-bezier(.4, 0, 1, 1), visibility 0s .2s; }
@@ -467,7 +470,7 @@
          se il contenuto cambia altezza (Stagioni: dall'elenco degli anni
          alle gare) il titolo resta fermo e la finestra si allunga solo
          verso il basso. -->
-    <div id="panelDialog" class="fixed inset-0 z-50 bg-black/70 items-start justify-center px-4 pb-4 pt-[8vh]" style="display:none">
+    <div id="panelDialog" class="fixed inset-0 z-50 bg-black/70 items-center justify-center p-4" style="display:none">
         <div id="panelDialogBox" class="relative w-full max-w-lg max-h-[85vh] overflow-y-auto overscroll-contain rounded-xl">
             <button type="button" onclick="closePanelDialog()" class="absolute top-3 right-3 z-10 text-gray-400 hover:text-white text-lg leading-none px-1" aria-label="Chiudi">✕</button>
                 <!-- Pannello Classifica (nascosto di default). -->
