@@ -39,8 +39,10 @@
            sezione attiva. Scorrendo giù si rimpicciolisce, risalendo torna
            grande. Sul telefono sostituisce l'interruttore in alto (#modeToggle),
            che su computer resta. viewport-fit=cover nel meta viewport serve per
-           env(safe-area-inset-bottom): lo spazio della barra di sistema. */
-        .tab-bar { display: none; position: fixed; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 40; justify-content: center; pointer-events: none; }
+           env(safe-area-inset-bottom): lo spazio della barra di sistema. Dal
+           2026-12-08 la barra scende dentro quello spazio (14px meno), come le
+           barre delle app di sistema, che stanno accanto alla lineetta. */
+        .tab-bar { display: none; position: fixed; left: 0; right: 0; bottom: max(8px, calc(env(safe-area-inset-bottom) - 14px)); z-index: 40; justify-content: center; pointer-events: none; }
         .tab-bar-glass { pointer-events: auto; position: relative; display: flex; gap: 2px; padding: 5px; border-radius: 999px;
             background: rgba(44, 44, 48, .55); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
             border: 1px solid rgba(255, 255, 255, .14);
