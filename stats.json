@@ -1,6 +1,6 @@
 {
   "year": 2026,
-  "updatedAt": "2026-12-07T20:15:18.657Z",
+  "updatedAt": "2026-12-08T20:43:59.367Z",
   "lastGp": {
     "round": 23,
     "circuit": "Abu Dhabi (Yas Marina)",
@@ -1305,14 +1305,94 @@
             "points": 440
           }
         ]
+      },
+      {
+        "round": 22,
+        "circuit": "Qatar (Lusail)",
+        "drivers": [
+          {
+            "driver": "Andrea Kimi Antonelli",
+            "points": 427
+          },
+          {
+            "driver": "Max Verstappen",
+            "points": 316
+          },
+          {
+            "driver": "George Russell",
+            "points": 282
+          },
+          {
+            "driver": "Lewis Hamilton",
+            "points": 275
+          },
+          {
+            "driver": "Lando Norris",
+            "points": 274
+          }
+        ],
+        "teams": [
+          {
+            "team": "Mercedes",
+            "points": 709
+          },
+          {
+            "team": "Ferrari",
+            "points": 531
+          },
+          {
+            "team": "Red Bull",
+            "points": 456
+          }
+        ]
+      },
+      {
+        "round": 23,
+        "circuit": "Abu Dhabi (Yas Marina)",
+        "drivers": [
+          {
+            "driver": "Andrea Kimi Antonelli",
+            "points": 442
+          },
+          {
+            "driver": "Max Verstappen",
+            "points": 341
+          },
+          {
+            "driver": "George Russell",
+            "points": 294
+          },
+          {
+            "driver": "Lando Norris",
+            "points": 284
+          },
+          {
+            "driver": "Lewis Hamilton",
+            "points": 283
+          }
+        ],
+        "teams": [
+          {
+            "team": "Mercedes",
+            "points": 736
+          },
+          {
+            "team": "Ferrari",
+            "points": 545
+          },
+          {
+            "team": "Red Bull",
+            "points": 485
+          }
+        ]
       }
     ],
     "story": {
-      "text": "Il 2026 è stato il campionato di Andrea Kimi Antonelli. George Russell aveva aperto vincendo a Melbourne ed era ancora leader dopo Shanghai, ma da Suzuka in testa c'è stato sempre Antonelli. Con 9 vittorie, 16 podi e 8 pole ha chiuso i conti a Città del Messico, alla gara 19, con 4 gare d'anticipo. Il successo più clamoroso è arrivato a Monza, dove ha vinto partendo 19°, rimontando 18 posizioni. La Mercedes, con 12 vittorie e 13 pole, si è presa il titolo costruttori a Interlagos con 3 gare d'anticipo.\n\nNella seconda parte Max Verstappen è diventato l'avversario più costante, con le vittorie a Sepang, Singapore (dove ha vinto anche la Sprint), Città del Messico e Las Vegas, più un secondo posto a Interlagos partendo 21°. Tra le sorprese spicca la pole di Pierre Gasly con l'Alpine a Monza. In qualifica i duelli più netti sono stati Fernando Alonso su Lance Stroll per 17-2, Carlos Sainz su Alex Albon per 16-4 e Gasly su Franco Colapinto per 16-5.\n\nMancano 2 gare, a partire dal Qatar (Lusail). Resta da assegnare il secondo posto: Verstappen ha 304 punti, davanti a Lewis Hamilton con 267 e a Russell e Lando Norris con 264. Tra i costruttori la Ferrari (517) precede la Red Bull (440).",
+      "text": "La stagione 2026 ha parlato la lingua di Andrea Kimi Antonelli e della Mercedes. George Russell ha aperto vincendo a Melbourne ed era ancora in testa dopo Shanghai, 51 punti contro 47. Da Suzuka il comando è passato ad Antonelli, che non lo ha più lasciato e ha chiuso i conti a Città del Messico con 4 gare d'anticipo. La Mercedes ha blindato il titolo costruttori a Interlagos, a 3 gare dalla fine.\n\nLa sorpresa più grande è arrivata a Monza: pole di Pierre Gasly con l'Alpine e vittoria di Antonelli partito 19°. Nella seconda metà è cresciuto Max Verstappen, che ha vinto a Sepang e a Singapore, dove si è preso anche la Sprint. Poi ha vinto in Messico, a Las Vegas e ad Abu Dhabi, dove la pole era di Isack Hadjar. A Interlagos è arrivato 2° partendo 21°. In qualifica i duelli più netti sono stati Fernando Alonso su Lance Stroll, 19 a 2, e Carlos Sainz su Alex Albon, 18 a 4.\n\nAntonelli chiude con 442 punti, 10 vittorie, 18 podi e 8 pole. Seguono Verstappen con 341, Russell con 294, Lando Norris con 284 e Lewis Hamilton con 283. La Mercedes vince con 736 punti e 13 successi, davanti a Ferrari (545) e Red Bull (485). In tutto ci sono stati sei vincitori diversi.",
       "model": "claude-opus-5-5",
-      "hash": "29ebd68b2fcbbf31",
-      "round": 21,
-      "circuit": "Las Vegas"
+      "hash": "d71325415173ab37",
+      "round": 23,
+      "circuit": "Abu Dhabi (Yas Marina)"
     }
   },
   "pastSeasons": []
