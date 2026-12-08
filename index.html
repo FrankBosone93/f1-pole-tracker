@@ -70,6 +70,12 @@
            env(safe-area-inset-top) vale 0 e resta il margine di prima. */
         body { padding-top: calc(.75rem + env(safe-area-inset-top)) !important; }
         @media (min-width: 768px) { body { padding-top: calc(1rem + env(safe-area-inset-top)) !important; } }
+        /* Sul telefono, in Passo gara e Statistiche, il contenitore dei
+           controlli in alto resta vuoto (interruttore sostituito dalla barra,
+           tasti e menu solo in Qualifiche): nascosto, altrimenti i suoi
+           margini lasciavano sotto le Novità 40px in più che in Qualifiche. */
+        @media (max-width: 767px) { body.pace-mode #sectionControls, body.stats-mode #sectionControls { display: none; } }
+        body.phone-landscape.pace-mode #sectionControls, body.phone-landscape.stats-mode #sectionControls { display: none; }
         body.phone-landscape .tab-bar { display: flex; }
         body.phone-landscape #modeToggle { display: none !important; }
         body.phone-landscape { padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
@@ -213,7 +219,7 @@
                  lo stesso sfondo, bordo e testo, e il menu è largo quanto l'interruttore
                  (colonna md:w-80). In Passo gara e Statistiche selettore ed etichetta si
                  nascondono e l'interruttore resta da solo. -->
-            <div class="mt-4 md:mt-6 mb-6 md:mb-0 text-left">
+            <div id="sectionControls" class="mt-4 md:mt-6 mb-6 md:mb-0 text-left">
                 <div class="flex flex-col gap-3 md:gap-4 md:w-80">
                     <div id="modeToggle" class="md:flex">
                         <div class="flex md:w-full md:h-10 rounded-lg border border-gray-700 overflow-hidden text-sm md:bg-[#1E1E1E]" role="group" aria-label="Modalità del sito">
