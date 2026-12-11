@@ -54,6 +54,9 @@
         /* Tendina delle notifiche ricevute: in cima allo schermo, sotto la
            barra di stato dell'iPhone (web app a tutto schermo). */
         .inbox-panel { padding-top: env(safe-area-inset-top); }
+        /* Riga trascinabile verso sinistra (cancellazione): lo scorrimento
+           verticale della lista resta al browser. */
+        .inbox-item { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
         .tab-bar { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
         html.dialog-open .tab-bar { transform: translateY(calc(100% + 48px)); visibility: hidden;
             transition: transform .2s cubic-bezier(.4, 0, 1, 1), visibility 0s .2s; }
@@ -657,6 +660,35 @@
         }
         updateInboxDot();
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') updateInboxDot(); });
+        // Cancellazione di una notifica (✕ o trascinamento): la riga esce
+        // verso sinistra sfumando, poi lo spazio si chiude, e solo allora la
+        // lista salvata si aggiorna (senza ridisegnare le altre righe).
+        let inboxRemoving = Promise.resolve();
+        function removeInboxItem(row) {
+            if (!row || row.dataset.removing) return;
+            row.dataset.removing = '1';
+            const id = row.dataset.item;
+            const finish = async () => {
+                row.remove();
+                inboxItems = inboxItems.filter(n => n.id !== id);
+                // Una scrittura alla volta: più cancellazioni rapide non si
+                // sovrascrivono a vicenda.
+                const mine = inboxRemoving = inboxRemoving.then(async () => writeInbox((await readInbox()).filter(n => n.id !== id))).catch(() => {});
+                await mine;
+                // Lista vuota: il messaggio "Nessuna notifica" solo dopo
+                // l'ultima scrittura in coda, altrimenti si rileggerebbe una
+                // notifica non ancora tolta.
+                if (mine === inboxRemoving && !inboxItems.length) renderInbox();
+            };
+            if (reducedMotion()) return finish();
+            const from = row.style.transform || 'none';
+            row.style.pointerEvents = 'none';
+            row.animate([{ transform: from, opacity: row.style.opacity || 1 }, { transform: 'translateX(-100%)', opacity: 0 }], { duration: 220, easing: EASE_IN, fill: 'forwards' }).onfinish = () => {
+                const h = row.offsetHeight;
+                row.style.overflow = 'hidden';
+                row.animate([{ height: `${h}px`, paddingTop: getComputedStyle(row).paddingTop, paddingBottom: getComputedStyle(row).paddingBottom }, { height: '0px', paddingTop: '0px', paddingBottom: '0px' }], { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'forwards' }).onfinish = finish;
+            };
+        }
         async function renderInbox() {
             const el = document.getElementById('inboxDrawer');
             if (!el) return updateInboxDot();
@@ -665,7 +697,7 @@
             el.querySelector('[data-clear]').classList.toggle('hidden', !inboxItems.length);
             el.querySelector('[data-list]').innerHTML = inboxItems.length
                 ? inboxItems.map(n => `
-                    <div class="flex items-start gap-2 px-4 py-3 border-b border-gray-800 last:border-0">
+                    <div data-item="${escapeHtml(n.id)}" class="inbox-item flex items-start gap-2 px-4 py-3 border-b border-gray-800 last:border-0 bg-[#1E1E1E]">
                         <button type="button" data-open="${escapeHtml(n.id)}" class="flex-1 min-w-0 text-left cursor-pointer">
                             <div class="font-semibold text-gray-100 leading-snug">${escapeHtml(n.title || '')}</div>
                             <div class="text-[13px] text-gray-400 leading-snug whitespace-pre-line mt-0.5">${escapeHtml(n.body || '')}</div>
@@ -738,6 +770,44 @@
                 el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: EASE_IN, fill: 'forwards' });
                 panel.animate([{ transform: 'none' }, { transform: 'translateY(-100%)' }], { duration: 200, easing: EASE_IN, fill: 'forwards' }).onfinish = done;
             };
+            // Trascinando una notifica verso sinistra la si cancella (oltre
+            // un terzo della larghezza, o con uno scatto veloce); altrimenti
+            // torna al suo posto. Gesto solo orizzontale: in verticale la
+            // lista scorre normalmente (touch-action: pan-y su .inbox-item).
+            let swipe = null, swipedAt = 0;
+            el.addEventListener('pointerdown', ev => {
+                const row = ev.target.closest('[data-item]');
+                if (!row || ev.target.closest('[data-delete]') || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+                swipe = { row, id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now(), dx: 0, active: false };
+            });
+            el.addEventListener('pointermove', ev => {
+                if (!swipe || ev.pointerId !== swipe.id) return;
+                const dx = ev.clientX - swipe.x, dy = ev.clientY - swipe.y;
+                if (!swipe.active) {
+                    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { swipe = null; return; }
+                    if (dx > -10 || Math.abs(dx) < Math.abs(dy)) return;
+                    swipe.active = true;
+                    try { swipe.row.setPointerCapture(ev.pointerId); } catch (e) {}
+                }
+                swipe.dx = Math.min(0, dx);
+                const w = swipe.row.offsetWidth;
+                swipe.row.style.transform = `translateX(${swipe.dx}px)`;
+                swipe.row.style.opacity = String(Math.max(.2, 1 - Math.abs(swipe.dx) / w));
+            });
+            const endSwipe = ev => {
+                if (!swipe || ev.pointerId !== swipe.id) return;
+                const { row, dx, active, t } = swipe;
+                swipe = null;
+                if (!active) return;
+                swipedAt = Date.now();
+                const fast = dx < -60 && dx / Math.max(1, performance.now() - t) < -0.5;
+                if (ev.type !== 'pointercancel' && (dx < -row.offsetWidth / 3 || fast)) return removeInboxItem(row);
+                const back = row.animate([{ transform: row.style.transform, opacity: row.style.opacity }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+                row.style.transform = ''; row.style.opacity = '';
+                return back;
+            };
+            el.addEventListener('pointerup', endSwipe);
+            el.addEventListener('pointercancel', endSwipe);
             const onKey = ev => { if (ev.key === 'Escape') close(); };
             document.addEventListener('keydown', onKey);
             el.addEventListener('click', async ev => {
@@ -746,16 +816,15 @@
                 // iscrizione, enableWebPush la riusa).
                 if (ev.target.closest('[data-code]')) return close(() => enableWebPush());
                 const del = ev.target.closest('[data-delete]');
-                if (del) {
-                    await writeInbox(inboxItems.filter(n => n.id !== del.dataset.delete));
-                    return renderInbox();
-                }
+                if (del) return removeInboxItem(del.closest('[data-item]'));
                 if (ev.target.closest('[data-clear]')) {
                     if (!confirm('Cancellare tutte le notifiche salvate?')) return;
                     await writeInbox([]);
                     return renderInbox();
                 }
                 const open = ev.target.closest('[data-open]');
+                // Il clic che chiude un trascinamento non apre la notifica.
+                if (open && swipedAt && Date.now() - swipedAt < 400) return;
                 if (open) {
                     const n = inboxItems.find(x => x.id === open.dataset.open);
                     // Come il tocco sulla notifica: stesso sito, si cambia
