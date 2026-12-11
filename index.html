@@ -711,11 +711,11 @@
                     <div data-wrap class="relative overflow-hidden border-b border-gray-800 last:border-0">
                     <div data-trash class="absolute inset-0 bg-[#E10600] text-white flex items-center justify-end pr-6 opacity-0" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg></div>
                     <div data-item="${escapeHtml(n.id)}" class="inbox-item relative flex items-start gap-2 px-4 py-3 bg-[#1E1E1E]">
-                        <button type="button" data-open="${escapeHtml(n.id)}" class="flex-1 min-w-0 text-left cursor-pointer">
+                        <div class="flex-1 min-w-0">
                             <div class="font-semibold text-gray-100 leading-snug">${escapeHtml(n.title || '')}</div>
                             <div class="text-[13px] text-gray-400 leading-snug whitespace-pre-line mt-0.5">${escapeHtml(inboxBody(n.body))}</div>
                             <div class="text-[11px] text-gray-500 mt-1">${inboxDate(n.at)}</div>
-                        </button>
+                        </div>
                         <button type="button" data-delete="${escapeHtml(n.id)}" aria-label="Cancella questa notifica" title="Cancella" class="text-gray-500 hover:text-white px-1 leading-none cursor-pointer">✕</button>
                     </div>
                     </div>`).join('')
@@ -794,7 +794,7 @@
             // (provato sull'iPhone il 2026-12-11). touchmove non passivo
             // blocca lo scorrimento solo quando il gesto è orizzontale. Il
             // mouse (computer) usa i pointer event.
-            let swipe = null, swipedAt = 0;
+            let swipe = null;
             const swipeStart = (row, x, y) => {
                 if (!row || row.dataset.removing) return;
                 swipe = { row, x, y, t: performance.now(), dx: 0, active: false };
@@ -822,7 +822,6 @@
                 const { row, dx, active, t } = swipe;
                 swipe = null;
                 if (!active) return;
-                swipedAt = Date.now();
                 const fast = dx < -60 && dx / Math.max(1, performance.now() - t) < -0.5;
                 if (!cancelled && (dx < -row.offsetWidth / 3 || fast)) return removeInboxItem(row);
                 row.animate([{ transform: row.style.transform }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)' });
@@ -861,22 +860,8 @@
                     await writeInbox([]);
                     return renderInbox();
                 }
-                const open = ev.target.closest('[data-open]');
-                // Il clic che chiude un trascinamento non apre la notifica.
-                if (open && swipedAt && Date.now() - swipedAt < 400) return;
-                if (open) {
-                    const n = inboxItems.find(x => x.id === open.dataset.open);
-                    // Come il tocco sulla notifica: stesso sito, si cambia
-                    // l'hash (hashchange fa il resto); altrimenti si naviga.
-                    close(() => {
-                        try {
-                            const target = new URL(n?.url || './', document.baseURI);
-                            if (target.origin === location.origin && target.pathname === location.pathname) {
-                                if (target.hash && target.hash !== location.hash) location.hash = target.hash;
-                            } else location.href = target.href;
-                        } catch (err) { /* indirizzo non valido */ }
-                    });
-                }
+                // Toccare una notifica nell'elenco non fa nulla (dal
+                // 2026-12-11, su richiesta): si legge e basta.
             });
         }
 
