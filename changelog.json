@@ -1,6 +1,43 @@
 {
   "entries": [
     {
+      "date": "2026-12-11",
+      "title": "Changelog — 11 Dicembre 2026",
+      "sections": [
+        {
+          "title": "Campanella delle notifiche",
+          "items": [
+            "Nuova **campanella** in alto (su computer accanto al titolo): raccoglie **tutte le notifiche ricevute**, anche quelle che non hai toccato o che hai tolto dal centro notifiche.",
+            "Un **pallino rosso** segnala le notifiche nuove e sparisce quando apri l'elenco.",
+            "Per cancellarne una tocca la **✕** o **trascinala verso sinistra**: compare il **cestino rosso** e la notifica esce sfumando. C'è anche **Cancella tutte**.",
+            "Se le notifiche non sono ancora attive, la campanella ti guida ad **attivarle**: sostituisce il vecchio tasto **🔔 Notifiche** in fondo alla pagina.",
+            "Le notifiche restano salvate solo sul tuo dispositivo e si vedono da oggi in poi."
+          ]
+        },
+        {
+          "title": "Notifica del GP",
+          "items": [
+            "Il titolo ora **racconta la gara**: rimonta, pole sfumata, serie di vittorie, doppietta, cambio in testa al mondiale, titoli mondiali (es. **🚀 Antonelli vince a Monza partendo 19°**).",
+            "Nel testo compaiono **solo i cognomi** dei piloti e, se il titolo non dice di quale GP si tratta, il **nome del circuito** apre la riga della gara (es. **🏆 Qatar: 1° Antonelli · …**)."
+          ]
+        },
+        {
+          "title": "Notifica della pole",
+          "items": [
+            "Titolo più corto, **Pole a Las Vegas** / **Pole ad Abu Dhabi**, con il solo cognome del pilota in pole.",
+            "Tolto l'orario della gara; se il pilota in pole ha una **penalità in griglia** la notifica lo dice (es. **parte 6°**)."
+          ]
+        },
+        {
+          "title": "Altro",
+          "items": [
+            "La notifica di **fine stagione** è più asciutta, senza dove è stato deciso il titolo.",
+            "Nel grafico delle qualifiche la scritta è ora **Andamento tempi**."
+          ]
+        }
+      ]
+    },
+    {
       "date": "2026-12-08",
       "title": "Changelog — 8 Dicembre 2026",
       "sections": [
