@@ -638,6 +638,11 @@
             return isNaN(d) ? '' : d.toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
         }
         let inboxItems = [];
+        // Nell'elenco l'invito finale della notifica ("Tocca per i dettagli.",
+        // "Tocca per il racconto del GP.", su una riga sua o in fondo
+        // all'ultima frase) non serve: si toglie solo in visualizzazione,
+        // quindi vale anche per le notifiche già salvate.
+        const inboxBody = body => String(body || '').replace(/\s*Tocca per [^.\n]*\.?\s*$/i, '');
         // Pallino rosso sulla campanella: notifiche arrivate dopo l'ultima
         // apertura della tendina (istante salvato sul dispositivo,
         // inboxSeenAt). Si spegne aprendo la tendina; si controlla
@@ -708,7 +713,7 @@
                     <div data-item="${escapeHtml(n.id)}" class="inbox-item relative flex items-start gap-2 px-4 py-3 bg-[#1E1E1E]">
                         <button type="button" data-open="${escapeHtml(n.id)}" class="flex-1 min-w-0 text-left cursor-pointer">
                             <div class="font-semibold text-gray-100 leading-snug">${escapeHtml(n.title || '')}</div>
-                            <div class="text-[13px] text-gray-400 leading-snug whitespace-pre-line mt-0.5">${escapeHtml(n.body || '')}</div>
+                            <div class="text-[13px] text-gray-400 leading-snug whitespace-pre-line mt-0.5">${escapeHtml(inboxBody(n.body))}</div>
                             <div class="text-[11px] text-gray-500 mt-1">${inboxDate(n.at)}</div>
                         </button>
                         <button type="button" data-delete="${escapeHtml(n.id)}" aria-label="Cancella questa notifica" title="Cancella" class="text-gray-500 hover:text-white px-1 leading-none cursor-pointer">✕</button>
