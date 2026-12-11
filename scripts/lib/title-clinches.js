@@ -33,13 +33,19 @@ function titleClinches(progress, races) {
     return { piloti: find(false), costruttori: find(true) };
 }
 
-// "a Città del Messico", "ad Abu Dhabi", "in Qatar", "al Red Bull Ring":
-// dove si è deciso un titolo ("deciso a ..."), con il nome del circuito senza
-// la parte tra parentesi (Interlagos (San Paolo) -> Interlagos).
+// Nome corto del circuito, senza la parte tra parentesi: "Interlagos (San
+// Paolo)" -> "Interlagos". Usato nei titoli delle notifiche (dal
+// 2026-12-11), dove il nome intero veniva troncato sulla schermata di blocco.
+const shortCircuit = circuit => String(circuit).replace(/\s*\(.*\)\s*$/, '');
+
+// "a Città del Messico", "ad Abu Dhabi", "ad Interlagos", "in Qatar", "al Red
+// Bull Ring", con il nome corto: dove si è deciso un titolo (racconto della
+// stagione) e titolo della notifica della pole ("Pole ad Abu Dhabi"). "ad"
+// davanti a ogni vocale dal 2026-12-11 (prima solo davanti alla a: "a Imola").
 const PREPOSITIONS = { 'Qatar': 'in ', 'Bahrain': 'in ', 'Red Bull Ring': 'al ', 'Paul Ricard': 'al ', 'Hungaroring': "all'" };
 function atCircuit(circuit) {
-    const name = String(circuit).replace(/\s*\(.*\)\s*$/, '');
-    return (PREPOSITIONS[name] || (/^a/i.test(name) ? 'ad ' : 'a ')) + name;
+    const name = shortCircuit(circuit);
+    return (PREPOSITIONS[name] || (/^[aeiou]/i.test(name) ? 'ad ' : 'a ')) + name;
 }
 
-module.exports = { MAX_RACE, MAX_SPRINT, MAX_TEAM_RACE, MAX_TEAM_SPRINT, hasSprint, titleClinches, atCircuit };
+module.exports = { MAX_RACE, MAX_SPRINT, MAX_TEAM_RACE, MAX_TEAM_SPRINT, hasSprint, titleClinches, atCircuit, shortCircuit };

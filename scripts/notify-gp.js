@@ -45,6 +45,7 @@ const { sendAll, sendWebPushAll } = require('./lib/notify-channels');
 const { standingsIncludeRace } = require('./lib/standings-fresh');
 const { warnDeadline, gpDataChecks } = require('./lib/gp-data');
 const { liveJson, waitForLive } = require('./lib/live-site');
+const { shortCircuit } = require('./lib/title-clinches');
 
 const ROOT = path.join(__dirname, '..');
 const STATE_PATH = path.join(ROOT, 'status', 'notified.json');
@@ -159,7 +160,8 @@ function buildReport() {
         newCircuit: autoCircuitsAddedIn(year).includes(circuit),
         // Titolo = solo il nome del GP: l'esito lo dice l'emoji (✅ tutto
         // aggiornato, ⚠️ manca qualcosa, elencato in fondo al messaggio).
-        title: `${complete ? '✅' : '⚠️'} GP di ${circuit} ${year}`,
+        // Nome corto del circuito (dal 2026-12-11): "GP di Abu Dhabi 2026".
+        title: `${complete ? '✅' : '⚠️'} GP di ${shortCircuit(circuit)} ${year}`,
         message: lines.join('\n'),
         click: CLICK_URL,
     };
@@ -251,7 +253,7 @@ async function alertOwnerNewCircuit(report) {
 async function alertOwnerNoResults(report, state) {
     if (state.ownerAlert === report.key) { console.log('Avviso al proprietario già inviato per questo GP.'); return; }
     const alert = {
-        title: `🔧 GP di ${report.circuit} ${report.year}: risultati non arrivati`,
+        title: `🔧 GP di ${shortCircuit(report.circuit)} ${report.year}: risultati non arrivati`,
         message: 'Il giorno dopo la gara il sito non ha ancora i risultati: la notifica agli iscritti partirà quando arrivano. Da controllare OpenF1, Jolpica e le automazioni su GitHub.',
         click: SITE_URL,
     };

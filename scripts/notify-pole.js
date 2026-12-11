@@ -2,9 +2,10 @@
 //
 // Notifica della pole, appena è salvata in data.json dopo la qualifica (di
 // solito il sabato): pilota, tempo, squadra, gomma, meteo ed eventuale
-// penalità in griglia. Titolo "🏁 Pole: <circuito>" (dal 2026-12-11; prima
-// "Pole a <circuito>", sbagliato davanti a vocale: "a Abu Dhabi"). Fino al
-// 2026-12-11 c'era anche l'orario della gara, tolto su richiesta.
+// penalità in griglia. Dal 2026-12-11: titolo con il nome corto del
+// circuito e la preposizione giusta ("🏁 Pole ad Abu Dhabi", prima "Pole a
+// Abu Dhabi (Yas Marina)"), solo il cognome del pilota, niente più orario
+// della gara.
 // Gira nel workflow notify-gp.yml, che parte dopo ogni aggiornamento dei dati
 // (calendario, pole, telemetria...); stessi canali della notifica dopo il GP
 // (lib/notify-channels.js).
@@ -30,6 +31,7 @@ const fs = require('fs');
 const path = require('path');
 const { sendAll } = require('./lib/notify-channels');
 const { liveJson, waitForLive } = require('./lib/live-site');
+const { atCircuit } = require('./lib/title-clinches');
 
 const ROOT = path.join(__dirname, '..');
 const STATE_PATH = path.join(ROOT, 'status', 'notified-pole.json');
@@ -48,6 +50,15 @@ const TYRES = {
 };
 
 const sessionStart = s => (s?.date ? new Date(`${s.date}T${s.time || '23:59:59Z'}`) : null);
+
+// Cognome, con le particelle: "Andrea Kimi Antonelli" -> "Antonelli",
+// "Nyck de Vries" -> "de Vries".
+function surname(name) {
+    const parts = String(name).trim().split(/\s+/);
+    let i = parts.length - 1;
+    while (i > 0 && /^(de|di|da|van|von|der|den|la|le)$/i.test(parts[i - 1])) i--;
+    return parts.slice(i).join(' ');
+}
 
 // Meteo di data.json in minuscolo dopo la prima parola: "☁️ Notturno
 // Nuvoloso" -> "☁️ Notturno nuvoloso", "🌧️ Pioggia Battente" -> "🌧️ Pioggia
@@ -84,7 +95,7 @@ function buildReport() {
     const pole = poles.find(p => p.year === year && p.circuit === race.circuit);
     const tyre = readJson('telemetry.json')?.seasons?.[year]?.circuits?.[race.circuit]?.tyre;
 
-    const lines = [`⏱️ ${pole.driver} (${pole.team}) · ${pole.timeStr}`];
+    const lines = [`⏱️ ${surname(pole.driver)} (${pole.team}) · ${pole.timeStr}`];
     const conditions = [tyre && TYRES[tyre], pole.weather && sentenceWeather(pole.weather)].filter(Boolean).join(' · ');
     if (conditions) lines.push(conditions);
     const penalty = penaltyLine(pole.penaltyNote);
@@ -95,7 +106,7 @@ function buildReport() {
         key: `${year}|${race.circuit}`,
         // data.json del sito online ha già questa pole?
         online: poles => Array.isArray(poles) && poles.some(p => p.year === year && p.circuit === race.circuit && p.timeStr === pole.timeStr),
-        title: `🏁 Pole: ${race.circuit}`,
+        title: `🏁 Pole ${atCircuit(race.circuit)}`,
         message: lines.join('\n'),
         click: `${SITE_URL}#c=${encodeURIComponent(race.circuit)}`,
     };
