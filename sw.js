@@ -14,6 +14,8 @@
 // è styles.css, un file del sito (scripts/build-css.js).
 
 const CACHE_NAME = 'f1-pole-tracker-v1';
+// Versione di questo file, mostrata solo nelle notifiche di diagnosi.
+const SW_VERSION = '2026-12-12a';
 const CORE_ASSETS = ['./', './index.html', './styles.css', './manifest.json'];
 // Stessi indirizzi dei tag <script> di index.html (versione e hash si
 // cambiano lì). Una versione diversa viene comunque salvata alla prima
@@ -111,6 +113,23 @@ self.addEventListener('push', event => {
     let data = {};
     try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data && event.data.text() }; }
     const title = data.title || 'F1 Pole Tracker';
+    // Diagnosi (dal 2026-12-12, solo con debug nel messaggio: send-push.js
+    // --debug): prima salva nell'elenco, poi mostra la notifica con l'esito
+    // del salvataggio e la versione di questo service worker.
+    if (data.debug) {
+        event.waitUntil((async () => {
+            let esito;
+            try { const n = await saveToInbox({ title, body: data.body || '', url: data.url || './' }); esito = `salvata ✓ (${n} in elenco)`; }
+            catch (err) { esito = `errore: ${err && (err.name + ' ' + err.message)}`; }
+            await self.registration.showNotification(title, {
+                body: `${data.body || ''}\n[diagnosi: ${esito} · sw ${SW_VERSION}]`,
+                icon: 'icons/icon-192.png',
+                badge: 'icons/icon-192.png',
+                data: { url: data.url || './' },
+            });
+        })());
+        return;
+    }
     event.waitUntil(Promise.all([
         self.registration.showNotification(title, {
             body: data.body || '',
@@ -143,6 +162,7 @@ async function saveToInbox(item) {
     // Sito aperto: aggiorna la tendina se è visibile.
     const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     open.forEach(c => c.postMessage({ type: 'inbox-updated' }));
+    return Math.min(list.length, INBOX_MAX);
 }
 
 // Tocco sulla notifica: apre la web app sull'indirizzo indicato. Se è già

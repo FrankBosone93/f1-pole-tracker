@@ -10,6 +10,7 @@
 //   node scripts/send-push.js --all --title "..." --body "..." --url "#novita"
 //   node scripts/send-push.js --all --title "📝 Novità su F1 Pole Tracker" --apple-title "📝 Novità" ...
 //
+// --debug (facoltativo): diagnosi dell'elenco della campanella (sw.js).
 // --apple-title (facoltativo): titolo per iPhone, iPad e Mac (iscrizioni su
 // web.push.apple.com). Apple scrive già sotto la notifica "da F1 Pole", quindi
 // dal 2026-11-11 le Novità lì si chiamano solo "📝 Novità"; gli altri
@@ -42,7 +43,11 @@ async function main() {
     const url = new URL(arg('url') || '', SITE_URL).href;
     for (const s of targets) {
         const isApple = new URL(s.endpoint).hostname.endsWith('push.apple.com');
-        const r = await sendWebPush(s, { title: isApple && appleTitle ? appleTitle : title, body, url }, key);
+        const payload = { title: isApple && appleTitle ? appleTitle : title, body, url };
+        // --debug: il service worker aggiunge alla notifica l'esito del
+        // salvataggio nell'elenco della campanella e la sua versione.
+        if (process.argv.includes('--debug')) payload.debug = true;
+        const r = await sendWebPush(s, payload, key);
         console.log(`${s.name || s.endpoint.slice(0, 40)}: HTTP ${r.status}${r.text ? ' ' + r.text : ''}`);
     }
 }
