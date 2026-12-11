@@ -56,7 +56,7 @@
         .inbox-panel { padding-top: env(safe-area-inset-top); }
         /* Riga trascinabile verso sinistra (cancellazione): lo scorrimento
            verticale della lista resta al browser. */
-        .inbox-item { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+        .inbox-item { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
         .tab-bar { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
         html.dialog-open .tab-bar { transform: translateY(calc(100% + 48px)); visibility: hidden;
             transition: transform .2s cubic-bezier(.4, 0, 1, 1), visibility 0s .2s; }
@@ -773,41 +773,61 @@
             // Trascinando una notifica verso sinistra la si cancella (oltre
             // un terzo della larghezza, o con uno scatto veloce); altrimenti
             // torna al suo posto. Gesto solo orizzontale: in verticale la
-            // lista scorre normalmente (touch-action: pan-y su .inbox-item).
+            // lista scorre normalmente.
+            // Su iPhone il gesto arriva con gli eventi touch: i pointer event
+            // venivano annullati da Safari (pointercancel) appena il dito si
+            // muoveva sulla lista scorrevole, e il trascinamento non partiva
+            // (provato sull'iPhone il 2026-12-11). touchmove non passivo
+            // blocca lo scorrimento solo quando il gesto è orizzontale. Il
+            // mouse (computer) usa i pointer event.
             let swipe = null, swipedAt = 0;
-            el.addEventListener('pointerdown', ev => {
-                const row = ev.target.closest('[data-item]');
-                if (!row || ev.target.closest('[data-delete]') || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
-                swipe = { row, id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now(), dx: 0, active: false };
-            });
-            el.addEventListener('pointermove', ev => {
-                if (!swipe || ev.pointerId !== swipe.id) return;
-                const dx = ev.clientX - swipe.x, dy = ev.clientY - swipe.y;
+            const swipeStart = (row, x, y) => {
+                if (!row || row.dataset.removing) return;
+                swipe = { row, x, y, t: performance.now(), dx: 0, active: false };
+            };
+            // true se il gesto è un trascinamento orizzontale (da non far
+            // scorrere alla pagina).
+            const swipeMove = (x, y) => {
+                if (!swipe) return false;
+                const dx = x - swipe.x, dy = y - swipe.y;
                 if (!swipe.active) {
-                    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { swipe = null; return; }
-                    if (dx > -10 || Math.abs(dx) < Math.abs(dy)) return;
+                    if (Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)) { swipe = null; return false; }
+                    if (dx > -8 || Math.abs(dx) < Math.abs(dy)) return false;
                     swipe.active = true;
-                    try { swipe.row.setPointerCapture(ev.pointerId); } catch (e) {}
                 }
                 swipe.dx = Math.min(0, dx);
-                const w = swipe.row.offsetWidth;
                 swipe.row.style.transform = `translateX(${swipe.dx}px)`;
-                swipe.row.style.opacity = String(Math.max(.2, 1 - Math.abs(swipe.dx) / w));
-            });
-            const endSwipe = ev => {
-                if (!swipe || ev.pointerId !== swipe.id) return;
+                swipe.row.style.opacity = String(Math.max(.2, 1 - Math.abs(swipe.dx) / swipe.row.offsetWidth));
+                return true;
+            };
+            const swipeEnd = cancelled => {
+                if (!swipe) return;
                 const { row, dx, active, t } = swipe;
                 swipe = null;
                 if (!active) return;
                 swipedAt = Date.now();
                 const fast = dx < -60 && dx / Math.max(1, performance.now() - t) < -0.5;
-                if (ev.type !== 'pointercancel' && (dx < -row.offsetWidth / 3 || fast)) return removeInboxItem(row);
-                const back = row.animate([{ transform: row.style.transform, opacity: row.style.opacity }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+                if (!cancelled && (dx < -row.offsetWidth / 3 || fast)) return removeInboxItem(row);
+                row.animate([{ transform: row.style.transform, opacity: row.style.opacity }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)' });
                 row.style.transform = ''; row.style.opacity = '';
-                return back;
             };
-            el.addEventListener('pointerup', endSwipe);
-            el.addEventListener('pointercancel', endSwipe);
+            const rowFrom = target => (target.closest('[data-delete]') ? null : target.closest('[data-item]'));
+            el.addEventListener('touchstart', ev => {
+                if (ev.touches.length !== 1) { swipe = null; return; }
+                const t = ev.touches[0];
+                swipeStart(rowFrom(ev.target), t.clientX, t.clientY);
+            }, { passive: true });
+            el.addEventListener('touchmove', ev => {
+                const t = ev.touches[0];
+                if (t && swipeMove(t.clientX, t.clientY) && ev.cancelable) ev.preventDefault();
+            }, { passive: false });
+            el.addEventListener('touchend', () => swipeEnd(false));
+            el.addEventListener('touchcancel', () => swipeEnd(true));
+            el.addEventListener('pointerdown', ev => {
+                if (ev.pointerType === 'mouse' && ev.button === 0) swipeStart(rowFrom(ev.target), ev.clientX, ev.clientY);
+            });
+            el.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse') swipeMove(ev.clientX, ev.clientY); });
+            el.addEventListener('pointerup', ev => { if (ev.pointerType === 'mouse') swipeEnd(false); });
             const onKey = ev => { if (ev.key === 'Escape') close(); };
             document.addEventListener('keydown', onKey);
             el.addEventListener('click', async ev => {
