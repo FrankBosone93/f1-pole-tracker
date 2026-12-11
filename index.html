@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=1b2b2e0bd2">
+    <link rel="stylesheet" href="styles.css?v=eb3ec183fa">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -218,7 +218,7 @@
                  Grigio tenue, per non competere con il titolo. -->
             <div class="md:flex md:items-center md:gap-3">
                 <h1 class="text-2xl md:text-4xl font-bold text-[#E10600] tracking-wider"><a href="./" onclick="goHome(event)" title="Torna alla home e ricarica" class="hover:opacity-80 transition-opacity">F1 POLE TRACKER</a></h1>
-                <button id="inboxButton" type="button" onclick="onInboxButton()" title="Notifiche" aria-label="Notifiche" class="absolute right-0 top-0 md:relative p-1.5 rounded-lg text-gray-500 hover:text-gray-300 transition-colors cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span id="inboxDot" class="hidden absolute bottom-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-[#E10600] ring-2 ring-[#121212]" aria-hidden="true"></span></button>
+                <button id="inboxButton" type="button" onclick="onInboxButton()" title="Notifiche" aria-label="Notifiche" class="absolute right-0 top-0 md:relative p-1.5 rounded-lg text-gray-500 hover:text-gray-300 transition-colors cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span id="inboxDot" class="hidden absolute bottom-[7px] right-[7px] w-2 h-2 rounded-full bg-[#E10600] ring-2 ring-[#121212]" aria-hidden="true"></span></button>
             </div>
             <p id="siteSubtitle" class="text-gray-400 text-sm md:text-base">Qualifiche & Passo Gara 2021-2026</p>
             <p id="dataSourceBadge" class="text-[10px] text-gray-600 mt-1">Caricamento dati...</p>
