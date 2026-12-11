@@ -32,6 +32,7 @@ const path = require('path');
 const { sendAll } = require('./lib/notify-channels');
 const { liveJson, waitForLive } = require('./lib/live-site');
 const { atCircuit } = require('./lib/title-clinches');
+const { surname } = require('./lib/gp-title');
 
 const ROOT = path.join(__dirname, '..');
 const STATE_PATH = path.join(ROOT, 'status', 'notified-pole.json');
@@ -50,15 +51,6 @@ const TYRES = {
 };
 
 const sessionStart = s => (s?.date ? new Date(`${s.date}T${s.time || '23:59:59Z'}`) : null);
-
-// Cognome, con le particelle: "Andrea Kimi Antonelli" -> "Antonelli",
-// "Nyck de Vries" -> "de Vries".
-function surname(name) {
-    const parts = String(name).trim().split(/\s+/);
-    let i = parts.length - 1;
-    while (i > 0 && /^(de|di|da|van|von|der|den|la|le)$/i.test(parts[i - 1])) i--;
-    return parts.slice(i).join(' ');
-}
 
 // Meteo di data.json in minuscolo dopo la prima parola: "☁️ Notturno
 // Nuvoloso" -> "☁️ Notturno nuvoloso", "🌧️ Pioggia Battente" -> "🌧️ Pioggia

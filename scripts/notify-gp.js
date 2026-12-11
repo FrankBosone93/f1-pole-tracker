@@ -1,9 +1,11 @@
 // scripts/notify-gp.js
 //
 // Dopo ogni GP controlla che i dati del sito siano aggiornati e invia una
-// notifica push con il riepilogo: "✅ GP di Austin 2026" con pole, podio e
-// leader del mondiale, oppure "⚠️ GP di Austin 2026" con in fondo l'elenco di
-// cosa manca.
+// notifica push con il riepilogo. Dal 2026-12-11 il titolo racconta il fatto
+// principale della gara (lib/gp-title.js, es. "🚀 Antonelli vince a Monza
+// partendo 19°"; prima "✅ GP di Austin 2026" o "⚠️ …" con dati mancanti);
+// sotto podio e leader del mondiale con i soli cognomi, e in fondo l'elenco
+// di cosa manca, se manca qualcosa.
 //
 // Controlli sull'ultimo GP con risultato di gara in calendar.json:
 //   - pole in data.json            (update-poles.js)
@@ -46,6 +48,7 @@ const { standingsIncludeRace } = require('./lib/standings-fresh');
 const { warnDeadline, gpDataChecks } = require('./lib/gp-data');
 const { liveJson, waitForLive } = require('./lib/live-site');
 const { shortCircuit } = require('./lib/title-clinches');
+const { gpTitle, surname } = require('./lib/gp-title');
 
 const ROOT = path.join(__dirname, '..');
 const STATE_PATH = path.join(ROOT, 'status', 'notified.json');
@@ -122,20 +125,29 @@ function buildReport() {
     const missing = checks.filter(([, ok]) => !ok).map(([label]) => label.toLowerCase());
     const complete = missing.length === 0;
 
+    // Titolo narrativo (lib/gp-title.js), con la classifica dopo ogni GP di
+    // stats.json (la notifica aspetta le statistiche di questo GP: vedi
+    // statsReady). Senza risultati di gara (solo l'anteprima con --dry-run,
+    // la notifica in quel caso non parte) resta "⚠️ GP di …".
+    const stats = readJson('stats.json');
+    const progress = Number(stats?.year) === year ? stats.season?.progress || [] : [];
+    const narrative = gpTitle({ race, races: calendar.races || [], pole: pole || null, progress });
+
     const lines = [];
     // La pole già arrivata con la notifica del sabato (notify-pole.js) non si
     // ripete; resta comunque tra i dati controllati qui sopra.
     // (sent: false = segnata senza inviarla, la pole va mostrata qui).
     const poleState = readJson('status/notified-pole.json', {});
     const poleNotified = poleState.pole === `${year}|${circuit}` && poleState.sent !== false;
-    if (pole && !poleNotified) lines.push(`🏁 Pole: ${pole.driver} (${pole.team}) ${pole.timeStr}${pole.penaltyNote ? ' · penalità in griglia' : ''}`);
+    if (pole && !poleNotified) lines.push(`⏱️ Pole: ${surname(pole.driver)} (${pole.team}) ${pole.timeStr}${pole.penaltyNote ? ' · penalità in griglia' : ''}`);
     if (results) {
-        const podium = results.slice(0, 3).map(r => `${r.position}° ${r.driver}`).join(' · ');
-        lines.push(`🏆 Gara: ${podium}`);
+        const podium = results.slice(0, 3).map(r => `${r.position}° ${surname(r.driver)}`).join(' · ');
+        // Con il titolo che inizia già con 🏆 la riga della gara usa 🏎️.
+        lines.push(`${narrative?.emoji === '🏆' ? '🏎️' : '🏆'} Gara: ${podium}`);
     }
     if (standingsFresh && standings.drivers?.length && standings.constructors?.length) {
         const d = standings.drivers[0], c = standings.constructors[0];
-        lines.push(`📊 Mondiale: ${d.driver} ${d.points} pt · Costruttori: ${c.team} ${c.points} pt`);
+        lines.push(`📊 Mondiale: ${surname(d.driver)} ${d.points} pt · Costruttori: ${c.team} ${c.points} pt`);
     }
     // Elenco dei dati solo se manca qualcosa, in fondo e solo con ciò che
     // manca: con tutto aggiornato basta il ✅ del titolo.
@@ -158,10 +170,8 @@ function buildReport() {
         // a parte solo al proprietario (alertOwnerNewCircuit), così il nome si
         // può cambiare se non piace.
         newCircuit: autoCircuitsAddedIn(year).includes(circuit),
-        // Titolo = solo il nome del GP: l'esito lo dice l'emoji (✅ tutto
-        // aggiornato, ⚠️ manca qualcosa, elencato in fondo al messaggio).
-        // Nome corto del circuito (dal 2026-12-11): "GP di Abu Dhabi 2026".
-        title: `${complete ? '✅' : '⚠️'} GP di ${shortCircuit(circuit)} ${year}`,
+        // Titolo narrativo; i dati mancanti li dice la riga ❌ in fondo.
+        title: narrative ? `${narrative.emoji} ${narrative.text}` : `⚠️ GP di ${shortCircuit(circuit)} ${year}`,
         message: lines.join('\n'),
         click: CLICK_URL,
     };
