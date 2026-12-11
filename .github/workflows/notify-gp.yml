@@ -101,15 +101,17 @@ jobs:
       # status/notified*.json = notified.json (GP), notified-pole.json e
       # notified-season.json: tra virgolette, così git aggiunge solo i file
       # che esistono (un nome esplicito mancante farebbe fallire git add).
+      # notifications.json: elenco delle notifiche mostrato dalla campanella
+      # del sito (lib/notify-log.js), sempre presente nel repository.
       - name: Commit dello stato delle notifiche (se cambiato)
         if: always()
         run: |
-          if [ -z "$(git status --porcelain -- 'status/notified*.json')" ]; then
+          if [ -z "$(git status --porcelain -- 'status/notified*.json' notifications.json)" ]; then
             echo "Nessuna notifica inviata, niente da committare."
           else
             git config user.name "F1 Pole Tracker Bot"
             git config user.email "actions@users.noreply.github.com"
-            git add -- 'status/notified*.json'
+            git add -- 'status/notified*.json' notifications.json
             git commit -m "🔔 Notifica inviata"
             source scripts/lib/push-with-retry.sh
             push_with_retry

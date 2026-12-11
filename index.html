@@ -613,26 +613,35 @@
         function lockPageScroll() { document.documentElement.style.overflow = 'hidden'; document.documentElement.classList.add('dialog-open'); }
         function unlockPageScroll() { document.documentElement.style.overflow = ''; document.documentElement.classList.remove('dialog-open'); }
 
-        // --- NOTIFICHE RICEVUTE (campanella) ------------------------------
-        // sw.js salva ogni notifica push in arrivo (saveToInbox) in una cache
-        // a parte; la tendina le mostra, le più recenti prima. Toccandone una
-        // si va dove portava la notifica; si cancellano una per una (✕) o
-        // tutte insieme. Solo su questo dispositivo e browser: le notifiche
-        // arrivate prima del 2026-12-11 non ci sono.
-        const INBOX_CACHE = 'f1-pole-tracker-notifiche';
-        const inboxKey = () => new URL('notifiche-ricevute.json', document.baseURI).href;
+        // --- NOTIFICHE (campanella) ---------------------------------------
+        // Dal 2026-12-12 la tendina mostra l'elenco pubblico delle notifiche
+        // mandate a tutti (notifications.json, scritto da chi le manda:
+        // scripts/lib/notify-log.js), uguale per tutti i dispositivi, le più
+        // recenti prima. Prima ogni dispositivo salvava da sé le notifiche
+        // ricevute (service worker), ma sull'iPhone quella memoria si
+        // cancellava dopo ogni notifica e l'elenco restava vuoto. Una voce
+        // con l'istante nel futuro (invio programmato) compare solo da quel
+        // momento. Cancellare (✕, trascinamento, "Cancella tutte") nasconde
+        // le notifiche solo su questo dispositivo (inboxDeleted).
+        const INBOX_DELETED_KEY = 'inboxDeleted';
+        function inboxDeleted() { try { const v = JSON.parse(localStorage.getItem(INBOX_DELETED_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+        function hideInboxItems(ids) {
+            // Al massimo 200 id: l'elenco ne ha 50, i più vecchi non tornano.
+            try { localStorage.setItem(INBOX_DELETED_KEY, JSON.stringify([...new Set([...ids, ...inboxDeleted()])].slice(0, 200))); } catch (e) {}
+        }
         async function readInbox() {
-            if (!('caches' in window)) return [];
+            let items = [];
             try {
-                const res = await (await caches.open(INBOX_CACHE)).match(inboxKey());
-                const list = res ? await res.json() : [];
-                return Array.isArray(list) ? list : [];
-            } catch (err) { return []; }
+                const res = await fetch('notifications.json', { cache: 'no-cache' });
+                const data = res.ok ? await res.json() : null;
+                if (data && Array.isArray(data.items)) items = data.items;
+            } catch (err) { /* offline senza copia: elenco vuoto */ }
+            const hidden = new Set(inboxDeleted());
+            const now = new Date().toISOString();
+            return items.filter(n => n && n.id && n.title && n.at && n.at <= now && !hidden.has(n.id));
         }
-        async function writeInbox(list) {
-            if (!('caches' in window)) return;
-            await (await caches.open(INBOX_CACHE)).put(inboxKey(), new Response(JSON.stringify(list), { headers: { 'Content-Type': 'application/json' } }));
-        }
+        // Elenco vecchio salvato dal service worker (2026-12-11): non serve più.
+        if ('caches' in window) caches.delete('f1-pole-tracker-notifiche').catch(() => {});
         function inboxDate(iso) {
             const d = new Date(iso);
             return isNaN(d) ? '' : d.toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
@@ -682,7 +691,7 @@
                 inboxItems = inboxItems.filter(n => n.id !== id);
                 // Una scrittura alla volta: più cancellazioni rapide non si
                 // sovrascrivono a vicenda.
-                const mine = inboxRemoving = inboxRemoving.then(async () => writeInbox((await readInbox()).filter(n => n.id !== id))).catch(() => {});
+                const mine = inboxRemoving = inboxRemoving.then(() => hideInboxItems([id])).catch(() => {});
                 await mine;
                 // Lista vuota: il messaggio "Nessuna notifica" solo dopo
                 // l'ultima scrittura in coda, altrimenti si rileggerebbe una
@@ -851,8 +860,8 @@
                 const del = ev.target.closest('[data-delete]');
                 if (del) return removeInboxItem(del.closest('[data-item]'));
                 if (ev.target.closest('[data-clear]')) {
-                    if (!confirm('Cancellare tutte le notifiche salvate?')) return;
-                    await writeInbox([]);
+                    if (!confirm('Cancellare tutte le notifiche?')) return;
+                    hideInboxItems(inboxItems.map(n => n.id));
                     return renderInbox();
                 }
                 // Toccare una notifica nell'elenco non fa nulla (dal
@@ -4290,11 +4299,6 @@
                 navigator.serviceWorker.register('sw.js').catch(err => {
                     console.warn('Registrazione service worker fallita:', err);
                 });
-            });
-            // Notifica arrivata con il sito aperto: aggiorna la tendina delle
-            // notifiche ricevute, se è visibile.
-            navigator.serviceWorker.addEventListener('message', event => {
-                if (event.data && event.data.type === 'inbox-updated') renderInbox();
             });
             // Tocco di una notifica con la web app già aperta, nei browser in
             // cui sw.js non può cambiare l'indirizzo della pagina: lo manda

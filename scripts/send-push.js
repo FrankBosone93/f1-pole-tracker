@@ -10,7 +10,6 @@
 //   node scripts/send-push.js --all --title "..." --body "..." --url "#novita"
 //   node scripts/send-push.js --all --title "📝 Novità su F1 Pole Tracker" --apple-title "📝 Novità" ...
 //
-// --debug (facoltativo): diagnosi dell'elenco della campanella (sw.js).
 // --apple-title (facoltativo): titolo per iPhone, iPad e Mac (iscrizioni su
 // web.push.apple.com). Apple scrive già sotto la notifica "da F1 Pole", quindi
 // dal 2026-11-11 le Novità lì si chiamano solo "📝 Novità"; gli altri
@@ -21,6 +20,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { logNotification } = require('./lib/notify-log');
 const { sendWebPush } = require('./lib/webpush');
 
 const ROOT = path.join(__dirname, '..');
@@ -43,13 +43,14 @@ async function main() {
     const url = new URL(arg('url') || '', SITE_URL).href;
     for (const s of targets) {
         const isApple = new URL(s.endpoint).hostname.endsWith('push.apple.com');
-        const payload = { title: isApple && appleTitle ? appleTitle : title, body, url };
-        // --debug: il service worker aggiunge alla notifica l'esito del
-        // salvataggio nell'elenco della campanella e la sua versione.
-        if (process.argv.includes('--debug')) payload.debug = true;
-        const r = await sendWebPush(s, payload, key);
+        const r = await sendWebPush(s, { title: isApple && appleTitle ? appleTitle : title, body, url }, key);
         console.log(`${s.name || s.endpoint.slice(0, 40)}: HTTP ${r.status}${r.text ? ' ' + r.text : ''}`);
     }
+    // Mandata a tutti: entra nell'elenco della campanella del sito
+    // (notifications.json, lib/notify-log.js), da committare e pubblicare.
+    // Le notifiche a singoli iscritti (--to) no.
+    // --no-log: già nell'elenco (es. voce aggiunta prima per un invio programmato).
+    if (all && !process.argv.includes('--no-log')) logNotification({ title, body, url });
 }
 
 main().catch(err => { console.error('❌', err.message); process.exit(1); });

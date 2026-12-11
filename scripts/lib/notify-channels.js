@@ -13,6 +13,7 @@
 // report = { title, message, click, priority? }
 
 const { sendWebPush } = require('./webpush');
+const { logNotification } = require('./notify-log');
 
 async function sendNtfy(report, topic) {
     // Pubblicazione in JSON (non con le intestazioni HTTP, che non accettano
@@ -86,6 +87,9 @@ async function sendAll(report) {
         console.warn('⚠️  NTFY_TOPIC non impostato: ntfy saltato.');
     }
     const web = await sendWebPushAll(report);
+    // Consegnata almeno a qualcuno: entra nell'elenco della campanella del
+    // sito (lib/notify-log.js), committato dal workflow con lo stato.
+    if (delivered + web.delivered > 0) logNotification({ title: report.title, body: report.message, url: report.click });
     return { configured: configured || web.configured, delivered: delivered + web.delivered };
 }
 
