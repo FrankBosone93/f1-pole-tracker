@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=eb3ec183fa">
+    <link rel="stylesheet" href="styles.css?v=41de623c0b">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -668,8 +668,12 @@
             if (!row || row.dataset.removing) return;
             row.dataset.removing = '1';
             const id = row.dataset.item;
+            // Riga dentro il suo contenitore (data-wrap), sopra il fondo rosso
+            // con il cestino (data-trash) che il trascinamento scopre.
+            const wrap = row.closest('[data-wrap]') || row;
+            const trash = wrap.querySelector('[data-trash]');
             const finish = async () => {
-                row.remove();
+                wrap.remove();
                 inboxItems = inboxItems.filter(n => n.id !== id);
                 // Una scrittura alla volta: più cancellazioni rapide non si
                 // sovrascrivono a vicenda.
@@ -682,11 +686,13 @@
             };
             if (reducedMotion()) return finish();
             const from = row.style.transform || 'none';
-            row.style.pointerEvents = 'none';
-            row.animate([{ transform: from, opacity: row.style.opacity || 1 }, { transform: 'translateX(-100%)', opacity: 0 }], { duration: 220, easing: EASE_IN, fill: 'forwards' }).onfinish = () => {
-                const h = row.offsetHeight;
-                row.style.overflow = 'hidden';
-                row.animate([{ height: `${h}px`, paddingTop: getComputedStyle(row).paddingTop, paddingBottom: getComputedStyle(row).paddingBottom }, { height: '0px', paddingTop: '0px', paddingBottom: '0px' }], { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'forwards' }).onfinish = finish;
+            wrap.style.pointerEvents = 'none';
+            // La riga esce a sinistra scoprendo tutto il rosso con il
+            // cestino; poi il rosso sfuma mentre lo spazio si richiude.
+            if (trash) trash.animate([{ opacity: trash.style.opacity || 0 }, { opacity: 1 }], { duration: 150, fill: 'forwards' });
+            row.animate([{ transform: from }, { transform: 'translateX(-100%)' }], { duration: 220, easing: EASE_IN, fill: 'forwards' }).onfinish = () => {
+                const h = wrap.offsetHeight;
+                wrap.animate([{ height: `${h}px`, opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 240, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'forwards' }).onfinish = finish;
             };
         }
         async function renderInbox() {
@@ -697,13 +703,16 @@
             el.querySelector('[data-clear]').classList.toggle('hidden', !inboxItems.length);
             el.querySelector('[data-list]').innerHTML = inboxItems.length
                 ? inboxItems.map(n => `
-                    <div data-item="${escapeHtml(n.id)}" class="inbox-item flex items-start gap-2 px-4 py-3 border-b border-gray-800 last:border-0 bg-[#1E1E1E]">
+                    <div data-wrap class="relative overflow-hidden border-b border-gray-800 last:border-0">
+                    <div data-trash class="absolute inset-0 bg-[#E10600] text-white flex items-center justify-end pr-6 opacity-0" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg></div>
+                    <div data-item="${escapeHtml(n.id)}" class="inbox-item relative flex items-start gap-2 px-4 py-3 bg-[#1E1E1E]">
                         <button type="button" data-open="${escapeHtml(n.id)}" class="flex-1 min-w-0 text-left cursor-pointer">
                             <div class="font-semibold text-gray-100 leading-snug">${escapeHtml(n.title || '')}</div>
                             <div class="text-[13px] text-gray-400 leading-snug whitespace-pre-line mt-0.5">${escapeHtml(n.body || '')}</div>
                             <div class="text-[11px] text-gray-500 mt-1">${inboxDate(n.at)}</div>
                         </button>
                         <button type="button" data-delete="${escapeHtml(n.id)}" aria-label="Cancella questa notifica" title="Cancella" class="text-gray-500 hover:text-white px-1 leading-none cursor-pointer">✕</button>
+                    </div>
                     </div>`).join('')
                 : `<div class="px-4 py-8 text-center text-[13px] text-gray-500">
                         <p>Nessuna notifica ricevuta.</p>
@@ -797,7 +806,10 @@
                 }
                 swipe.dx = Math.min(0, dx);
                 swipe.row.style.transform = `translateX(${swipe.dx}px)`;
-                swipe.row.style.opacity = String(Math.max(.2, 1 - Math.abs(swipe.dx) / swipe.row.offsetWidth));
+                // Il rosso con il cestino si accende man mano, pieno alla
+                // soglia di cancellazione (un terzo della larghezza).
+                const trash = swipe.row.parentElement.querySelector('[data-trash]');
+                if (trash) trash.style.opacity = String(Math.min(1, .35 + Math.abs(swipe.dx) / (swipe.row.offsetWidth / 3) * .65));
                 return true;
             };
             const swipeEnd = cancelled => {
@@ -808,8 +820,10 @@
                 swipedAt = Date.now();
                 const fast = dx < -60 && dx / Math.max(1, performance.now() - t) < -0.5;
                 if (!cancelled && (dx < -row.offsetWidth / 3 || fast)) return removeInboxItem(row);
-                row.animate([{ transform: row.style.transform, opacity: row.style.opacity }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)' });
-                row.style.transform = ''; row.style.opacity = '';
+                row.animate([{ transform: row.style.transform }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+                row.style.transform = '';
+                const trash = row.parentElement.querySelector('[data-trash]');
+                if (trash) { trash.animate([{ opacity: trash.style.opacity || 0 }, { opacity: 0 }], { duration: 200 }); trash.style.opacity = ''; }
             };
             const rowFrom = target => (target.closest('[data-delete]') ? null : target.closest('[data-item]'));
             el.addEventListener('touchstart', ev => {
