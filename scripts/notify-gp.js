@@ -143,7 +143,12 @@ function buildReport() {
     if (results) {
         const podium = results.slice(0, 3).map(r => `${r.position}° ${surname(r.driver)}`).join(' · ');
         // Con il titolo che inizia già con 🏆 la riga della gara usa 🏎️.
-        lines.push(`${narrative?.emoji === '🏆' ? '🏎️' : '🏆'} Gara: ${podium}`);
+        // Se il titolo non nomina il GP (doppietta, serie, titoli...), la
+        // riga si apre con il nome corto del circuito invece di "Gara"
+        // ("🏆 Qatar: 1° …"), così si capisce sempre di quale GP si parla
+        // (dal 2026-12-11; anche nell'elenco della campanella).
+        const label = narrative && !narrative.hasCircuit ? shortCircuit(circuit) : 'Gara';
+        lines.push(`${narrative?.emoji === '🏆' ? '🏎️' : '🏆'} ${label}: ${podium}`);
     }
     if (standingsFresh && standings.drivers?.length && standings.constructors?.length) {
         const d = standings.drivers[0], c = standings.constructors[0];

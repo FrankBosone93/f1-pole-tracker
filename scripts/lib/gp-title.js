@@ -24,6 +24,8 @@
 
 const { surnameKey } = require('./driver-names');
 const { titleClinches, atCircuit } = require('./title-clinches');
+// Casi in cui il titolo contiene già il nome del GP.
+const CIRCUIT_KEYS = new Set(['rimonta', 'ultimo', 'vittoria']);
 
 const COMEBACK_GRID = 6;
 const POLE_LOST_POSITION = 10;
@@ -47,7 +49,10 @@ const winnerOf = r => (r.results?.race || []).find(x => x.position === 1) || nul
 // della stagione; pole = pole del GP in data.json (o null); progress =
 // classifica dopo ogni GP (stats.json season.progress, può non avere ancora
 // questo GP: allora niente casi 1, 2 e 8).
-// Restituisce { key, emoji, text } o null senza risultati di gara.
+// Restituisce { key, emoji, text, hasCircuit } o null senza risultati di
+// gara. hasCircuit: il titolo nomina già il GP (rimonta, ultimo GP,
+// vittoria semplice); negli altri casi notify-gp.js lo scrive nella riga
+// della gara (dal 2026-12-11).
 function gpTitle({ race, races, pole, progress = [] }) {
     const results = race.results?.race || [];
     const winner = winnerOf(race);
@@ -55,7 +60,7 @@ function gpTitle({ race, races, pole, progress = [] }) {
     const W = surname(winner.driver);
     const ordered = races.slice().sort((a, b) => a.date.localeCompare(b.date));
     const before = ordered.filter(r => r.date < race.date && winnerOf(r));
-    const t = (key, emoji, text) => ({ key, emoji, text });
+    const t = (key, emoji, text) => ({ key, emoji, text, hasCircuit: CIRCUIT_KEYS.has(key) });
 
     // 1-2. Titoli decisi in questo GP (stesso calcolo del racconto della stagione).
     const hasProgress = progress.some(p => p.circuit === race.circuit);
