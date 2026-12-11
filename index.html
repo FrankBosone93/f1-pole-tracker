@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=0956ebafd4">
+    <link rel="stylesheet" href="styles.css?v=797f29846c">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -51,6 +51,9 @@
         /* Classifica, Calendario, Stagioni e News: finestra al centro dello
            schermo, lontana da tacca e lineetta di sistema dell'iPhone. */
         #panelDialog { padding-top: max(1rem, env(safe-area-inset-top)); padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+        /* Tendina delle notifiche ricevute: in cima allo schermo, sotto la
+           barra di stato dell'iPhone (web app a tutto schermo). */
+        .inbox-panel { padding-top: env(safe-area-inset-top); }
         .tab-bar { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
         html.dialog-open .tab-bar { transform: translateY(calc(100% + 48px)); visibility: hidden;
             transition: transform .2s cubic-bezier(.4, 0, 1, 1), visibility 0s .2s; }
@@ -208,9 +211,15 @@
          bisogno di correzioni via JS. Su mobile l'ordine visivo resta
          identico a prima (titolo, poi selettore, poi grafico), dato che
          l'header precede comunque mainGrid nel flusso del documento. -->
-    <header class="mt-2 md:mt-3 mb-1 md:mb-2 md:relative md:flex md:items-start md:justify-between md:gap-6">
+    <header class="relative mt-2 md:mt-3 mb-1 md:mb-2 md:flex md:items-start md:justify-between md:gap-6">
         <div class="text-center md:text-left">
-            <h1 class="text-2xl md:text-4xl font-bold text-[#E10600] tracking-wider"><a href="./" onclick="goHome(event)" title="Torna alla home e ricarica" class="hover:opacity-80 transition-opacity">F1 POLE TRACKER</a></h1>
+            <!-- Campanella delle notifiche ricevute (dal 2026-12-11, openInbox):
+                 sul telefono in alto a destra, su computer accanto al titolo.
+                 Grigio tenue, per non competere con il titolo. -->
+            <div class="md:flex md:items-center md:gap-3">
+                <h1 class="text-2xl md:text-4xl font-bold text-[#E10600] tracking-wider"><a href="./" onclick="goHome(event)" title="Torna alla home e ricarica" class="hover:opacity-80 transition-opacity">F1 POLE TRACKER</a></h1>
+                <button id="inboxButton" type="button" onclick="openInbox()" title="Notifiche ricevute" aria-label="Notifiche ricevute" class="absolute right-0 top-0 md:static p-1.5 rounded-lg text-gray-500 hover:text-gray-300 transition-colors cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></button>
+            </div>
             <p id="siteSubtitle" class="text-gray-400 text-sm md:text-base">Qualifiche & Passo Gara 2021-2026</p>
             <p id="dataSourceBadge" class="text-[10px] text-gray-600 mt-1">Caricamento dati...</p>
             <!-- Novità del sito (changelog.json, versione per gli utenti):
@@ -610,6 +619,117 @@
         // Aggiunge anche dialog-open, che nasconde la barra delle sezioni.
         function lockPageScroll() { document.documentElement.style.overflow = 'hidden'; document.documentElement.classList.add('dialog-open'); }
         function unlockPageScroll() { document.documentElement.style.overflow = ''; document.documentElement.classList.remove('dialog-open'); }
+
+        // --- NOTIFICHE RICEVUTE (campanella) ------------------------------
+        // sw.js salva ogni notifica push in arrivo (saveToInbox) in una cache
+        // a parte; la tendina le mostra, le più recenti prima. Toccandone una
+        // si va dove portava la notifica; si cancellano una per una (✕) o
+        // tutte insieme. Solo su questo dispositivo e browser: le notifiche
+        // arrivate prima del 2026-12-11 non ci sono.
+        const INBOX_CACHE = 'f1-pole-tracker-notifiche';
+        const inboxKey = () => new URL('notifiche-ricevute.json', document.baseURI).href;
+        async function readInbox() {
+            if (!('caches' in window)) return [];
+            try {
+                const res = await (await caches.open(INBOX_CACHE)).match(inboxKey());
+                const list = res ? await res.json() : [];
+                return Array.isArray(list) ? list : [];
+            } catch (err) { return []; }
+        }
+        async function writeInbox(list) {
+            if (!('caches' in window)) return;
+            await (await caches.open(INBOX_CACHE)).put(inboxKey(), new Response(JSON.stringify(list), { headers: { 'Content-Type': 'application/json' } }));
+        }
+        function inboxDate(iso) {
+            const d = new Date(iso);
+            return isNaN(d) ? '' : d.toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
+        }
+        let inboxItems = [];
+        async function renderInbox() {
+            const el = document.getElementById('inboxDrawer');
+            if (!el) return;
+            inboxItems = await readInbox();
+            el.querySelector('[data-clear]').classList.toggle('hidden', !inboxItems.length);
+            el.querySelector('[data-list]').innerHTML = inboxItems.length
+                ? inboxItems.map(n => `
+                    <div class="flex items-start gap-2 px-4 py-3 border-b border-gray-800 last:border-0">
+                        <button type="button" data-open="${escapeHtml(n.id)}" class="flex-1 min-w-0 text-left cursor-pointer">
+                            <div class="font-semibold text-gray-100 leading-snug">${escapeHtml(n.title || '')}</div>
+                            <div class="text-[13px] text-gray-400 leading-snug whitespace-pre-line mt-0.5">${escapeHtml(n.body || '')}</div>
+                            <div class="text-[11px] text-gray-500 mt-1">${inboxDate(n.at)}</div>
+                        </button>
+                        <button type="button" data-delete="${escapeHtml(n.id)}" aria-label="Cancella questa notifica" title="Cancella" class="text-gray-500 hover:text-white px-1 leading-none cursor-pointer">✕</button>
+                    </div>`).join('')
+                : '<p class="px-4 py-8 text-center text-[13px] text-gray-500">Nessuna notifica salvata.<br>Le notifiche che arrivano su questo dispositivo compariranno qui.</p>';
+        }
+        // Tendina che scende dall'alto (sfondo che sfuma, riquadro che scivola),
+        // come la barra delle sezioni sparisce in basso (lockPageScroll).
+        async function openInbox() {
+            if (document.getElementById('inboxDrawer')) return;
+            const el = document.createElement('div');
+            el.id = 'inboxDrawer';
+            el.className = 'fixed inset-0 z-50 bg-black/70 flex items-start justify-center';
+            el.innerHTML = `
+                <div data-panel class="inbox-panel bg-[#1E1E1E] border border-gray-700 border-t-0 rounded-b-2xl w-full max-w-lg max-h-[80vh] flex flex-col text-sm text-gray-300 shadow-2xl">
+                    <div class="flex items-center justify-between px-4 py-3 border-b border-gray-800">
+                        <div class="font-semibold text-white">🔔 Notifiche ricevute</div>
+                        <div class="flex items-center gap-4">
+                            <button type="button" data-clear class="hidden text-[12px] text-gray-400 hover:text-white cursor-pointer">Cancella tutte</button>
+                            <button type="button" data-close class="text-gray-400 hover:text-white text-lg leading-none px-1 cursor-pointer" aria-label="Chiudi">✕</button>
+                        </div>
+                    </div>
+                    <div data-list class="overflow-y-auto overscroll-contain"></div>
+                </div>`;
+            document.body.appendChild(el);
+            lockPageScroll();
+            await renderInbox();
+            const panel = el.querySelector('[data-panel]');
+            if (!reducedMotion()) {
+                el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: EASE_OUT });
+                panel.animate([{ transform: 'translateY(-100%)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+            }
+            let closing = false;
+            const close = (then) => {
+                if (closing) return;
+                closing = true;
+                document.removeEventListener('keydown', onKey);
+                // La barra delle sezioni risale mentre la tendina si chiude.
+                document.documentElement.classList.remove('dialog-open');
+                const done = () => { el.remove(); unlockPageScroll(); if (then) then(); };
+                if (reducedMotion()) return done();
+                el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: EASE_IN, fill: 'forwards' });
+                panel.animate([{ transform: 'none' }, { transform: 'translateY(-100%)' }], { duration: 200, easing: EASE_IN, fill: 'forwards' }).onfinish = done;
+            };
+            const onKey = ev => { if (ev.key === 'Escape') close(); };
+            document.addEventListener('keydown', onKey);
+            el.addEventListener('click', async ev => {
+                if (ev.target === el || ev.target.closest('[data-close]')) return close();
+                const del = ev.target.closest('[data-delete]');
+                if (del) {
+                    await writeInbox(inboxItems.filter(n => n.id !== del.dataset.delete));
+                    return renderInbox();
+                }
+                if (ev.target.closest('[data-clear]')) {
+                    if (!confirm('Cancellare tutte le notifiche salvate?')) return;
+                    await writeInbox([]);
+                    return renderInbox();
+                }
+                const open = ev.target.closest('[data-open]');
+                if (open) {
+                    const n = inboxItems.find(x => x.id === open.dataset.open);
+                    // Come il tocco sulla notifica: stesso sito, si cambia
+                    // l'hash (hashchange fa il resto); altrimenti si naviga.
+                    close(() => {
+                        try {
+                            const target = new URL(n?.url || './', document.baseURI);
+                            if (target.origin === location.origin && target.pathname === location.pathname) {
+                                if (target.hash && target.hash !== location.hash) location.hash = target.hash;
+                            } else location.href = target.href;
+                        } catch (err) { /* indirizzo non valido */ }
+                    });
+                }
+            });
+        }
 
         // Finestre (Classifica, Calendario, Stagioni, News, Novità,
         // Notifiche): sfondo e finestra compaiono insieme sfumando, con la
@@ -4036,6 +4156,11 @@
                 navigator.serviceWorker.register('sw.js').catch(err => {
                     console.warn('Registrazione service worker fallita:', err);
                 });
+            });
+            // Notifica arrivata con il sito aperto: aggiorna la tendina delle
+            // notifiche ricevute, se è visibile.
+            navigator.serviceWorker.addEventListener('message', event => {
+                if (event.data && event.data.type === 'inbox-updated') renderInbox();
             });
             // Tocco di una notifica con la web app già aperta, nei browser in
             // cui sw.js non può cambiare l'indirizzo della pagina: lo manda

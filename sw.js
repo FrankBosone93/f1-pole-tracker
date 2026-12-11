@@ -48,7 +48,8 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
     event.waitUntil((async () => {
         const keys = await caches.keys();
-        await Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)));
+        // Le notifiche ricevute (INBOX_CACHE) restano anche cambiando versione.
+        await Promise.all(keys.filter(k => k !== CACHE_NAME && k !== INBOX_CACHE).map(k => caches.delete(k)));
         // Versioni vecchie delle librerie (cambiate in index.html): non servono più.
         const cache = await caches.open(CACHE_NAME);
         for (const req of await cache.keys()) if (isCdn(req.url) && !CDN_ASSETS.includes(req.url)) await cache.delete(req);
@@ -109,13 +110,40 @@ self.addEventListener('fetch', event => {
 self.addEventListener('push', event => {
     let data = {};
     try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data && event.data.text() }; }
-    event.waitUntil(self.registration.showNotification(data.title || 'F1 Pole Tracker', {
-        body: data.body || '',
-        icon: 'icons/icon-192.png',
-        badge: 'icons/icon-192.png',
-        data: { url: data.url || './' },
-    }));
+    const title = data.title || 'F1 Pole Tracker';
+    event.waitUntil(Promise.all([
+        self.registration.showNotification(title, {
+            body: data.body || '',
+            icon: 'icons/icon-192.png',
+            badge: 'icons/icon-192.png',
+            data: { url: data.url || './' },
+        }),
+        saveToInbox({ title, body: data.body || '', url: data.url || './' }).catch(() => {}),
+    ]));
 });
+
+// Notifiche ricevute (dal 2026-12-11): ogni push si salva anche qui, così
+// non va persa dopo il tocco o se la si cancella dal centro notifiche; il
+// sito le mostra sotto la campanella in alto (openInbox in index.html), dove
+// l'utente le può cancellare. Una lista JSON (le più recenti prima, al
+// massimo INBOX_MAX) in una cache a parte, che la pagina legge e riscrive
+// con la stessa chiave. Solo su questo dispositivo: niente server.
+const INBOX_CACHE = 'f1-pole-tracker-notifiche';
+const INBOX_KEY = 'notifiche-ricevute.json';
+const INBOX_MAX = 50;
+async function saveToInbox(item) {
+    const cache = await caches.open(INBOX_CACHE);
+    const key = new URL(INBOX_KEY, self.registration.scope).href;
+    let list = [];
+    try { const res = await cache.match(key); list = res ? await res.json() : []; } catch (e) { list = []; }
+    if (!Array.isArray(list)) list = [];
+    const at = new Date().toISOString();
+    list.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, at, ...item });
+    await cache.put(key, new Response(JSON.stringify(list.slice(0, INBOX_MAX)), { headers: { 'Content-Type': 'application/json' } }));
+    // Sito aperto: aggiorna la tendina se è visibile.
+    const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    open.forEach(c => c.postMessage({ type: 'inbox-updated' }));
+}
 
 // Tocco sulla notifica: apre la web app sull'indirizzo indicato. Se è già
 // aperta la porta in primo piano su quell'indirizzo, con in più n=<istante
