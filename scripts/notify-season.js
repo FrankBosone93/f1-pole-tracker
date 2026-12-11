@@ -6,8 +6,9 @@
 // Statistiche sulla scheda del racconto della stagione (#mode=stats&s=stagione).
 // Testo solo con i dati del sito, senza IA:
 //   🏆 Stagione 2026 conclusa
-//   👑 Campione del Mondo: <pilota> (<squadra>), <punti> pt, +<distacco> su <secondo> · deciso a <GP>
-//   🏆 Costruttori: <squadra>, <punti> pt · deciso a <GP>
+//   👑 Campione del Mondo: <pilota> (<squadra>), <punti> pt, +<distacco> su <secondo>
+//   🏆 Costruttori: <squadra>, <punti> pt
+// (fino al 2026-12-11 anche "· deciso a <GP>", tolto su richiesta)
 //   📊 <campione>: N vittorie, N podi, N pole · N vincitori diversi in N GP
 //
 // Condizioni, tutte insieme:
@@ -42,7 +43,6 @@ const path = require('path');
 const { sendAll } = require('./lib/notify-channels');
 const { liveJson, waitForLive } = require('./lib/live-site');
 const { standingsIncludeRace } = require('./lib/standings-fresh');
-const { titleClinches, atCircuit } = require('./lib/title-clinches');
 const { surnameKey } = require('./lib/driver-names');
 
 const ROOT = path.join(__dirname, '..');
@@ -92,16 +92,10 @@ function buildReport() {
     if (drivers.length >= 2 && teams.length) {
         const [champ, second] = drivers;
         const team = teams[0];
-        // GP in cui il titolo è diventato matematico, solo se il campione è
-        // lo stesso (una penalità dopo la gara potrebbe cambiare le cose).
-        const clinch = titleClinches(s?.progress || [], races);
-        const where = c => (c ? ` · deciso ${atCircuit(c.decisoA)}` : '');
-        const driverClinch = clinch.piloti && surnameKey(clinch.piloti.pilota) === surnameKey(champ.driver) ? clinch.piloti : null;
-        const teamClinch = clinch.costruttori?.squadra === team.team ? clinch.costruttori : null;
         const gap = champ.points - second.points;
         const lines = [
-            `👑 Campione del Mondo: ${champ.driver} (${champ.team}), ${pts(champ.points)} pt, ${gap > 0 ? `+${pts(gap)} su` : 'a pari punti con'} ${surname(second.driver)}${where(driverClinch)}`,
-            `🏆 Costruttori: ${team.team}, ${pts(team.points)} pt${where(teamClinch)}`,
+            `👑 Campione del Mondo: ${champ.driver} (${champ.team}), ${pts(champ.points)} pt, ${gap > 0 ? `+${pts(gap)} su` : 'a pari punti con'} ${surname(second.driver)}`,
+            `🏆 Costruttori: ${team.team}, ${pts(team.points)} pt`,
         ];
         const row = (s?.drivers || []).find(d => surnameKey(d.name) === surnameKey(champ.driver));
         if (row) {

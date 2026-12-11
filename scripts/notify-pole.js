@@ -1,7 +1,10 @@
 // scripts/notify-pole.js
 //
 // Notifica della pole, appena è salvata in data.json dopo la qualifica (di
-// solito il sabato): pilota, tempo, squadra, gomma, meteo e orario della gara.
+// solito il sabato): pilota, tempo, squadra, gomma, meteo ed eventuale
+// penalità in griglia. Titolo "🏁 Pole: <circuito>" (dal 2026-12-11; prima
+// "Pole a <circuito>", sbagliato davanti a vocale: "a Abu Dhabi"). Fino al
+// 2026-12-11 c'era anche l'orario della gara, tolto su richiesta.
 // Gira nel workflow notify-gp.yml, che parte dopo ogni aggiornamento dei dati
 // (calendario, pole, telemetria...); stessi canali della notifica dopo il GP
 // (lib/notify-channels.js).
@@ -46,11 +49,21 @@ const TYRES = {
 
 const sessionStart = s => (s?.date ? new Date(`${s.date}T${s.time || '23:59:59Z'}`) : null);
 
-// "domenica 8 novembre alle 18:00", ora italiana.
-function italianDateTime(d) {
-    const day = d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Rome' });
-    const time = d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
-    return `${day} alle ${time}`;
+// Meteo di data.json in minuscolo dopo la prima parola: "☁️ Notturno
+// Nuvoloso" -> "☁️ Notturno nuvoloso", "🌧️ Pioggia Battente" -> "🌧️ Pioggia
+// battente" (il sito lo mostra come titolo, la notifica come frase).
+function sentenceWeather(w) {
+    const m = String(w).match(/^(\S+\s+)(\S+)(.*)$/);
+    return m ? m[1] + m[2] + m[3].toLowerCase() : w;
+}
+
+// Penalità in griglia del pilota in pole (penaltyNote di data.json, scritta
+// da check-pole-penalty.js): "⚠️ Penalità in griglia: parte 11°", o senza
+// posizione se la nota non la dice.
+function penaltyLine(note) {
+    if (!note) return null;
+    const m = String(note).match(/partit[oa] (?:al )?(\d+)°/);
+    return `⚠️ Penalità in griglia${m ? `: parte ${m[1]}°` : ''}`;
 }
 
 function buildReport() {
@@ -70,19 +83,19 @@ function buildReport() {
 
     const pole = poles.find(p => p.year === year && p.circuit === race.circuit);
     const tyre = readJson('telemetry.json')?.seasons?.[year]?.circuits?.[race.circuit]?.tyre;
-    const raceAt = sessionStart(race.schedule?.race);
 
     const lines = [`⏱️ ${pole.driver} (${pole.team}) · ${pole.timeStr}`];
-    const conditions = [tyre && TYRES[tyre], pole.weather].filter(Boolean).join(' · ');
+    const conditions = [tyre && TYRES[tyre], pole.weather && sentenceWeather(pole.weather)].filter(Boolean).join(' · ');
     if (conditions) lines.push(conditions);
-    if (raceAt) lines.push(`🏎️ Gara: ${italianDateTime(raceAt)}`);
+    const penalty = penaltyLine(pole.penaltyNote);
+    if (penalty) lines.push(penalty);
     lines.push('Tocca per i dettagli.');
 
     return {
         key: `${year}|${race.circuit}`,
         // data.json del sito online ha già questa pole?
         online: poles => Array.isArray(poles) && poles.some(p => p.year === year && p.circuit === race.circuit && p.timeStr === pole.timeStr),
-        title: `🏁 Pole a ${race.circuit}`,
+        title: `🏁 Pole: ${race.circuit}`,
         message: lines.join('\n'),
         click: `${SITE_URL}#c=${encodeURIComponent(race.circuit)}`,
     };

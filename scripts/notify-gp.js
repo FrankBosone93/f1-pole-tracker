@@ -136,9 +136,6 @@ function buildReport() {
         const d = standings.drivers[0], c = standings.constructors[0];
         lines.push(`📊 Mondiale: ${d.driver} ${d.points} pt · Costruttori: ${c.team} ${c.points} pt`);
     }
-    // Circuito nuovo riconosciuto in automatico quest'anno (nome = città):
-    // si segnala, così il nome si può cambiare se non piace.
-    if (autoCircuitsAddedIn(year).includes(circuit)) lines.push(`ℹ️ Circuito nuovo aggiunto in automatico: ${circuit}`);
     // Elenco dei dati solo se manca qualcosa, in fondo e solo con ciò che
     // manca: con tutto aggiornato basta il ✅ del titolo.
     const missingLabels = checks.filter(([, ok]) => !ok).map(([label]) => label);
@@ -155,6 +152,11 @@ function buildReport() {
         hasResults: !!results,
         missing,
         warnAfter: warnDeadline(race),
+        // Circuito nuovo riconosciuto in automatico quest'anno (nome = città):
+        // dal 2026-12-11 non più una riga nella notifica a tutti, ma un avviso
+        // a parte solo al proprietario (alertOwnerNewCircuit), così il nome si
+        // può cambiare se non piace.
+        newCircuit: autoCircuitsAddedIn(year).includes(circuit),
         // Titolo = solo il nome del GP: l'esito lo dice l'emoji (✅ tutto
         // aggiornato, ⚠️ manca qualcosa, elencato in fondo al messaggio).
         title: `${complete ? '✅' : '⚠️'} GP di ${circuit} ${year}`,
@@ -203,6 +205,7 @@ async function main() {
         return;
     }
     if (DRY_RUN) {
+        if (report.newCircuit) await alertOwnerNewCircuit(report);
         console.log(`(statistiche del GP con il racconto sul sito online: ${statsReadyFor(await liveJson('stats.json'), report.year, report.circuit) ? 'sì' : 'non ancora'})`);
         console.log('(--dry-run: notifica non inviata)');
         return;
@@ -223,6 +226,23 @@ async function main() {
         at: new Date().toISOString(),
     }, null, 2) + '\n', 'utf-8');
     console.log('✅ Notifica inviata.');
+    if (report.newCircuit) await alertOwnerNewCircuit(report);
+}
+
+// Avviso al solo proprietario: il GP appena notificato è su un circuito
+// nuovo, aggiunto in automatico con il nome della città. Parte una volta,
+// subito dopo la notifica del GP (che parte una sola volta per GP); se non
+// viene consegnato non si riprova, non è un errore.
+async function alertOwnerNewCircuit(report) {
+    const alert = {
+        title: `ℹ️ Circuito nuovo: ${report.circuit}`,
+        message: `Il circuito dell'ultimo GP non era nel sito: è stato aggiunto in automatico con il nome «${report.circuit}». Se non ti piace si può cambiare.`,
+        click: `${SITE_URL}#c=${encodeURIComponent(report.circuit)}`,
+    };
+    console.log(`--- avviso al proprietario: ${alert.title}\n${alert.message}`);
+    if (DRY_RUN) { console.log('(--dry-run: avviso non inviato)'); return; }
+    const { delivered } = await sendWebPushAll(alert, { ownerOnly: true });
+    console.log(delivered ? '✅ Avviso del circuito nuovo inviato al proprietario.' : '⚠️  Avviso del circuito nuovo non consegnato.');
 }
 
 // Avviso al solo proprietario: scadenza passata e risultati di gara ancora
