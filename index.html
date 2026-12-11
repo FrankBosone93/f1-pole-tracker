@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=797f29846c">
+    <link rel="stylesheet" href="styles.css?v=5b72eea986">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -218,7 +218,7 @@
                  Grigio tenue, per non competere con il titolo. -->
             <div class="md:flex md:items-center md:gap-3">
                 <h1 class="text-2xl md:text-4xl font-bold text-[#E10600] tracking-wider"><a href="./" onclick="goHome(event)" title="Torna alla home e ricarica" class="hover:opacity-80 transition-opacity">F1 POLE TRACKER</a></h1>
-                <button id="inboxButton" type="button" onclick="openInbox()" title="Notifiche ricevute" aria-label="Notifiche ricevute" class="absolute right-0 top-0 md:static p-1.5 rounded-lg text-gray-500 hover:text-gray-300 transition-colors cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></button>
+                <button id="inboxButton" type="button" onclick="onInboxButton()" title="Notifiche" aria-label="Notifiche" class="absolute right-0 top-0 md:static p-1.5 rounded-lg text-gray-500 hover:text-gray-300 transition-colors cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></button>
             </div>
             <p id="siteSubtitle" class="text-gray-400 text-sm md:text-base">Qualifiche & Passo Gara 2021-2026</p>
             <p id="dataSourceBadge" class="text-[10px] text-gray-600 mt-1">Caricamento dati...</p>
@@ -382,19 +382,9 @@
                 <!-- I dettagli compariranno qui -->
             </div>
 
-            <!-- Tasto "Notifiche": sempre subito dopo #detailsList (non
-                 all'interno), quindi resta sotto l'ultimo riquadro qualsiasi
-                 sia il numero di anni presenti. Il "Full Update" è un link
-                 nel footer, tra le fonti dei dati. -->
-            <div class="mt-6 mb-2 text-center md:text-left">
-                <!-- Notifiche push della web app (iPhone: solo dalla schermata
-                     Home, iOS 16.4+) - vedi enableWebPush e sw.js. -->
-                <button type="button" onclick="enableWebPush()"
-                   class="inline-block bg-gray-800 hover:bg-gray-700 text-gray-300 text-sm py-2 px-4 rounded-lg border border-gray-700 transition-colors cursor-pointer">
-                    🔔 Notifiche
-                </button>
-                <p class="text-xs text-gray-600 mt-1">Clicca per attivare le notifiche.</p>
-            </div>
+            <!-- Il tasto "🔔 Notifiche" che stava qui è stato tolto il
+                 2026-12-11: ora si attivano dalla campanella in alto
+                 (onInboxButton). -->
         </div>
 
     </div>
@@ -660,8 +650,33 @@
                         </button>
                         <button type="button" data-delete="${escapeHtml(n.id)}" aria-label="Cancella questa notifica" title="Cancella" class="text-gray-500 hover:text-white px-1 leading-none cursor-pointer">✕</button>
                     </div>`).join('')
-                : '<p class="px-4 py-8 text-center text-[13px] text-gray-500">Nessuna notifica salvata.<br>Le notifiche che arrivano su questo dispositivo compariranno qui.</p>';
+                : `<div class="px-4 py-8 text-center text-[13px] text-gray-500">
+                        <p>Nessuna notifica ricevuta.</p>
+                        <p class="mt-1">Se hai appena attivato le notifiche, assicurati di aver inviato il codice.</p>
+                        <button type="button" data-code class="mt-3 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg border border-gray-700 py-1.5 px-4 cursor-pointer">Mostra di nuovo il codice</button>
+                    </div>`;
         }
+        // Tocco sulla campanella (dal 2026-12-11 anche l'unico modo di attivare
+        // le notifiche: il tasto "🔔 Notifiche" in fondo alla pagina è stato
+        // tolto). Dispositivo senza notifiche attive (browser che non le
+        // supporta, iPhone fuori dalla schermata Home, permesso non dato o
+        // negato, nessuna iscrizione): il percorso di attivazione,
+        // enableWebPush. Con l'iscrizione: la tendina delle notifiche
+        // ricevute. Il sito non può sapere se il codice è già stato aggiunto
+        // agli iscritti (segreto su GitHub): per questo la tendina vuota
+        // offre di mostrare di nuovo il codice.
+        // Il permesso si controlla prima di qualsiasi attesa: iOS accetta la
+        // richiesta solo come risposta diretta al tocco.
+        async function onInboxButton() {
+            const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+            if (!supported || Notification.permission !== 'granted') return enableWebPush();
+            try {
+                const reg = await navigator.serviceWorker.getRegistration();
+                if (!reg || !await reg.pushManager.getSubscription()) return enableWebPush();
+            } catch (err) { return enableWebPush(); }
+            openInbox();
+        }
+
         // Tendina che scende dall'alto (sfondo che sfuma, riquadro che scivola),
         // come la barra delle sezioni sparisce in basso (lockPageScroll).
         async function openInbox() {
@@ -704,6 +719,9 @@
             document.addEventListener('keydown', onKey);
             el.addEventListener('click', async ev => {
                 if (ev.target === el || ev.target.closest('[data-close]')) return close();
+                // Tendina vuota: di nuovo nome e codice da inviare (stessa
+                // iscrizione, enableWebPush la riusa).
+                if (ev.target.closest('[data-code]')) return close(() => enableWebPush());
                 const del = ev.target.closest('[data-delete]');
                 if (del) {
                     await writeInbox(inboxItems.filter(n => n.id !== del.dataset.delete));
@@ -3980,7 +3998,7 @@
             if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
                 showPushDialog('🔔 Notifiche', isIOS && !standalone
                     ? `<p>Su iPhone le notifiche funzionano solo con il sito aggiunto alla schermata Home:</p>
-                       <p>apri il sito in <b>Safari</b> → tocca <b>Condividi</b> → <b>Aggiungi alla schermata Home</b>, poi apri l'app dalla Home e tocca di nuovo <b>🔔 Notifiche</b>.</p>
+                       <p>apri il sito in <b>Safari</b> → tocca <b>Condividi</b> → <b>Aggiungi alla schermata Home</b>, poi apri l'app dalla Home e tocca di nuovo la <b>campanella</b> in alto.</p>
                        <p class="text-xs text-gray-500">Serve iOS 16.4 o successivo.</p>`
                     : `<p>Questo browser non supporta le notifiche push.</p>`);
                 return;
@@ -3999,7 +4017,7 @@
                         : isAndroid
                             ? `in Chrome tocca l'icona a sinistra dell'indirizzo → <b>Autorizzazioni</b> → <b>Notifiche</b> → <b>Consenti</b>`
                             : `clicca l'icona a sinistra dell'indirizzo del sito → <b>Notifiche</b> → <b>Consenti</b>`;
-                showPushDialog('🔔 Notifiche non consentite', `<p>Per attivarle: ${how}, poi tocca di nuovo 🔔 Notifiche.</p>`);
+                showPushDialog('🔔 Notifiche non consentite', `<p>Per attivarle: ${how}, poi tocca di nuovo la campanella in alto.</p>`);
                 return;
             }
             try {
