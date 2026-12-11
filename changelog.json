@@ -1,6 +1,26 @@
 {
   "entries": [
     {
+      "date": "2026-12-12",
+      "title": "Changelog — 12 Dicembre 2026",
+      "sections": [
+        {
+          "title": "Sprint nelle Statistiche",
+          "items": [
+            "Nella scheda del GP, solo nei weekend con la Sprint, c'è una riga in più con il podio della Sprint (es. **🏃 Sprint: vince Verstappen davanti a Hamilton e Leclerc**). Già presente in tutti i 6 weekend Sprint del 2026.",
+            "Nella **Stagione in numeri** le tabelle di piloti e squadre hanno la colonna **Sprint**, con le Sprint vinte."
+          ]
+        },
+        {
+          "title": "Campanella delle notifiche",
+          "items": [
+            "L'elenco si chiama ora semplicemente **Notifiche**.",
+            "Se non hai ancora ricevuto notifiche, l'elenco mostra solo **Nessuna notifica ricevuta**."
+          ]
+        }
+      ]
+    },
+    {
       "date": "2026-12-11",
       "title": "Changelog — 11 Dicembre 2026",
       "sections": [
