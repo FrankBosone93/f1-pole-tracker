@@ -44,6 +44,7 @@ const { raceControlEvents } = require('./lib/race-control');
 const { circuitSlug } = require('./lib/openf1');
 const { standingsIncludeRace } = require('./lib/standings-fresh');
 const { warnDeadline, gpDataChecks } = require('./lib/gp-data');
+const { isCreditError, alertCreditExhausted, clearCreditAlert } = require('./lib/credit-alert');
 const { MAX_RACE, MAX_SPRINT, MAX_TEAM_RACE, MAX_TEAM_SPRINT, hasSprint, titleClinches, atCircuit } = require('./lib/title-clinches');
 
 const ROOT = path.join(__dirname, '..');
@@ -513,6 +514,7 @@ async function buildGp(season, race, races, poles, standings, isLast, prev, fact
         gp.story = await gpStory(input, prev?.story) || prev?.story || undefined;
     } catch (err) {
         pending.push(`racconto di ${race.circuit}`);
+        if (isCreditError(err)) creditExhausted = true;
         console.warn(`⚠️  ${race.circuit}: racconto del GP non disponibile (${err.message}).`);
         gp.story = prev?.story || undefined;
     }
@@ -549,6 +551,8 @@ function storyGateFor(season, race, poles, standings, now = Date.now()) {
 // Cosa manca ancora da fuori in questo giro (vedi "Calcolo completo" sopra):
 // vuoto = il risultato non cambierebbe ricalcolando con gli stessi file.
 const pending = [];
+// Credito di Anthropic esaurito in questo giro (lib/credit-alert.js).
+let creditExhausted = false;
 
 const writeJsonIfChanged = (rel, data) => {
     const p = path.join(ROOT, rel);
@@ -647,6 +651,7 @@ async function main() {
                 stats.story = story ? (story === prevStory ? prevStory : { ...story, round: lastRace.round, circuit: lastRace.circuit }) : prevStory;
             } catch (err) {
                 pending.push('racconto della stagione');
+                if (isCreditError(err)) creditExhausted = true;
                 console.warn(`⚠️  Racconto della stagione non disponibile (${err.message}).`);
                 stats.story = prevStory;
             }
@@ -683,6 +688,9 @@ async function main() {
     if (lastGp?.storyStatus === 'waiting') pending.push(`dati di ${lastGp.circuit} per il racconto`);
     done.forEach(r => { if (!readJson(`stats/${season}/${circuitSlug(r.circuit)}.json`)?.story && !(lastGp?.circuit === r.circuit && lastGp.storyStatus === 'waiting')) pending.push(`racconto di ${r.circuit}`); });
     if (lastRace && stats.story?.circuit !== lastRace.circuit) pending.push('racconto della stagione');
+    // Avviso al proprietario se il credito è finito (una volta sola).
+    if (creditExhausted) await alertCreditExhausted();
+    else clearCreditAlert();
     const unique = [...new Set(pending)];
     if (unique.length) console.log(`Calcolo da ripetere al prossimo giro, manca ancora: ${unique.join(', ')}.`);
     else {
