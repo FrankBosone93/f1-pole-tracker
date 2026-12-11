@@ -45,7 +45,7 @@
     },
     {
       "icon": "🏆",
-      "text": "**Mercedes** è già Campione del Mondo Costruttori 2026: titolo deciso a Interlagos, con 3 gare d'anticipo."
+      "text": "**Mercedes** è già Campione del Mondo Costruttori 2026: titolo deciso ad Interlagos, con 3 gare d'anticipo."
     }
   ],
   "standings": {
@@ -127,6 +127,6 @@
   "story": {
     "text": "Ad Abu Dhabi Max Verstappen vince partendo 4° con due soste (Soft, Medium, Soft) e firma anche il giro più veloce in 1:27.335, davanti a Oscar Piastri a 1,672 s e ad Andrea Kimi Antonelli a 2,315 s. Gara difficile per Isack Hadjar: il poleman della Red Bull chiude 8°, perdendo sette posizioni. Nel mondiale Antonelli, già Campione, sale a 442 punti, mentre Verstappen resta secondo con 341, davanti a George Russell a 294.",
     "model": "claude-opus-5-5",
-    "hash": "dcc8fe515b061d13"
+    "hash": "eea44b5b709f8ab0"
   }
 }

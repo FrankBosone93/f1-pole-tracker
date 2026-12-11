@@ -96,6 +96,18 @@ function poleFact(season, circuit, poles) {
     return { icon: '⏱️', text: `**Pole ${pole.timeStr}**: ${vsPrev}${record}.` };
 }
 
+// Sprint del weekend (dal 2026-12-11): una riga in più tra i fatti, solo nei
+// weekend Sprint, con i primi tre classificati ("vince Verstappen davanti a
+// Hamilton e Leclerc"). Senza Sprint (o senza i suoi risultati) nessuna riga.
+function sprintFact(race) {
+    const top = (race.results?.sprintRace || []).filter(r => !r.retired && r.position <= 3).sort((a, b) => a.position - b.position);
+    if (top[0]?.position !== 1) return null;
+    const a = n => `${/^[aeiou]/i.test(n) ? 'ad' : 'a'} ${n}`;
+    const others = top.slice(1).map(r => surname(r.driver));
+    const behind = others.length === 2 ? ` davanti ${a(others[0])} e ${others[1]}` : others.length === 1 ? ` davanti ${a(others[0])}` : '';
+    return { icon: '🏃', text: `**Sprint**: vince ${surname(top[0].driver)}${behind}.` };
+}
+
 function raceFacts(race, pole) {
     const facts = [];
     const results = race.results.race;
@@ -281,7 +293,7 @@ function seasonStats(season, races, poles) {
     const seasonPoles = poles.filter(p => p.year === season);
     const drivers = new Map(), teams = new Map();
     const bump = (map, key, team, field) => {
-        if (!map.has(key)) map.set(key, { name: key, team, wins: 0, podiums: 0, poles: 0 });
+        if (!map.has(key)) map.set(key, { name: key, team, wins: 0, podiums: 0, poles: 0, sprintWins: 0 });
         const e = map.get(key);
         if (team) e.team = team;
         e[field]++;
@@ -292,6 +304,17 @@ function seasonStats(season, races, poles) {
             bump(teams, x.team, null, 'podiums');
             if (x.position === 1) { bump(drivers, x.driver, x.team, 'wins'); bump(teams, x.team, null, 'wins'); }
         });
+    }
+    // Sprint vinte (dal 2026-12-11): colonna in più nella Stagione in numeri,
+    // solo nelle stagioni con almeno una Sprint (sprints > 0). Non entra nel
+    // racconto della stagione (seasonStoryInput sceglie i campi uno per uno).
+    let sprints = 0;
+    for (const r of races) {
+        const w = (r.results?.sprintRace || []).find(x => x.position === 1 && !x.retired);
+        if (!w) continue;
+        sprints++;
+        bump(drivers, w.driver, w.team, 'sprintWins');
+        bump(teams, w.team, null, 'sprintWins');
     }
     for (const p of seasonPoles) {
         const key = [...drivers.keys()].find(k => same(k, p.driver)) || p.driver;
@@ -318,6 +341,7 @@ function seasonStats(season, races, poles) {
         poleSitters: new Set(seasonPoles.map(p => surnameKey(p.driver))).size,
         poleToWin: { converted, of: withPole },
         frontRowLockouts: lockouts,
+        sprints,
         wetQualifyings: seasonPoles.filter(p => isWet(p.weather)).length,
         drivers: sortRows([...drivers.values()]),
         teams: sortRows([...teams.values()]).map(({ team, ...t }) => t),
@@ -463,6 +487,7 @@ async function buildGp(season, race, races, poles, standings, isLast, prev, fact
         date: race.date,
         facts: facts || [
             poleFact(season, race.circuit, poles),
+            sprintFact(race),
             ...raceFacts(race, pole),
             ...paceFacts(season, race.circuit, race.results.race),
             topSpeedFact(season, race.circuit),

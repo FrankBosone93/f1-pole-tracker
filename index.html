@@ -3234,16 +3234,21 @@
                 ${tile(s.wetQualifyings, 'qualifiche sul bagnato')}
             </div>`;
 
+            // Colonna "Sprint" (Sprint vinte, dal 2026-12-11) solo nelle
+            // stagioni con almeno una Sprint (s.sprints).
+            const withSprint = s.sprints > 0;
             const table = (rows, label, showTeam) => `<table class="w-full text-sm mb-4">
                 <thead><tr class="text-[11px] text-gray-500 text-left">
                     <th class="font-normal pb-1">${label}</th>
                     <th class="font-normal pb-1 text-right w-12">Vittorie</th>
+                    ${withSprint ? '<th class="font-normal pb-1 text-right w-12">Sprint</th>' : ''}
                     <th class="font-normal pb-1 text-right w-12">Podi</th>
                     <th class="font-normal pb-1 text-right w-12">Pole</th>
                 </tr></thead>
                 <tbody>${rows.map(r => `<tr class="border-t border-gray-800">
                     <td class="py-1.5 pr-2"><span class="text-gray-200">${escapeHtml(r.name)}</span>${showTeam ? `<span class="block text-[11px] text-gray-500">${escapeHtml(r.team || '')}</span>` : ''}</td>
                     <td class="py-1.5 text-right text-white font-semibold">${r.wins}</td>
+                    ${withSprint ? `<td class="py-1.5 text-right text-gray-300">${r.sprintWins || 0}</td>` : ''}
                     <td class="py-1.5 text-right text-gray-300">${r.podiums}</td>
                     <td class="py-1.5 text-right text-gray-300">${r.poles}</td>
                 </tr>`).join('')}</tbody></table>`;
