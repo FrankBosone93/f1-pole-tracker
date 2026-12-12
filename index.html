@@ -744,12 +744,18 @@
         // Il permesso si controlla prima di qualsiasi attesa: iOS accetta la
         // richiesta solo come risposta diretta al tocco.
         async function onInboxButton() {
+            // Senza notifiche attive il pallino fa da invito a iscriversi
+            // (dal 2026-12-12): il tocco che apre l'attivazione lo spegne
+            // come l'apertura della tendina, e torna solo con una notifica
+            // nuova. markInboxSeen è sincrono: il permesso si chiede ancora
+            // dentro il tocco (iOS).
+            const invite = () => { markInboxSeen(); return enableWebPush(); };
             const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-            if (!supported || Notification.permission !== 'granted') return enableWebPush();
+            if (!supported || Notification.permission !== 'granted') return invite();
             try {
                 const reg = await navigator.serviceWorker.getRegistration();
-                if (!reg || !await reg.pushManager.getSubscription()) return enableWebPush();
-            } catch (err) { return enableWebPush(); }
+                if (!reg || !await reg.pushManager.getSubscription()) return invite();
+            } catch (err) { return invite(); }
             openInbox();
         }
 
