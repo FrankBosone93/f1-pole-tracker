@@ -933,9 +933,22 @@
                     const n = inboxItems.find(x => x.id === open.dataset.open);
                     // Stesso sito: si cambia l'hash (hashchange fa il resto,
                     // come al tocco della notifica); altrimenti si naviga.
-                    close(() => {
+                    close(async () => {
                         try {
                             const target = new URL(n?.url || './', document.baseURI);
+                            // Novità: si aprono subito, senza ricaricare la
+                            // pagina (il ricaricamento dopo 10 secondi in
+                            // hashchange serve al tocco della notifica sul
+                            // telefono con la web app aperta da tempo). Il
+                            // changelog si rilegge prima, per avere anche
+                            // quello appena pubblicato; offline si apre
+                            // quello già letto (dal 2026-12-12).
+                            const novita = target.hash.match(/^#novita(?:=(\d{4}-\d{2}-\d{2}))?$/);
+                            if (novita && target.origin === location.origin && target.pathname === location.pathname) {
+                                await loadChangelog(novita[1] || null);
+                                if (!document.getElementById('changelogDialog')) openChangelog(novita[1] || null);
+                                return;
+                            }
                             if (target.origin === location.origin && target.pathname === location.pathname) {
                                 if (target.hash && target.hash !== location.hash) location.hash = target.hash;
                             } else location.href = target.href;
@@ -4278,7 +4291,11 @@
         // Letto subito, prima che l'app riscriva l'indirizzo con circuito e vista.
         const OPEN_CHANGELOG_ON_LOAD = changelogHashDate();
 
-        async function loadChangelog() {
+        // open: data del changelog da aprire dopo la lettura (null = il più
+        // recente; undefined = nessuno). All'apertura del sito quella
+        // dell'indirizzo (#novita); dalla tendina delle notifiche quella
+        // della notifica toccata.
+        async function loadChangelog(open = OPEN_CHANGELOG_ON_LOAD) {
             try {
                 const res = await fetch('changelog.json', { cache: 'no-cache' });
                 if (!res.ok) return;
@@ -4294,7 +4311,7 @@
             // (necessario per le dimensioni) la classe non lo nascondeva.
             document.getElementById('changelogDot').style.display = seen === latest.date ? 'none' : 'inline-block';
             document.getElementById('changelogLink').classList.remove('hidden');
-            if (OPEN_CHANGELOG_ON_LOAD !== undefined) openChangelog(OPEN_CHANGELOG_ON_LOAD);
+            if (open !== undefined) openChangelog(open);
         }
 
         function changelogItemHtml(text) {
