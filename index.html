@@ -677,6 +677,7 @@
         // Cancellazione di una notifica (✕ o trascinamento): la riga esce
         // verso sinistra sfumando, poi lo spazio si chiude, e solo allora la
         // lista salvata si aggiorna (senza ridisegnare le altre righe).
+        const INBOX_EMPTY_HTML = '<p class="px-4 py-8 text-center text-[13px] text-gray-500">Nessuna notifica ricevuta.</p>';
         let inboxRemoving = Promise.resolve();
         function removeInboxItem(row) {
             if (!row || row.dataset.removing) return;
@@ -686,17 +687,31 @@
             // con il cestino (data-trash) che il trascinamento scopre.
             const wrap = row.closest('[data-wrap]') || row;
             const trash = wrap.querySelector('[data-trash]');
-            const finish = async () => {
-                wrap.remove();
+            const list = wrap.parentElement;
+            // Ultima notifica rimasta (le altre già in uscita non contano):
+            // al posto della riga compare subito "Nessuna notifica ricevuta"
+            // con una dissolvenza, mentre l'altezza passa da quella della
+            // riga a quella del messaggio. Prima lo spazio si richiudeva fino
+            // alla sola barra del titolo e il messaggio arrivava dopo aver
+            // riletto l'elenco dalla rete: la tendina si accorciava e poi
+            // si riallungava di colpo (2026-12-12).
+            const last = !list.querySelector('[data-item]:not([data-removing])');
+            const showEmpty = () => {
+                const from = list.offsetHeight;
+                list.innerHTML = INBOX_EMPTY_HTML;
+                list.closest('#inboxDrawer')?.querySelector('[data-clear]')?.classList.add('hidden');
+                if (reducedMotion()) return;
+                const to = list.offsetHeight;
+                list.style.overflow = 'hidden';
+                list.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: 240, easing: 'cubic-bezier(.2, .8, .2, 1)' }).onfinish = () => { list.style.overflow = ''; };
+                list.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: EASE_OUT });
+            };
+            const finish = () => {
+                if (last) showEmpty(); else wrap.remove();
                 inboxItems = inboxItems.filter(n => n.id !== id);
                 // Una scrittura alla volta: più cancellazioni rapide non si
                 // sovrascrivono a vicenda.
-                const mine = inboxRemoving = inboxRemoving.then(() => hideInboxItems([id])).catch(() => {});
-                await mine;
-                // Lista vuota: il messaggio "Nessuna notifica" solo dopo
-                // l'ultima scrittura in coda, altrimenti si rileggerebbe una
-                // notifica non ancora tolta.
-                if (mine === inboxRemoving && !inboxItems.length) renderInbox();
+                inboxRemoving = inboxRemoving.then(() => hideInboxItems([id])).catch(() => {});
             };
             if (reducedMotion()) return finish();
             const from = row.style.transform || 'none';
@@ -705,6 +720,7 @@
             // cestino; poi il rosso sfuma mentre lo spazio si richiude.
             if (trash) trash.animate([{ opacity: trash.style.opacity || 0 }, { opacity: 1 }], { duration: 150, fill: 'forwards' });
             row.animate([{ transform: from }, { transform: 'translateX(-100%)' }], { duration: 220, easing: EASE_IN, fill: 'forwards' }).onfinish = () => {
+                if (last) return finish();
                 const h = wrap.offsetHeight;
                 wrap.animate([{ height: `${h}px`, opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 240, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'forwards' }).onfinish = finish;
             };
@@ -730,7 +746,7 @@
                     </div>`).join('')
                 // Tendina vuota: solo il messaggio (dal 2026-12-12; prima anche
                 // "Mostra di nuovo il codice", tolto su richiesta).
-                : '<p class="px-4 py-8 text-center text-[13px] text-gray-500">Nessuna notifica ricevuta.</p>';
+                : INBOX_EMPTY_HTML;
         }
         // Tocco sulla campanella (dal 2026-12-11 anche l'unico modo di attivare
         // le notifiche: il tasto "🔔 Notifiche" in fondo alla pagina è stato
@@ -869,7 +885,11 @@
                 if (ev.target.closest('[data-clear]')) {
                     if (!confirm('Cancellare tutte le notifiche?')) return;
                     hideInboxItems(inboxItems.map(n => n.id));
-                    return renderInbox();
+                    // Subito, senza rileggere l'elenco dalla rete.
+                    inboxItems = [];
+                    el.querySelector('[data-list]').innerHTML = INBOX_EMPTY_HTML;
+                    el.querySelector('[data-clear]').classList.add('hidden');
+                    return;
                 }
                 // Tocco su una notifica (dal 2026-12-12, su richiesta; dall'11
                 // al 12 non faceva nulla): porta dove porta la notifica sul
