@@ -7,13 +7,13 @@
         {
           "title": "Campanella delle notifiche",
           "items": [
-            "Nuova **campanella** in alto (su computer accanto al titolo): raccoglie **tutte le notifiche ricevute**, anche quelle che non hai toccato o che hai tolto dal centro notifiche.",
+            "Nuova **campanella** in alto (su computer accanto al titolo) con l'elenco **Notifiche**: tutte le notifiche mandate a tutti, cioè pole, gara, fine stagione e Novità. L'elenco è **uguale su ogni dispositivo** e c'è anche se hai tolto la notifica dal centro notifiche o il telefono era spento.",
+            "**Toccando una notifica** nell'elenco vai dove ti porterebbe la notifica sul telefono: la pole apre la pagina delle Qualifiche del circuito, la gara le Statistiche e le **Novità si aprono subito**.",
             "Un **pallino rosso** segnala le notifiche nuove e sparisce quando apri l'elenco.",
-            "Per cancellarne una tocca la **✕** o **trascinala verso sinistra**: compare il **cestino rosso** e la notifica esce sfumando. C'è anche **Cancella tutte**.",
-            "Se le notifiche non sono ancora attive, la campanella ti guida ad **attivarle**: sostituisce il vecchio tasto **🔔 Notifiche** in fondo alla pagina.",
-            "Le notifiche restano salvate solo sul tuo dispositivo e si vedono da oggi in poi.",
-            "L'elenco si chiama ora semplicemente **Notifiche**.",
-            "Se non hai ancora ricevuto notifiche, l'elenco mostra solo **Nessuna notifica ricevuta**."
+            "Se le notifiche non sono ancora attive, la campanella ti guida ad **attivarle** (sostituisce il vecchio tasto **🔔 Notifiche** in fondo alla pagina) e il pallino rosso ti ricorda che puoi farlo.",
+            "Per cancellarne una tocca la **✕** o **trascinala verso sinistra**: compare il **cestino rosso** e la notifica esce sfumando. C'è anche **Cancella tutte**. Le notifiche cancellate spariscono **solo dal tuo dispositivo**.",
+            "Se l'elenco è vuoto vedi solo **Nessuna notifica ricevuta**.",
+            "Apertura e cancellazione più **fluide**: l'elenco scende già completo e, cancellando l'ultima notifica, non si accorcia e riallunga più di colpo."
           ]
         },
         {
