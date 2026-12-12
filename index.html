@@ -629,13 +629,22 @@
             // Al massimo 200 id: l'elenco ne ha 50, i più vecchi non tornano.
             try { localStorage.setItem(INBOX_DELETED_KEY, JSON.stringify([...new Set([...ids, ...inboxDeleted()])].slice(0, 200))); } catch (e) {}
         }
+        // Ultimo elenco letto (all'apertura del sito, al ritorno in primo
+        // piano, all'apertura della tendina): la tendina si apre subito con
+        // questo e si aggiorna dopo (openInbox).
+        let inboxCache = null;
         async function readInbox() {
-            let items = [];
+            let items = inboxCache ? inboxCache.raw : [];
             try {
                 const res = await fetch('notifications.json', { cache: 'no-cache' });
                 const data = res.ok ? await res.json() : null;
-                if (data && Array.isArray(data.items)) items = data.items;
-            } catch (err) { /* offline senza copia: elenco vuoto */ }
+                if (data && Array.isArray(data.items)) { items = data.items; inboxCache = { raw: items }; }
+            } catch (err) { /* offline senza copia: l'ultimo elenco letto, o vuoto */ }
+            return visibleInbox(items);
+        }
+        // Voci da mostrare: valide, già "arrivate" (at nel passato) e non
+        // nascoste su questo dispositivo.
+        function visibleInbox(items) {
             const hidden = new Set(inboxDeleted());
             const now = new Date().toISOString();
             return items.filter(n => n && n.id && n.title && n.at && n.at <= now && !hidden.has(n.id));
@@ -725,10 +734,12 @@
                 wrap.animate([{ height: `${h}px`, opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 240, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'forwards' }).onfinish = finish;
             };
         }
-        async function renderInbox() {
+        // items: elenco già pronto (apertura immediata della tendina);
+        // senza, lo si rilegge.
+        async function renderInbox(items) {
             const el = document.getElementById('inboxDrawer');
             if (!el) return updateInboxDot();
-            inboxItems = await readInbox();
+            inboxItems = items || await readInbox();
             markInboxSeen();
             el.querySelector('[data-clear]').classList.toggle('hidden', !inboxItems.length);
             el.querySelector('[data-list]').innerHTML = inboxItems.length
@@ -777,8 +788,23 @@
 
         // Tendina che scende dall'alto (sfondo che sfuma, riquadro che scivola),
         // come la barra delle sezioni sparisce in basso (lockPageScroll).
+        let inboxOpening = false;
         async function openInbox() {
-            if (document.getElementById('inboxDrawer')) return;
+            if (document.getElementById('inboxDrawer') || inboxOpening) return;
+            // La tendina compare solo con il contenuto pronto: prima appariva
+            // vuota (sola barra del titolo) per il tempo di lettura
+            // dell'elenco dalla rete, poi spariva e scendeva con
+            // l'animazione (2026-12-12). Con l'elenco già letto si apre
+            // subito; altrimenti (raro: lo legge l'apertura del sito) lo si
+            // aspetta prima di mostrarla.
+            let first;
+            const cached = !!inboxCache;
+            if (cached) first = visibleInbox(inboxCache.raw);
+            else {
+                inboxOpening = true;
+                try { first = await readInbox(); } finally { inboxOpening = false; }
+                if (document.getElementById('inboxDrawer')) return;
+            }
             const el = document.createElement('div');
             el.id = 'inboxDrawer';
             el.className = 'fixed inset-0 z-50 bg-black/70 flex items-start justify-center';
@@ -795,12 +821,19 @@
                 </div>`;
             document.body.appendChild(el);
             lockPageScroll();
-            await renderInbox();
+            renderInbox(first);
             const panel = el.querySelector('[data-panel]');
             if (!reducedMotion()) {
                 el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: EASE_OUT });
                 panel.animate([{ transform: 'translateY(-100%)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2, .8, .2, 1)' });
             }
+            // Aperta con l'elenco già letto: lo si rilegge e, se nel
+            // frattempo è cambiato, si ridisegna (mai durante una
+            // cancellazione in corso).
+            if (cached) readInbox().then(fresh => {
+                if (document.getElementById('inboxDrawer') !== el || el.querySelector('[data-removing]')) return;
+                if (fresh.map(n => n.id).join() !== inboxItems.map(n => n.id).join()) renderInbox(fresh);
+            });
             let closing = false;
             const close = (then) => {
                 if (closing) return;
