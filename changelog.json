@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "date": "2026-12-13",
+      "title": "Changelog — 13 Dicembre 2026",
+      "sections": [
+        {
+          "title": "Sito più veloce",
+          "items": [
+            "**Apertura più rapida**, soprattutto da telefono: la pagina delle Qualifiche compare prima (in una prova con connessione lenta, da circa 1,5 secondi a meno di 1) e all'apertura si scaricano circa cinque volte meno dati.",
+            "**Statistiche e Passo gara si aprono subito**: i loro dati si preparano in background mentre guardi le Qualifiche, anche quelli del circuito che hai scelto.",
+            "**Telemetria scaricata solo quando serve**: appena scegli un circuito arriva la sua, con tutti gli anni già pronti per il confronto. Se tocchi «Telemetria» prima che sia arrivata, compare per un attimo «Caricamento della telemetria…» e poi il grafico.",
+            "L'indicatore dello stato dei dati sotto il titolo si completa un attimo dopo la pagina, invece di farla aspettare.",
+            "Nella web app installata la telemetria di tutti i circuiti resta disponibile anche **senza connessione**, come prima."
+          ]
+        }
+      ]
+    },
+    {
       "date": "2026-12-11",
       "title": "Changelog — 11 Dicembre 2026",
       "sections": [
