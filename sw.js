@@ -23,7 +23,7 @@ const CDN_ASSETS = [
 ];
 // Dati che servono all'apertura: salvati già all'installazione, così il sito
 // si apre offline anche se dopo non è stato riaperto con la rete.
-const DATA_ASSETS = ['./data.json', './calendar.json', './standings.json', './telemetry.json', './news.json', './forecast.json', './history/index.json', './changelog.json', './notifications.json'];
+const DATA_ASSETS = ['./data.json', './calendar.json', './standings.json', './telemetry/index.json', './news.json', './forecast.json', './history/index.json', './changelog.json', './notifications.json'];
 
 const isCdn = url => url.startsWith('https://cdn.jsdelivr.net/');
 
@@ -41,6 +41,13 @@ self.addEventListener('install', event => {
         // si salva alla prima apertura con la rete.
         ...CDN_ASSETS.map(url => cache.add(url).catch(() => {})),
         ...DATA_ASSETS.map(url => cache.add(fresh(url)).catch(() => {})),
+        // Telemetria di tutti i circuiti (telemetry/<circuito>.json, dal
+        // 2026-12-13): il sito la scarica solo per il circuito scelto, qui
+        // si salva tutta per l'uso offline, come prima telemetry.json.
+        // Solo quando cambia sw.js, non a ogni apertura.
+        fetch(fresh('./telemetry/index.json')).then(res => res.json())
+            .then(index => Promise.all(Object.values(index.files || {}).map(file => cache.add(fresh(`./${file}`)).catch(() => {}))))
+            .catch(() => {}),
     ])));
     self.skipWaiting();
 });

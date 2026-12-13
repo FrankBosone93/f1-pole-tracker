@@ -117,12 +117,12 @@ jobs:
       - name: Commit e push di pole e telemetria se cambiate
         if: steps.poles.conclusion != 'skipped' || steps.telemetry.conclusion != 'skipped'
         run: |
-          if [ -z "$(git status --porcelain -- data.json status/poles.json telemetry.json status/telemetry.json tracks)" ]; then
+          if [ -z "$(git status --porcelain -- data.json status/poles.json telemetry.json status/telemetry.json tracks telemetry)" ]; then
             echo "Nessuna modifica, niente da committare."
           else
             git config user.name "F1 Pole Tracker Bot"
             git config user.email "actions@users.noreply.github.com"
-            git add data.json status/poles.json telemetry.json status/telemetry.json tracks
+            git add data.json status/poles.json telemetry.json status/telemetry.json tracks telemetry
             git commit -m "🏎️ Aggiornamento automatico pole position e telemetria (dopo i risultati della qualifica)"
             source scripts/lib/push-with-retry.sh
             push_with_retry

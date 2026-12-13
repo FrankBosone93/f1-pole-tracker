@@ -32,6 +32,7 @@ const path = require('path');
 const { writeStatus } = require('./lib/status');
 const { openf1Json, openf1Sessions, CIRCUIT_MAP, circuitSlug } = require('./lib/openf1');
 const { fetchJson } = require('./lib/http');
+const { splitTelemetry } = require('./lib/telemetry-split');
 
 const OUT_PATH = path.join(__dirname, '..', 'telemetry.json');
 // Tracciati dei giri di pole: un file per circuito e anno in
@@ -448,6 +449,11 @@ async function main() {
         const circuits = await buildSeason(season, existingCircuits, (c) => saveProgress(season, c));
         saveProgress(season, circuits);
     }
+
+    // File piccoli per il sito (telemetry/, lib/telemetry-split.js): il sito
+    // non scarica più telemetry.json.
+    const split = splitTelemetry(JSON.parse(fs.readFileSync(OUT_PATH, 'utf-8')));
+    console.log(`telemetry/: ${split.circuits} circuiti, ${split.changed} file riscritti.`);
 
     const totalCircuits = Object.values(outputSeasons).reduce((sum, s) => sum + Object.keys(s.circuits).length, 0);
     console.log(`\n✅ telemetry.json pronto (${Object.keys(outputSeasons).length} stagioni, ${totalCircuits} circuiti totali).`);

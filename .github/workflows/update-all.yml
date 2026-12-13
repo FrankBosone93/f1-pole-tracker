@@ -150,10 +150,10 @@ jobs:
       - name: Commit telemetria (se cambiato)
         if: always()
         run: |
-          if [ -z "$(git status --porcelain -- telemetry.json status/telemetry.json tracks)" ]; then
+          if [ -z "$(git status --porcelain -- telemetry.json status/telemetry.json tracks telemetry)" ]; then
             echo "Nessuna modifica (telemetria)."
           else
-            git add telemetry.json status/telemetry.json tracks
+            git add telemetry.json status/telemetry.json tracks telemetry
             git commit -m "🏎️ Aggiornamento automatico telemetria pole position"
             source scripts/lib/push-with-retry.sh
             push_with_retry

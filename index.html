@@ -1067,6 +1067,30 @@
             return seasons[0] || String(new Date().getFullYear());
         }
 
+        // Campioni del giro di pole di un circuito, tutte le stagioni
+        // (telemetry/<circuito>.json, 2-9,5 KB compressi, dal 2026-12-13):
+        // scaricati appena si sceglie il circuito (updateApp) e aggiunti alle
+        // voci dell'indice (entry.samples). Una sola richiesta per circuito,
+        // anche se la si chiede più volte; dopo un errore si riprova.
+        const telemetryLoads = {};
+        function ensureCircuitTelemetry(circuitName) {
+            const file = telemetryData && telemetryData.files && telemetryData.files[circuitName];
+            if (!file) return Promise.resolve(false);
+            if (!telemetryLoads[circuitName]) {
+                telemetryLoads[circuitName] = fetch(file, { cache: 'no-cache' })
+                    .then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); })
+                    .then(data => {
+                        for (const [season, value] of Object.entries((data && data.seasons) || {})) {
+                            const entry = getTelemetryEntry(season, circuitName);
+                            if (entry && Array.isArray(value.samples)) entry.samples = value.samples;
+                        }
+                        return true;
+                    })
+                    .catch(err => { delete telemetryLoads[circuitName]; throw err; });
+            }
+            return telemetryLoads[circuitName];
+        }
+
         function getTelemetryEntry(season, circuitName) {
             const seasonData = telemetryData && telemetryData.seasons && telemetryData.seasons[season];
             return (seasonData && seasonData.circuits && seasonData.circuits[circuitName]) || null;
@@ -1835,13 +1859,29 @@
             const poleCanvas = document.getElementById('telemetrySpeedChart');
             const tbCanvas = document.getElementById('telemetryThrottleBrakeChart');
             const gearCanvas = document.getElementById('telemetryGearChart');
-            if (telemetrySpeedChart) telemetrySpeedChart.destroy();
-            if (telemetryThrottleBrakeChart) telemetryThrottleBrakeChart.destroy();
-            if (telemetryGearChart) telemetryGearChart.destroy();
+            // Distrutti e azzerati: se sotto si esce prima di ridisegnarli
+            // (telemetria ancora in caricamento), nessuno deve più toccarli
+            // (un ridimensionamento su un grafico distrutto dava errore).
+            telemetryCharts().forEach(c => c.destroy());
+            telemetrySpeedChart = telemetryThrottleBrakeChart = telemetryGearChart = null;
 
             const entry = getTelemetryEntry(telemetryPrimarySeason, select.value);
             const compareEntry = telemetryCompareYear ? getTelemetryEntry(telemetryCompareYear, select.value) : null;
             const caption = document.getElementById('chartCaption');
+            // Campioni non ancora arrivati (telemetria del circuito appena
+            // scelto, di solito già pronta): breve "Caricamento…", poi il
+            // grafico; senza rete e mai scaricati, un messaggio.
+            if (entry && (!entry.samples || (compareEntry && !compareEntry.samples))) {
+                const circuit = select.value;
+                document.getElementById('telemetryStats').classList.add('hidden');
+                if (caption) caption.innerText = 'Caricamento della telemetria…';
+                ensureCircuitTelemetry(circuit).then(() => {
+                    if (chartViewMode === 'telemetry' && select.value === circuit && siteMode === 'quali') renderChart();
+                }, () => {
+                    if (chartViewMode === 'telemetry' && select.value === circuit && caption) caption.innerText = 'Telemetria non disponibile senza connessione';
+                });
+                return;
+            }
             if (!entry) {
                 // Non dovrebbe succedere (il tasto resta nascosto in questo
                 // caso), ma per sicurezza non lasciamo grafici vuoti rotti.
@@ -2092,6 +2132,31 @@
         }
 
         async function initApp() {
+            // Tutti i file dell'apertura partono insieme a data.json (dal
+            // 2026-12-13; prima solo dopo il suo arrivo: un viaggio di rete
+            // in più prima di vedere la pagina). Un file mancante non blocca
+            // gli altri: ognuno degrada da solo.
+            const loadJson = async (url) => {
+                try {
+                    const res = await fetch(url, { cache: 'no-cache' });
+                    return res.ok ? await res.json() : null;
+                } catch (err) {
+                    console.warn(`Impossibile caricare ${url}:`, err);
+                    return null;
+                }
+            };
+            // Telemetria: solo l'indice (pilota, tempo e gomma del giro di
+            // pole); i campioni di ogni circuito arrivano a parte
+            // (ensureCircuitTelemetry). Prima telemetry.json intero: 197 KB
+            // compressi, il 75% dei dati dell'apertura.
+            const othersPromise = Promise.all([
+                loadJson('standings.json'),
+                loadJson('calendar.json'),
+                loadJson('telemetry/index.json'),
+                loadJson('news.json'),
+                loadJson('history/index.json'),
+                loadJson('forecast.json'),
+            ]);
             try {
                 const response = await fetch('data.json', { cache: 'no-cache' });
                 if(!response.ok) throw new Error('data.json non raggiungibile (status ' + response.status + ')');
@@ -2120,29 +2185,11 @@
                 document.title = `F1 Pole Position Tracker Completo (${span})`;
             }
 
-            // Tutte le altre risorse partono insieme (prima erano 7 richieste
-            // in fila: con la latenza di rete reale ognuna aggiungeva un
-            // intero viaggio prima del primo render). Un file mancante non
-            // blocca gli altri: ognuno degrada da solo, come prima.
-            const loadJson = async (url) => {
-                try {
-                    const res = await fetch(url, { cache: 'no-cache' });
-                    return res.ok ? await res.json() : null;
-                } catch (err) {
-                    console.warn(`Impossibile caricare ${url}:`, err);
-                    return null;
-                }
-            };
-            const [standings, calendar, telemetry, news, historyIndex, forecast] = await Promise.all([
-                loadJson('standings.json'),
-                loadJson('calendar.json'),
-                loadJson('telemetry.json'),
-                loadJson('news.json'),
-                loadJson('history/index.json'),
-                loadJson('forecast.json'),
-                // Un errore del badge non deve fermare il caricamento del sito.
-                updateApiHealthBadge().catch(err => console.warn('Badge di stato non aggiornato:', err)),
-            ]);
+            // Badge di stato (8 file): non si aspetta, la pagina compare
+            // prima e il badge si completa da solo ("⏳ Verifica stato API..."
+            // fino ad allora). Un suo errore non ferma il sito.
+            updateApiHealthBadge().catch(err => console.warn('Badge di stato non aggiornato:', err));
+            const [standings, calendar, telemetry, news, historyIndex, forecast] = await othersPromise;
 
             standingsData = standings;
             telemetryData = telemetry;
@@ -2177,6 +2224,9 @@
             updateChartViewToggleIcon();
             updateApp(initialCircuit, uniqueCircuits.includes(urlState.circuit) && !urlState.site ? urlState : null);
             updateModeToggle();
+            // Pagina già disegnata: le Statistiche si scaricano in background
+            // (telemetria e passo gara del circuito partono da updateApp).
+            if (urlState.site !== 'stats') prefetchStats();
             if (urlState.site === 'pace') await setSiteMode('pace', { state: { year: urlState.year, circuit: urlState.circuit, a: urlState.a, b: urlState.b } });
             else if (urlState.site === 'stats') {
                 await setSiteMode('stats');
@@ -3185,13 +3235,33 @@
         // GP archiviati già scaricati (stats/{anno}/{circuito}.json), per file.
         const statsGpCache = {};
 
+        // stats.json, una sola richiesta anche se chiesto insieme
+        // (scaricamento in background all'apertura del sito e apertura della
+        // scheda, dal 2026-12-13).
+        let statsLoading = null;
+        function fetchStatsData() {
+            statsLoading ||= fetch('stats.json', { cache: 'no-cache' })
+                .then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); })
+                .then(data => (statsData = data))
+                .finally(() => { statsLoading = null; });
+            return statsLoading;
+        }
+        // In background dopo la comparsa della pagina: la scheda Statistiche
+        // si apre senza attese. In pausa invernale (stagione nuova senza GP)
+        // anche la stagione passata che la scheda mostra.
+        function prefetchStats() {
+            if (statsData) return;
+            fetchStatsData().then(data => {
+                const past = data.pastSeasons || [];
+                if (!data.lastGp && past.length) return statsYearData(past[0].year);
+            }).catch(() => {});
+        }
+
         async function openStatsView() {
             const box = document.getElementById('statsContent');
             if (!statsData) {
                 try {
-                    const res = await fetch('stats.json', { cache: 'no-cache' });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    statsData = await res.json();
+                    await fetchStatsData();
                 } catch (err) {
                     box.innerHTML = '<p class="text-sm text-gray-500">Statistiche non disponibili al momento.</p>';
                     return;
@@ -3403,26 +3473,50 @@
             };
         }
 
+        // Una sola richiesta anche se chiesti insieme (scaricamento in
+        // background di prefetchPaceFor e apertura della scheda). Un errore
+        // non resta in memoria: alla volta dopo si riprova (prima un indice
+        // vuoto restava fino al ricaricamento della pagina).
+        let paceIndexLoading = null;
         async function loadPaceIndex() {
             if (paceIndex) return paceIndex;
-            try {
-                const res = await fetch('pace/index.json', { cache: 'no-cache' });
-                paceIndex = res.ok ? await res.json() : { races: {} };
-            } catch (err) {
-                paceIndex = { races: {} };
-            }
-            return paceIndex;
+            paceIndexLoading ||= (async () => {
+                try {
+                    const res = await fetch('pace/index.json', { cache: 'no-cache' });
+                    if (res.ok) paceIndex = await res.json();
+                } catch (err) { /* senza rete: nessun dato, si riprova dopo */ }
+                paceIndexLoading = null;
+                return paceIndex || { races: {} };
+            })();
+            return paceIndexLoading;
         }
 
+        const paceRaceLoading = {};
         async function loadPaceRace(year, circuit) {
             const key = `${year}|${circuit}`;
             if (paceRaceCache[key]) return paceRaceCache[key];
-            const entry = (paceIndex.races[year] || []).find(r => r.circuit === circuit);
+            const entry = ((paceIndex && paceIndex.races[year]) || []).find(r => r.circuit === circuit);
             if (!entry) return null;
-            const res = await fetch(entry.file, { cache: 'no-cache' });
-            if (!res.ok) return null;
-            paceRaceCache[key] = await res.json();
-            return paceRaceCache[key];
+            paceRaceLoading[key] ||= fetch(entry.file, { cache: 'no-cache' })
+                .then(async res => (res.ok ? (paceRaceCache[key] = await res.json()) : null))
+                .finally(() => { delete paceRaceLoading[key]; });
+            return paceRaceLoading[key];
+        }
+
+        // Passo gara che la scheda aprirebbe con questo circuito (stessa
+        // scelta di paceStateFromQualiCircuit/openPaceView), scaricato in
+        // background (dal 2026-12-13): aprendo la scheda i dati ci sono già.
+        function prefetchPaceFor(circuit) {
+            loadPaceIndex().then(() => {
+                const years = paceYears();
+                if (!years.length) return null;
+                const withCircuit = years.filter(y => paceIndex.races[y].some(r => r.circuit === circuit));
+                if (withCircuit.length) return loadPaceRace(withCircuit.includes(paceState.year) ? paceState.year : withCircuit[0], circuit);
+                const year = paceState.year || years[0];
+                const races = paceIndex.races[year] || [];
+                if (!races.length) return null;
+                return loadPaceRace(year, races.some(r => r.circuit === paceState.circuit) ? paceState.circuit : races[races.length - 1].circuit);
+            }).catch(() => {});
         }
 
         function paceYears() {
@@ -4066,6 +4160,11 @@
 
         function updateApp(circuitName, viewState = null) {
             currentFiltered = poleData.filter(d => d.circuit === circuitName).sort((a,b) => a.year - b.year);
+            // Telemetria e passo gara del circuito scelto scaricati subito in
+            // background: aprendo la vista Telemetria o la scheda Passo gara
+            // i dati di solito ci sono già.
+            ensureCircuitTelemetry(circuitName).catch(() => {});
+            prefetchPaceFor(circuitName);
 
             // Cambiando circuito si torna alla stagione di default di quel
             // circuito (2026 o, se non ancora corso, l'ultima con dati): la
