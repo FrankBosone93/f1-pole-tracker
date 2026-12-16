@@ -78,12 +78,19 @@
         .tab-bar button svg { width: 23px; height: 23px; }
         .tab-bar button[aria-pressed="true"] { color: #FF3B30; }
         .tab-bar button:active { transform: scale(.94); }
-        @media (max-width: 767px) {
-            .tab-bar { display: flex; }
-            #modeToggle { display: none; }
-            body { padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
-            #toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
-        }
+        /* Dal 2026-12-17 la barra c'è anche su computer, in basso al centro,
+           al posto dell'interruttore in alto (#modeToggle, nascosto ovunque),
+           con lo stesso rimpicciolimento allo scorrimento. Su computer il
+           passaggio del mouse schiarisce le sezioni non attive. */
+        .tab-bar { display: flex; }
+        #modeToggle { display: none !important; }
+        body { padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+        #toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
+        @media (hover: hover) { .tab-bar button[aria-pressed="false"]:hover { color: rgba(235, 235, 245, .9); } }
+        /* Tasti della stagione sotto il riquadro "Prossimo GP" (computer):
+           quattro in riga se c'è posto (da ~360px, cioè da schermi di circa
+           1100px), altrimenti due per riga invece di tagliare le scritte. */
+        #seasonButtonsDesktopSlot #seasonButtons { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
         /* Spazio della barra di stato in cima: con viewport-fit=cover la web
            app aperta dalla schermata Home parte dal bordo dello schermo, e il
            titolo finiva sotto ora e batteria. Nel browser e su computer
@@ -94,10 +101,7 @@
            controlli in alto resta vuoto (interruttore sostituito dalla barra,
            tasti e menu solo in Qualifiche): nascosto, altrimenti i suoi
            margini lasciavano sotto le Novità 40px in più che in Qualifiche. */
-        @media (max-width: 767px) { body.pace-mode #sectionControls, body.stats-mode #sectionControls { display: none; } }
-        body.phone-landscape.pace-mode #sectionControls, body.phone-landscape.stats-mode #sectionControls { display: none; }
-        body.phone-landscape .tab-bar { display: flex; }
-        body.phone-landscape #modeToggle { display: none !important; }
+        body.pace-mode #sectionControls, body.stats-mode #sectionControls { display: none; }
         body.phone-landscape { padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
         body.phone-landscape #toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
         @media (prefers-reduced-transparency: reduce) { .tab-bar-glass { background: rgba(44, 44, 48, .97); } }
@@ -282,7 +286,13 @@
              l'header si allunga con lui e il grafico scende, invece di
              finirci sotto coperto. Le classi md:absolute qui sotto valgono
              solo fuori da quel layout. -->
-        <div id="featuredRaceWidgetDesktop" class="hidden md:block md:absolute md:top-0 md:right-0 text-left pt-1"></div>
+        <div id="featuredRaceWidgetDesktop" class="hidden md:block md:absolute md:top-0 md:right-0 text-left pt-1">
+            <div id="featuredRaceDesktopCard"></div>
+            <!-- Su computer (dal 2026-12-17) qui sotto vanno i tasti
+                 Classifica/Calendario/Stagioni/News (#seasonButtons, spostati
+                 da placeSeasonButtons); sul telefono restano sopra il circuito. -->
+            <div id="seasonButtonsDesktopSlot" class="mt-2"></div>
+        </div>
     </header>
 
     <div id="mainGrid" class="md:grid md:gap-4 md:items-start" style="grid-template-columns: minmax(0, 1fr);">
@@ -518,7 +528,7 @@
         </div>
     </div>
 
-    <!-- Barra delle sezioni in basso, solo su telefono (vedi .tab-bar nello stile). -->
+    <!-- Barra delle sezioni in basso, su telefono e (dal 2026-12-17) su computer (vedi .tab-bar nello stile). -->
     <nav id="tabBar" class="tab-bar" aria-label="Sezioni">
         <div class="tab-bar-glass">
             <span class="tab-bar-blob" aria-hidden="true"></span>
@@ -556,6 +566,18 @@
         }
         function applyLayoutMode() {
             document.body.classList.toggle('phone-landscape', isPhoneLandscape());
+            placeSeasonButtons();
+        }
+        // Tasti Classifica/Calendario/Stagioni/News: su computer sotto il
+        // riquadro "Prossimo GP" (dal 2026-12-17), sul telefono (anche
+        // ruotato) sopra la scelta del circuito, come prima.
+        function placeSeasonButtons() {
+            const buttons = document.getElementById('seasonButtons');
+            const slot = document.getElementById('seasonButtonsDesktopSlot');
+            const selector = document.getElementById('qualiSelector');
+            if (!buttons || !slot || !selector) return;
+            if (isDesktopLayout()) { if (buttons.parentElement !== slot) slot.appendChild(buttons); }
+            else if (buttons.nextElementSibling !== selector) selector.before(buttons);
         }
         applyLayoutMode();
 
@@ -3044,7 +3066,7 @@
 
         function renderFeaturedRace() {
             const mobileContainer = document.getElementById('featuredRaceWidget');
-            const desktopContainer = document.getElementById('featuredRaceWidgetDesktop');
+            const desktopContainer = document.getElementById('featuredRaceDesktopCard');
             const { race, countdown, key } = featuredWidgetState();
             featuredWidgetKey = key;
             if (!race) {
