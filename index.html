@@ -91,6 +91,22 @@
            quattro in riga se c'è posto (da ~360px, cioè da schermi di circa
            1100px), altrimenti due per riga invece di tagliare le scritte. */
         #seasonButtonsDesktopSlot #seasonButtons { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+        /* Computer (dal 2026-12-17): barra un po' più in alto (24px dal
+           fondo invece di 8) e, nelle Qualifiche, scelta del circuito
+           allineata ai quattro tasti sotto il "Prossimo GP": le due colonne
+           dell'intestazione hanno la stessa altezza e i due blocchi stanno in
+           fondo a ciascuna (margin-top: auto), con tasti e menu alti 40px. */
+        @media (min-width: 768px) {
+            body:not(.phone-landscape) .tab-bar { bottom: calc(24px + env(safe-area-inset-bottom)); }
+            body:not(.phone-landscape) { padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important; }
+            body:not(.phone-landscape) #toast { bottom: calc(108px + env(safe-area-inset-bottom)); }
+        }
+        body.quali-wide header { align-items: stretch; padding-bottom: .5rem; }
+        body.quali-wide header > div:first-child { display: flex; flex-direction: column; }
+        body.quali-wide #sectionControls { margin-top: auto; padding-top: 1.5rem; }
+        body.quali-wide #featuredRaceWidgetDesktop { display: flex; flex-direction: column; margin-bottom: 0; }
+        body.quali-wide #seasonButtonsDesktopSlot { margin-top: auto; padding-top: .5rem; }
+        #seasonButtonsDesktopSlot #seasonButtons button { height: 40px; font-size: 11px; padding-top: 0; padding-bottom: 0; }
         /* Spazio della barra di stato in cima: con viewport-fit=cover la web
            app aperta dalla schermata Home parte dal bordo dello schermo, e il
            titolo finiva sotto ora e batteria. Nel browser e su computer
@@ -181,7 +197,7 @@
            a capo) l'header si allunga con lui e il grafico scende, invece di
            finirci sotto coperto. Il margine sotto vale solo quando è il widget
            il più alto: 16px dal grafico, contando il margine dell'header. */
-        body.quali-wide #featuredRaceWidgetDesktop { position: static; flex: 0 0 auto; margin-bottom: .5rem; }
+        body.quali-wide #featuredRaceWidgetDesktop { position: static; flex: 0 0 auto; }
         body.quali-wide #leftColumn { grid-column: 1 / -1; position: static; }
         body.quali-wide #detailsColumn { grid-column: 1 / -1; width: auto !important; margin-left: 0 !important; margin-top: 1.5rem !important; }
         body.quali-wide #detailsList { flex-direction: row; }
