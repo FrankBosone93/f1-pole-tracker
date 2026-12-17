@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "date": "2026-12-17",
+      "title": "Changelog — 17 Dicembre 2026",
+      "sections": [
+        {
+          "title": "Nuova intestazione su computer",
+          "items": [
+            "I tasti **Qualifiche, Passo gara e Statistiche** hanno lo stesso stile «vetro» della barra del telefono: una pillola sotto la riga delle Novità, larga quanto il menu del circuito, con la sezione attiva evidenziata.",
+            "**Classifica, Calendario, Stagioni e News** sono ora sotto il riquadro del prossimo GP.",
+            "Il **menu del circuito** è sulla stessa riga di questi quattro tasti, con la stessa altezza, e la scritta «Scegli un circuito:» non c'è più: intestazione più ordinata, senza spazi vuoti.",
+            "Sul telefono non cambia nulla: la barra delle sezioni resta in basso e si rimpicciolisce scorrendo."
+          ]
+        }
+      ]
+    },
+    {
       "date": "2026-12-13",
       "title": "Changelog — 13 Dicembre 2026",
       "sections": [
