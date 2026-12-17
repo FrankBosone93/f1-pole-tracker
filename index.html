@@ -78,32 +78,40 @@
         .tab-bar button svg { width: 23px; height: 23px; }
         .tab-bar button[aria-pressed="true"] { color: #FF3B30; }
         .tab-bar button:active { transform: scale(.94); }
-        /* Dal 2026-12-17 la barra c'è anche su computer, in basso al centro,
-           al posto dell'interruttore in alto (#modeToggle, nascosto ovunque),
-           con lo stesso rimpicciolimento allo scorrimento. Su computer il
-           passaggio del mouse schiarisce le sezioni non attive. */
+        /* Dal 2026-12-17 la barra c'è anche su computer, al posto
+           dell'interruttore in alto (#modeToggle, nascosto ovunque): ferma
+           nell'intestazione, tra la riga delle Novità e "Scegli un circuito"
+           (#tabBarDesktopSlot, spostata da placeHeaderControls), senza
+           rimpicciolimento. Il passaggio del mouse schiarisce le sezioni non
+           attive. */
         .tab-bar { display: flex; }
         #modeToggle { display: none !important; }
-        body { padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
-        #toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
+        @media (max-width: 767px) {
+            body { padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+            #toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
+        }
+        #tabBarDesktopSlot .tab-bar { position: static; justify-content: flex-start; transform: none; visibility: visible; transition: none; }
+        #tabBarDesktopSlot .tab-bar-glass { transform: none; transition: none; padding: 4px; }
+        /* Versione compatta: icona e nome affiancati, per stare nello spazio
+           tra le Novità e la scelta del circuito senza allungare l'intestazione. */
+        #tabBarDesktopSlot .tab-bar-blob { top: 4px; bottom: 4px; }
+        #tabBarDesktopSlot .tab-bar button { flex-direction: row; gap: 6px; min-width: 0; padding: 5px 14px; font-size: 12px; }
+        #tabBarDesktopSlot .tab-bar button svg { width: 17px; height: 17px; }
         @media (hover: hover) { .tab-bar button[aria-pressed="false"]:hover { color: rgba(235, 235, 245, .9); } }
         /* Tasti della stagione sotto il riquadro "Prossimo GP" (computer):
            quattro in riga se c'è posto (da ~360px, cioè da schermi di circa
            1100px), altrimenti due per riga invece di tagliare le scritte. */
         #seasonButtonsDesktopSlot #seasonButtons { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
-        /* Computer (dal 2026-12-17): barra un po' più in alto (24px dal
-           fondo invece di 8) e, nelle Qualifiche, scelta del circuito
+        /* Computer (dal 2026-12-17), nelle Qualifiche: scelta del circuito
            allineata ai quattro tasti sotto il "Prossimo GP": le due colonne
            dell'intestazione hanno la stessa altezza e i due blocchi stanno in
-           fondo a ciascuna (margin-top: auto), con tasti e menu alti 40px. */
-        @media (min-width: 768px) {
-            body:not(.phone-landscape) .tab-bar { bottom: calc(24px + env(safe-area-inset-bottom)); }
-            body:not(.phone-landscape) { padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important; }
-            body:not(.phone-landscape) #toast { bottom: calc(108px + env(safe-area-inset-bottom)); }
-        }
+           fondo a ciascuna (margin-top: auto), con tasti e menu alti 40px.
+           La barra delle sezioni sta nello spazio sopra, sotto le Novità. */
+        #tabBarDesktopSlot { margin-top: .5rem; }
+        body.quali-wide #tabBarDesktopSlot { margin-top: auto; padding-top: .5rem; }
         body.quali-wide header { align-items: stretch; padding-bottom: .5rem; }
         body.quali-wide header > div:first-child { display: flex; flex-direction: column; }
-        body.quali-wide #sectionControls { margin-top: auto; padding-top: 1.5rem; }
+        body.quali-wide #sectionControls { margin-top: 0; padding-top: .5rem; }
         body.quali-wide #featuredRaceWidgetDesktop { display: flex; flex-direction: column; margin-bottom: 0; }
         body.quali-wide #seasonButtonsDesktopSlot { margin-top: auto; padding-top: .5rem; }
         #seasonButtonsDesktopSlot #seasonButtons button { height: 40px; font-size: 11px; padding-top: 0; padding-bottom: 0; }
@@ -265,6 +273,9 @@
                  lo stesso sfondo, bordo e testo, e il menu è largo quanto l'interruttore
                  (colonna md:w-80). In Passo gara e Statistiche selettore ed etichetta si
                  nascondono e l'interruttore resta da solo. -->
+            <!-- Barra delle sezioni su computer (dal 2026-12-17, vedi
+                 placeHeaderControls); sul telefono resta in basso. -->
+            <div id="tabBarDesktopSlot" class="hidden md:block"></div>
             <div id="sectionControls" class="mt-4 md:mt-6 mb-6 md:mb-0 text-left">
                 <div class="flex flex-col gap-3 md:gap-4 md:w-80">
                     <div id="modeToggle" class="md:flex">
@@ -582,18 +593,32 @@
         }
         function applyLayoutMode() {
             document.body.classList.toggle('phone-landscape', isPhoneLandscape());
-            placeSeasonButtons();
+            placeHeaderControls();
         }
         // Tasti Classifica/Calendario/Stagioni/News: su computer sotto il
         // riquadro "Prossimo GP" (dal 2026-12-17), sul telefono (anche
         // ruotato) sopra la scelta del circuito, come prima.
-        function placeSeasonButtons() {
+        // Anche la barra delle sezioni: su computer ferma nell'intestazione,
+        // sotto le Novità; sul telefono in basso, prima del toast.
+        function placeHeaderControls() {
+            const desktop = isDesktopLayout();
             const buttons = document.getElementById('seasonButtons');
             const slot = document.getElementById('seasonButtonsDesktopSlot');
             const selector = document.getElementById('qualiSelector');
-            if (!buttons || !slot || !selector) return;
-            if (isDesktopLayout()) { if (buttons.parentElement !== slot) slot.appendChild(buttons); }
-            else if (buttons.nextElementSibling !== selector) selector.before(buttons);
+            if (buttons && slot && selector) {
+                if (desktop) { if (buttons.parentElement !== slot) slot.appendChild(buttons); }
+                else if (buttons.nextElementSibling !== selector) selector.before(buttons);
+            }
+            const bar = document.getElementById('tabBar');
+            const barSlot = document.getElementById('tabBarDesktopSlot');
+            const toast = document.getElementById('toast');
+            if (bar && barSlot && toast) {
+                const target = desktop ? barSlot : document.body;
+                if (bar.parentElement !== target) {
+                    if (desktop) barSlot.appendChild(bar); else toast.before(bar);
+                    if (typeof updateTabBar === 'function') requestAnimationFrame(updateTabBar);
+                }
+            }
         }
         applyLayoutMode();
 
