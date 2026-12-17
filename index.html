@@ -95,7 +95,9 @@
         /* Versione compatta: icona e nome affiancati, per stare nello spazio
            tra le Novità e la scelta del circuito senza allungare l'intestazione. */
         #tabBarDesktopSlot .tab-bar-blob { top: 4px; bottom: 4px; }
-        #tabBarDesktopSlot .tab-bar button { flex-direction: row; gap: 6px; min-width: 0; padding: 5px 14px; font-size: 12px; }
+        #tabBarDesktopSlot .tab-bar button { flex-direction: row; justify-content: center; flex: 1 1 0; gap: 6px; min-width: 0; padding: 5px 8px; font-size: 12px; white-space: nowrap; }
+        /* Larga quanto il menu "Scegli un circuito" (colonna md:w-80, 320px). */
+        #tabBarDesktopSlot .tab-bar-glass { width: 20rem; box-sizing: border-box; }
         #tabBarDesktopSlot .tab-bar button svg { width: 17px; height: 17px; }
         @media (hover: hover) { .tab-bar button[aria-pressed="false"]:hover { color: rgba(235, 235, 245, .9); } }
         /* Tasti della stagione sotto il riquadro "Prossimo GP" (computer):
