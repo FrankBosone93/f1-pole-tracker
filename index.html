@@ -95,10 +95,10 @@
         /* Versione compatta: icona e nome affiancati, per stare nello spazio
            tra le Novità e la scelta del circuito senza allungare l'intestazione. */
         #tabBarDesktopSlot .tab-bar-blob { top: 4px; bottom: 4px; }
-        #tabBarDesktopSlot .tab-bar button { flex-direction: row; justify-content: center; flex: 1 1 0; gap: 6px; min-width: 0; padding: 5px 8px; font-size: 12px; white-space: nowrap; }
+        #tabBarDesktopSlot .tab-bar button { flex-direction: row; justify-content: center; flex: 1 1 0; gap: 7px; min-width: 0; padding: 8px 8px; font-size: 13px; white-space: nowrap; }
         /* Larga quanto il menu "Scegli un circuito" (colonna md:w-80, 320px). */
         #tabBarDesktopSlot .tab-bar-glass { width: 20rem; box-sizing: border-box; }
-        #tabBarDesktopSlot .tab-bar button svg { width: 17px; height: 17px; }
+        #tabBarDesktopSlot .tab-bar button svg { width: 19px; height: 19px; }
         @media (hover: hover) { .tab-bar button[aria-pressed="false"]:hover { color: rgba(235, 235, 245, .9); } }
         /* Tasti della stagione sotto il riquadro "Prossimo GP" (computer):
            quattro in riga se c'è posto (da ~360px, cioè da schermi di circa
@@ -109,11 +109,17 @@
            dell'intestazione hanno la stessa altezza e i due blocchi stanno in
            fondo a ciascuna (margin-top: auto), con tasti e menu alti 40px.
            La barra delle sezioni sta nello spazio sopra, sotto le Novità. */
-        #tabBarDesktopSlot { margin-top: .5rem; }
-        body.quali-wide #tabBarDesktopSlot { margin-top: auto; padding-top: .5rem; }
+        #tabBarDesktopSlot { margin-top: 17px; }
+        /* Su computer niente scritta "Scegli un circuito:" (dal 2026-12-17,
+           resta per chi usa la lettura dello schermo): la pillola sta subito
+           sotto le Novità, come in Passo gara e Statistiche, e il menu in
+           fondo alla colonna, allineato ai tasti della stagione. */
+        @media (min-width: 768px) {
+            body:not(.phone-landscape) label[for="circuitSelect"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+        }
         body.quali-wide header { align-items: stretch; padding-bottom: .5rem; }
         body.quali-wide header > div:first-child { display: flex; flex-direction: column; }
-        body.quali-wide #sectionControls { margin-top: 0; padding-top: .5rem; }
+        body.quali-wide #sectionControls { margin-top: auto; padding-top: .75rem; }
         body.quali-wide #featuredRaceWidgetDesktop { display: flex; flex-direction: column; margin-bottom: 0; }
         body.quali-wide #seasonButtonsDesktopSlot { margin-top: auto; padding-top: .5rem; }
         #seasonButtonsDesktopSlot #seasonButtons button { height: 40px; font-size: 11px; padding-top: 0; padding-bottom: 0; }
