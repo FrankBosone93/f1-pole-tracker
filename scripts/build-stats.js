@@ -11,7 +11,9 @@
 //     squadra, pole trasformate in vittoria, prime file monopolizzate, duelli
 //     in qualifica tra compagni di squadra), la classifica dopo ogni gara
 //     (progress) e il racconto della stagione scritto da Claude (story, dal
-//     2026-11-08, vedi seasonStoryInput).
+//     2026-11-08, vedi seasonStoryInput) e, a stagione conclusa, il paragrafo
+//     sui tempi in qualifica rispetto agli anni precedenti (qualiTimes, dal
+//     2026-12-20, vedi qualiTimesInput).
 //
 // Legge i file già scaricati dalle altre automazioni (calendar.json,
 // data.json, standings.json, telemetry.json, pace/). Richieste esterne: i
@@ -469,6 +471,87 @@ function seasonStoryInput(season, races, done, poles, stats, gpFacts) {
     };
 }
 
+// Tempi in qualifica a fine stagione (dal 2026-12-20): dati per il
+// paragrafo scritto da Claude sotto il racconto della stagione, che confronta
+// i tempi della pole della stagione appena conclusa con quelli degli anni
+// precedenti (data.json, dal 2021). Qualifiche sul bagnato escluse dai
+// confronti; una differenza di oltre QUALI_OUTLIER_S secondi rispetto
+// all'anno prima (tracciato cambiato, come Singapore e Barcellona nel 2023,
+// o pista diversa) resta nell'elenco ma non entra nella mediana.
+const QUALI_OUTLIER_S = 5;
+const signedSecs = d => `${d > 0 ? '+' : '−'}${secs(d)} s`;
+const eraLabel = era => ({
+    2014: 'regolamento 2014-2021 (ultime auto prima dell\'effetto suolo)',
+    2022: 'regolamento 2022-2025 (auto a effetto suolo)',
+    2026: 'regolamento 2026',
+}[era] || `regolamento dal ${era}`);
+function qualiTimesInput(season, races, poles) {
+    const dry = poles.filter(p => !isWet(p.weather));
+    const poleOf = (year, circuit) => dry.find(p => p.year === year && p.circuit === circuit);
+    const years = [...new Set(poles.map(p => p.year))].filter(y => y <= season).sort((a, b) => a - b);
+    const median = list => {
+        const v = list.slice().sort((a, b) => a - b);
+        return v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+    };
+    // Anno per anno: mediana delle differenze sui circuiti presenti in
+    // entrambe le stagioni, con il cambio di regolamento indicato.
+    const annoPerAnno = years.slice(1).map(year => {
+        const deltas = dry.filter(p => p.year === year)
+            .map(p => { const q = poleOf(year - 1, p.circuit); return q ? p.seconds - q.seconds : null; })
+            .filter(d => d !== null && Math.abs(d) <= QUALI_OUTLIER_S);
+        if (!deltas.length) return null;
+        const m = median(deltas);
+        return {
+            anno: year,
+            rispettoA: year - 1,
+            cambioDiRegolamento: eraOf(year) !== eraOf(year - 1),
+            circuitiConfrontati: deltas.length,
+            piùLente: deltas.filter(d => d > 0).length,
+            piùVeloci: deltas.filter(d => d < 0).length,
+            differenzaMediana: `${signedSecs(m)} (${m > 0 ? 'pole più lente' : 'pole più veloci'})`,
+        };
+    }).filter(Boolean);
+    const era = eraOf(season);
+    const circuiti = races.slice().sort((a, b) => a.round - b.round).map(r => {
+        const pole = poles.find(p => p.year === season && p.circuit === r.circuit);
+        if (!pole) return null;
+        const past = poles.filter(p => p.circuit === r.circuit && p.year < season).sort((a, b) => a.year - b.year);
+        const out = {
+            circuito: r.circuit,
+            pole: `${pole.timeStr} (${pole.driver})`,
+            ...(isWet(pole.weather) ? { bagnato: true } : {}),
+            anniPrecedenti: past.map(p => `${p.year}: ${p.timeStr}${isWet(p.weather) ? ' (bagnato)' : ''}`).join(', ') || 'nessuno, primo anno nei dati',
+        };
+        if (isWet(pole.weather)) return out;
+        const prev = poleOf(season - 1, r.circuit);
+        if (prev) {
+            const d = pole.seconds - prev.seconds;
+            out.rispettoAnnoPrima = Math.abs(d) > QUALI_OUTLIER_S ? `${signedSecs(d)}, non confrontabile (tracciato o condizioni diverse)` : signedSecs(d);
+        }
+        const dryPast = past.filter(p => !isWet(p.weather));
+        if (dryPast.length) {
+            const best = dryPast.reduce((a, b) => (b.seconds < a.seconds ? b : a));
+            out.poleMigliorePrecedente = `${best.timeStr} (${best.driver}, ${best.year})`;
+            if (pole.seconds < best.seconds) out.nuovoRiferimentoDelCircuito = true;
+            const sameEra = dryPast.filter(p => eraOf(p.year) === era);
+            if (sameEra.length) {
+                const bestEra = sameEra.reduce((a, b) => (b.seconds < a.seconds ? b : a));
+                if (pole.seconds < bestEra.seconds) out.poleMiglioreDelRegolamento = true;
+            }
+        }
+        return out;
+    }).filter(Boolean);
+    return {
+        stagione: season,
+        regolamentoDellaStagione: eraLabel(era),
+        primaStagioneDelRegolamento: era === season,
+        regolamenti: [...new Set(years.map(eraOf))].map(e => ({ era: eraLabel(e), anni: years.filter(y => eraOf(y) === e).join(', ') })),
+        nota: `Tempi della pole position (dati dal ${years[0]}). Qualifiche sul bagnato escluse dai confronti; differenze di oltre ${QUALI_OUTLIER_S} s rispetto all'anno prima escluse dalle mediane.`,
+        annoPerAnno,
+        circuiti,
+    };
+}
+
 // Un GP: fatti, messaggi della direzione gara e racconto di Claude. prev = la
 // stessa gara salvata in precedenza (archivio o stats.json): se OpenF1 o
 // l'API di Anthropic non rispondono si tengono i suoi messaggi e il suo
@@ -657,6 +740,25 @@ async function main() {
             }
         }
         if (!stats.story) delete stats.story;
+
+        // Tempi in qualifica (dal 2026-12-20): solo a stagione conclusa, con
+        // la pole di tutte le gare e il racconto della stagione già scritto
+        // dopo l'ultima gara. Poi resta fermo: con la stagione nuova questo
+        // file non si aggiorna più (si rilegge scegliendo l'anno nel sito).
+        const prevQuali = prevSeason?.qualiTimes;
+        const allPoles = races.every(r => poles.some(p => p.year === season && p.circuit === r.circuit));
+        if (done.length === races.length && allPoles && stats.story?.circuit === lastRace.circuit) {
+            try {
+                const { qualiTimesStory } = require('./lib/gp-story');
+                stats.qualiTimes = await qualiTimesStory(qualiTimesInput(season, races, poles), prevQuali) || prevQuali;
+            } catch (err) {
+                if (isCreditError(err)) creditExhausted = true;
+                console.warn(`⚠️  Racconto dei tempi in qualifica non disponibile (${err.message}).`);
+                stats.qualiTimes = prevQuali;
+            }
+            if (!stats.qualiTimes) pending.push('racconto dei tempi in qualifica');
+        }
+        if (!stats.qualiTimes) delete stats.qualiTimes;
     }
 
     // La stagione si salva anche in stats/{anno}/index.json: quando arriva la
@@ -677,6 +779,7 @@ async function main() {
     (lastGp?.facts || []).forEach(f => console.log(`  ${f.icon} ${f.text}`));
     console.log(`Stagione ${season}: ${stats.racesDone}/${stats.racesTotal} GP, ${stats.drivers.length} piloti, ${stats.qualyDuels.length} duelli in qualifica, classifica dopo ${stats.progress.length} gare.`);
     if (stats.story) console.log(`  📖 (dopo ${stats.story.circuit}) ${stats.story.text}`);
+    if (stats.qualiTimes) console.log(`  ⏱️  ${stats.qualiTimes.text}`);
 
     // Dati esterni non ancora arrivati: il prossimo giro deve ricalcolare
     // anche se i file letti non cambiano.

@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=41de623c0b">
+    <link rel="stylesheet" href="styles.css?v=41135f17a2">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -3493,9 +3493,21 @@
             // riscritto dopo ogni GP: paragrafi separati da una riga vuota.
             // Senza racconto (chiave o API non disponibili) la scheda non c'è.
             const story = s.story?.text ? s.story : null;
-            const storyCard = story ? card(`La stagione ${data.year}${s.racesDone < s.racesTotal ? ' finora' : ''}`,
-                story.text.split(/\n\s*\n/).map(p => `<p class="text-sm text-gray-200 leading-relaxed mb-3">${escapeHtml(p.trim())}</p>`).join('') +
-                `<p class="text-[11px] text-gray-500">Racconto scritto con l'IA dai dati del sito, aggiornato dopo ogni GP.${story.circuit ? ` Ultimo GP: ${escapeHtml(story.circuit)}.` : ''}</p>`) : '';
+            // A stagione conclusa (dal 2026-12-20), nella stessa scheda sotto
+            // il racconto: i tempi della pole rispetto agli anni precedenti,
+            // scritti dall'IA una volta sola dopo l'ultima gara. Con la
+            // stagione nuova la scheda mostra quella nuova; si rilegge
+            // scegliendo un GP di quell'anno nel menu dei circuiti.
+            const qualiTimes = s.racesDone >= s.racesTotal && s.qualiTimes?.text ? s.qualiTimes : null;
+            const qualiTimesHtml = qualiTimes ? `<div class="${story ? 'mt-4 pt-4 border-t border-gray-800' : ''}">
+                    <h3 class="text-base leading-snug italic uppercase font-extrabold tracking-wide text-[#E10600] mb-3">Tempi in qualifica rispetto agli anni precedenti</h3>
+                    ${qualiTimes.text.split(/\n\s*\n/).map(p => `<p class="text-sm text-gray-200 leading-relaxed mb-3">${escapeHtml(p.trim())}</p>`).join('')}
+                    <p class="text-[11px] text-gray-500">Scritto con l'IA a fine stagione dai tempi della pole sul sito, qualifiche sul bagnato escluse.</p>
+                </div>` : '';
+            const storyCard = story || qualiTimes ? card(`La stagione ${data.year}${s.racesDone < s.racesTotal ? ' finora' : ''}`,
+                (story ? story.text.split(/\n\s*\n/).map(p => `<p class="text-sm text-gray-200 leading-relaxed mb-3">${escapeHtml(p.trim())}</p>`).join('') +
+                `<p class="text-[11px] text-gray-500">Racconto scritto con l'IA dai dati del sito, aggiornato dopo ogni GP.${story.circuit ? ` Ultimo GP: ${escapeHtml(story.circuit)}.` : ''}</p>` : '') +
+                qualiTimesHtml) : '';
 
             // Duelli in qualifica: barra divisa in proporzione, chi è avanti a sinistra.
             const duels = (s.qualyDuels || []).map(d => {

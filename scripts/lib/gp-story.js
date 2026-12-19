@@ -11,7 +11,11 @@
 //   - seasonStory (dal 2026-11-08): l'andamento della stagione finora, 2-3
 //     paragrafi (GP per GP, classifica dopo ogni gara, titoli decisi, stagione
 //     in numeri, duelli tra compagni: seasonStoryInput in build-stats.js).
-//     Se non c'è, il sito non mostra la scheda.
+//     Se non c'è, il sito non mostra la scheda;
+//   - qualiTimesStory (dal 2026-12-20): a stagione conclusa, un paragrafo
+//     sui tempi della pole rispetto agli anni precedenti, con i cambi di
+//     regolamento indicati (qualiTimesInput in build-stats.js). Il sito lo
+//     mostra sotto il racconto della stagione, nella stessa scheda.
 //
 // Chiave nella variabile d'ambiente ANTHROPIC_API_KEY (segreto del
 // repository, account API separato dall'abbonamento a Claude). Un testo si
@@ -39,6 +43,13 @@ Usa SOLO i dati forniti. Non aggiungere nulla che non sia nei dati: niente sorpa
 Racconta l'andamento della stagione, non una gara dopo l'altra: chi l'ha dominata e come è cambiata la classifica ("andamentoMondiale": cambi di leader, distacchi, quando e dove si è deciso un titolo), le squadre più forti, le sorprese (vincitori o pole inattesi, rimonte, vittorie nelle Sprint) e i duelli in qualifica tra compagni più netti. Cita solo le gare che contano.
 Se "stagioneConclusa" è false, chiudi con cosa resta da decidere e quante gare mancano; se è true, chiudi con il bilancio finale.
 Riporta nomi, posizioni, punti e numeri esattamente come nei dati. Usa "ad" davanti a parole che iniziano per a (ad Austin, ad Abu Dhabi). Non usare la parola "polista": scrivi "poleman" o "pilota in pole".`;
+
+const QUALI_SYSTEM = `Sei un giornalista di Formula 1 che scrive per un sito italiano di statistiche.
+Scrivi un paragrafo in italiano sull'andamento dei tempi in qualifica (tempi della pole position) della stagione appena conclusa rispetto agli anni precedenti: un solo paragrafo, 4-6 frasi, al massimo 130 parole, testo semplice senza titoli, elenchi, grassetti o emoji.
+Usa SOLO i dati forniti. Parti dal confronto con l'anno prima ("annoPerAnno": differenza mediana e quanti circuiti più lenti o più veloci), poi mettilo nella tendenza degli anni precedenti e cita al massimo due o tre circuiti significativi (differenze più grandi o più piccole, nuovi riferimenti del circuito o del regolamento, circuiti nuovi).
+Quando confronti anni con regolamenti diversi ("regolamenti", "cambioDiRegolamento") dillo sempre in modo esplicito, per esempio "con le auto del regolamento precedente", così è chiaro che le auto erano diverse. Non spiegare perché le auto sono più veloci o più lente: niente aerodinamica, motori, gomme, carburante o pesi, che non sono nei dati.
+Le qualifiche sul bagnato e i confronti segnati come non confrontabili non vanno usati come prova di velocità: al massimo dì che sono esclusi.
+Riporta tempi, anni, nomi e differenze esattamente come nei dati, con la virgola come in italiano (2,097 s). Usa "ad" davanti a parole che iniziano per a (ad Austin, ad Abu Dhabi). Non usare la parola "polista": scrivi "poleman" o "pilota in pole".`;
 
 // Stessa forma di prima per il racconto del GP ({ MODEL, SYSTEM, input }):
 // gli hash già salvati restano validi e i racconti non si riscrivono. Se
@@ -79,4 +90,6 @@ async function writeStory(system, intro, input, previous, label) {
 const gpStory = (input, previous) => writeStory(SYSTEM, 'Dati del GP in JSON:', input, previous, 'Racconto del GP');
 const seasonStory = (input, previous) => writeStory(SEASON_SYSTEM, 'Dati della stagione in JSON:', input, previous, 'Racconto della stagione');
 
-module.exports = { gpStory, seasonStory };
+const qualiTimesStory = (input, previous) => writeStory(QUALI_SYSTEM, 'Tempi della pole della stagione e degli anni precedenti in JSON:', input, previous, 'Tempi in qualifica');
+
+module.exports = { gpStory, seasonStory, qualiTimesStory };
