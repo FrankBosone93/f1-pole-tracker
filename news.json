@@ -1,7 +1,21 @@
 {
   "source": "FormulaPassion.it",
-  "updatedAt": "2026-12-20T14:28:28.279Z",
+  "updatedAt": "2026-12-20T19:59:52.247Z",
   "items": [
+    {
+      "title": "Villeneuve e il 2026 di Piastri: “Un po’ troppo tardi e un po’ troppo poco”",
+      "link": "https://www.formulapassion.it/f1/f1-news/villeneuve-2026-piastri-troppo-tardi-troppo-poco",
+      "date": "2026-12-20T16:00:42.000Z",
+      "author": "Alessandro Prada",
+      "image": "https://storage.googleapis.com/fp-media/1/2026/09/GettyImages-2293630571-1-436x291.jpg"
+    },
+    {
+      "title": "Mekies consola Hadjar: “Stagione straordinaria. I punti non sono stati abbastanza, ma arriveranno”",
+      "link": "https://www.formulapassion.it/f1/f1-news/mekies-consola-hadjar-stagione-straordinaria-i-punti-non-sono-stati-abbastanza-ma-arriveranno",
+      "date": "2026-12-20T14:30:14.000Z",
+      "author": "Valerio Barretta",
+      "image": "https://storage.googleapis.com/fp-media/1/2026/12/hadjar-qualifiche-abu-dhabi-1-436x291.jpg"
+    },
     {
       "title": "Leclerc critica il calendario: “Siamo arrivati ​​al limite assoluto del numero di GP da disputare”",
       "link": "https://www.formulapassion.it/f1/f1-news/leclerc-critica-calendario-siamo-arrivati-limite-assoluto-del-numero-di-gp-da-disputare",
@@ -22,20 +36,6 @@
       "date": "2026-12-20T07:00:00.000Z",
       "author": "Matteo Senatore",
       "image": "https://storage.googleapis.com/fp-media/1/2023/12/GettyImages-1358622085-436x291.jpg"
-    },
-    {
-      "title": "Herbert: “L’erede di Vasseur? Coletta profilo ideale, Horner arriverebbe con qualche ‘bagaglio’ di troppo”",
-      "link": "https://www.formulapassion.it/f1/f1-news/ferrari-erede-vasseur-herbert-coletta-profilo-ideale-horner-troppi-bagagli",
-      "date": "2026-12-20T07:00:00.000Z",
-      "author": "Marco Belloro",
-      "image": "https://storage.googleapis.com/fp-media/1/2025/03/Horner-Marko-436x291.jpg"
-    },
-    {
-      "title": "Lambiase svela la qualità migliore di Verstappen: “Ricerca sempre la perfezione, come me. Ma può avere risvolti negativi”",
-      "link": "https://www.formulapassion.it/f1/f1-news/lambiase-svela-la-qualita-migliore-di-verstappen-ricerca-sempre-la-perfezione-come-me-ma-puo-avere-risvolti-negativi",
-      "date": "2026-12-20T07:00:00.000Z",
-      "author": "Matteo Senatore",
-      "image": "https://storage.googleapis.com/fp-media/1/2026/12/GettyImages-2291518394-1-436x291.jpg"
     }
   ]
 }
