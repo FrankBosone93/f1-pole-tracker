@@ -2477,6 +2477,20 @@
             toggleSeasonPanel('classificaPanel', renderClassifica);
         }
 
+// Righe della classifica, piloti (con la squadra) o costruttori: uguali
+        // nella finestra Classifica e nelle stagioni passate (Stagioni ->
+        // anno -> Classifiche, dal 2026-12-25). Punti con la virgola (395,5
+        // di Verstappen nel 2021).
+        function standingsRowsHtml(rows, withTeam) {
+            const medal = (i) => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i+1}.`;
+            return rows.map((r, i) => `
+                <div class="flex justify-between items-center bg-gray-900 rounded px-3 py-1.5">
+                    <span>${medal(i)} ${escapeHtml(withTeam ? r.driver : r.team)}${withTeam ? ` <span class="text-gray-500">(${escapeHtml(r.team)})</span>` : ''}</span>
+                    <span class="shrink-0 whitespace-nowrap pl-2 font-bold text-[#E10600]">${String(r.points).replace('.', ',')} pt</span>
+                </div>
+            `).join('');
+        }
+
         function renderClassifica() {
             const driverRanking = document.getElementById('driverRanking');
             const teamRanking = document.getElementById('teamRanking');
@@ -2489,24 +2503,11 @@
                 return;
             }
 
-            const medal = (i) => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i+1}.`;
-
             document.getElementById('driverRankingTitle').innerText = `🏆 Classifica Piloti ${standingsData.season}`;
             document.getElementById('teamRankingTitle').innerText = `🏆 Classifica Costruttori ${standingsData.season}`;
 
-            driverRanking.innerHTML = standingsData.drivers.map((d, i) => `
-                <div class="flex justify-between items-center bg-gray-900 rounded px-3 py-1.5">
-                    <span>${medal(i)} ${escapeHtml(d.driver)} <span class="text-gray-500">(${escapeHtml(d.team)})</span></span>
-                    <span class="font-bold text-[#E10600]">${d.points} pt</span>
-                </div>
-            `).join('');
-
-            teamRanking.innerHTML = standingsData.constructors.map((c, i) => `
-                <div class="flex justify-between items-center bg-gray-900 rounded px-3 py-1.5">
-                    <span>${medal(i)} ${escapeHtml(c.team)}</span>
-                    <span class="font-bold text-[#E10600]">${c.points} pt</span>
-                </div>
-            `).join('');
+            driverRanking.innerHTML = standingsRowsHtml(standingsData.drivers, true);
+            teamRanking.innerHTML = standingsRowsHtml(standingsData.constructors, false);
 
             const updatedDate = new Date(standingsData.updatedAt).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
             classificaMeta.innerText = `Aggiornato al ${updatedDate}`;
@@ -2877,7 +2878,7 @@
 
         // Finestra dei pannelli: aperta finché uno dei quattro è visibile.
         // Pagina sotto bloccata come per le Novità; la Classifica, su due
-        // colonne, ha la finestra più larga. Compare sfumando (dialogEnter).
+        // colonne, e le Stagioni hanno la finestra più larga. Compare sfumando (dialogEnter).
         const SEASON_PANELS = ['classificaPanel', 'calendarPanel', 'previousYearsPanel', 'newsPanel'];
         let panelDialogScrollY = null;
         let panelDialogClosing = false;
@@ -2885,8 +2886,11 @@
             const dlg = document.getElementById('panelDialog');
             const box = document.getElementById('panelDialogBox');
             const open = SEASON_PANELS.find(id => !document.getElementById(id).classList.contains('hidden'));
-            box.classList.toggle('max-w-2xl', open === 'classificaPanel');
-            box.classList.toggle('max-w-lg', open !== 'classificaPanel');
+            // Stagioni larga come la Classifica (dal 2026-12-25): dentro un
+            // anno mostra anche le classifiche su due colonne.
+            const wide = open === 'classificaPanel' || open === 'previousYearsPanel';
+            box.classList.toggle('max-w-2xl', wide);
+            box.classList.toggle('max-w-lg', !wide);
             if (open && panelDialogScrollY === null) {
                 panelDialogScrollY = window.scrollY;
                 lockPageScroll();
@@ -3004,42 +3008,91 @@
             el.style.opacity = '1';
         }
 
+        // Dentro un anno due tasti (dal 2026-12-25): "Classifiche" (piloti e
+        // costruttori a fine stagione, history/standings/{anno}.json, come la
+        // finestra Classifica) e "Risultati" (le gare dell'anno,
+        // history/{anno}.json, la vista di prima). Si apre su Classifiche; la
+        // scelta resta passando a un altro anno.
+        const historyStandingsCache = {};
+        let historyYearTab = 'standings';
+
+        async function loadHistoryYear(year, tab) {
+            const cache = tab === 'standings' ? historyStandingsCache : historyCache;
+            if (!cache[year]) {
+                const res = await fetch(tab === 'standings' ? `history/standings/${year}.json` : `history/${year}.json`, { cache: 'no-cache' });
+                if (!res.ok) throw new Error(`status ${res.status}`);
+                cache[year] = await res.json();
+            }
+            return cache[year];
+        }
+
+        function historyTabsHtml(year) {
+            const tab = (id, label) => {
+                const on = historyYearTab === id;
+                return `<button type="button" onclick="selectHistoryTab(${year}, '${id}')" aria-pressed="${on}" class="flex-1 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${on ? 'bg-[#E10600] text-white' : 'bg-gray-900 text-gray-300 hover:bg-gray-800 hover:text-white'}">${label}</button>`;
+            };
+            return `<div class="flex rounded-lg border border-gray-700 overflow-hidden mb-3" role="group" aria-label="Stagione ${year}">${tab('standings', 'Classifiche')}${tab('results', 'Risultati')}</div>`;
+        }
+
+        function historyContentHtml(year, data) {
+            if (historyYearTab === 'results') return renderRaceList(data.races, `hist${year}`);
+            return `<div class="space-y-4 md:space-y-0 md:grid md:grid-cols-2 md:gap-6">
+                    <div>
+                        <h4 class="text-sm font-bold text-[#E10600] mb-2">🏆 Classifica Piloti ${year}</h4>
+                        <div class="space-y-1 text-sm">${standingsRowsHtml(data.drivers, true)}</div>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-[#E10600] mb-2">🏆 Classifica Costruttori ${year}</h4>
+                        <div class="space-y-1 text-sm">${standingsRowsHtml(data.constructors, false)}</div>
+                    </div>
+                </div>`;
+        }
+
+        async function selectHistoryTab(year, tab) {
+            if (historyYearTab === tab || currentHistoryYear !== year) return;
+            historyYearTab = tab;
+            await selectPreviousYear(year);
+        }
+
         async function selectPreviousYear(year) {
             currentHistoryYear = year;
+            const tab = historyYearTab;
             document.getElementById('prevYearsBackBtn').classList.remove('hidden');
             document.getElementById('previousYearsTitle').innerText = `🕰️ Stagione ${year}`;
             const body = document.getElementById('previousYearsBody');
+            const stale = () => currentHistoryYear !== year || historyYearTab !== tab;
+            const cache = tab === 'standings' ? historyStandingsCache : historyCache;
 
-            if (!historyCache[year]) {
-                // "Caricamento..." alto quanto l'elenco di prima: la finestra
-                // non si accorcia per poi riallungarsi all'arrivo delle gare.
+            if (!cache[year]) {
+                // "Caricamento..." alto quanto il contenuto di prima: la
+                // finestra non si accorcia per poi riallungarsi all'arrivo
+                // dei dati.
                 const keep = body.getBoundingClientRect().height;
                 await fadeSwap(body, () => {
                     body.style.minHeight = `${keep}px`;
-                    body.innerHTML = '<div class="text-gray-500 italic">Caricamento...</div>';
+                    body.innerHTML = historyTabsHtml(year) + '<div class="text-gray-500 italic">Caricamento...</div>';
                 });
-                try {
-                    const res = await fetch(`history/${year}.json`, { cache: 'no-cache' });
-                    if (!res.ok) throw new Error(`status ${res.status}`);
-                    historyCache[year] = await res.json();
-                } catch (err) {
-                    console.error(`Impossibile caricare history/${year}.json:`, err);
-                    // L'utente potrebbe aver selezionato un altro anno nel
-                    // frattempo: non sovrascrivere una vista già cambiata.
-                    if (currentHistoryYear === year) {
-                        await fadeSwap(body, () => {
-                            body.style.minHeight = '';
-                            body.innerHTML = `<div class="text-gray-500 italic">⚠️ Dati non disponibili per il ${year}.</div>`;
-                        });
-                    }
-                    return;
-                }
-                if (currentHistoryYear !== year) return; // vedi commento sopra
             }
+            let data;
+            try {
+                data = await loadHistoryYear(year, tab);
+            } catch (err) {
+                console.error(`Impossibile caricare i dati del ${year}:`, err);
+                // L'utente potrebbe aver scelto un altro anno o tasto nel
+                // frattempo: non sovrascrivere una vista già cambiata.
+                if (!stale()) {
+                    await fadeSwap(body, () => {
+                        body.style.minHeight = '';
+                        body.innerHTML = historyTabsHtml(year) + `<div class="text-gray-500 italic">⚠️ Dati non disponibili per il ${year}.</div>`;
+                    });
+                }
+                return;
+            }
+            if (stale()) return;
 
             await fadeSwap(body, () => {
                 body.style.minHeight = '';
-                body.innerHTML = renderRaceList(historyCache[year].races, `hist${year}`);
+                body.innerHTML = historyTabsHtml(year) + historyContentHtml(year, data);
             });
         }
 

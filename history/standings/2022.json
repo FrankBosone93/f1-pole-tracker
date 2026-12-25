@@ -1,0 +1,222 @@
+{
+  "season": 2022,
+  "updatedAt": "2026-12-25T21:16:38.902Z",
+  "drivers": [
+    {
+      "position": 1,
+      "driver": "Max Verstappen",
+      "team": "Red Bull",
+      "points": 454,
+      "wins": 15
+    },
+    {
+      "position": 2,
+      "driver": "Charles Leclerc",
+      "team": "Ferrari",
+      "points": 308,
+      "wins": 3
+    },
+    {
+      "position": 3,
+      "driver": "Sergio Pérez",
+      "team": "Red Bull",
+      "points": 305,
+      "wins": 2
+    },
+    {
+      "position": 4,
+      "driver": "George Russell",
+      "team": "Mercedes",
+      "points": 275,
+      "wins": 1
+    },
+    {
+      "position": 5,
+      "driver": "Carlos Sainz",
+      "team": "Ferrari",
+      "points": 246,
+      "wins": 1
+    },
+    {
+      "position": 6,
+      "driver": "Lewis Hamilton",
+      "team": "Mercedes",
+      "points": 240,
+      "wins": 0
+    },
+    {
+      "position": 7,
+      "driver": "Lando Norris",
+      "team": "McLaren",
+      "points": 122,
+      "wins": 0
+    },
+    {
+      "position": 8,
+      "driver": "Esteban Ocon",
+      "team": "Alpine",
+      "points": 92,
+      "wins": 0
+    },
+    {
+      "position": 9,
+      "driver": "Fernando Alonso",
+      "team": "Alpine",
+      "points": 81,
+      "wins": 0
+    },
+    {
+      "position": 10,
+      "driver": "Valtteri Bottas",
+      "team": "Alfa Romeo",
+      "points": 49,
+      "wins": 0
+    },
+    {
+      "position": 11,
+      "driver": "Daniel Ricciardo",
+      "team": "McLaren",
+      "points": 37,
+      "wins": 0
+    },
+    {
+      "position": 12,
+      "driver": "Sebastian Vettel",
+      "team": "Aston Martin",
+      "points": 37,
+      "wins": 0
+    },
+    {
+      "position": 13,
+      "driver": "Kevin Magnussen",
+      "team": "Haas",
+      "points": 25,
+      "wins": 0
+    },
+    {
+      "position": 14,
+      "driver": "Pierre Gasly",
+      "team": "AlphaTauri",
+      "points": 23,
+      "wins": 0
+    },
+    {
+      "position": 15,
+      "driver": "Lance Stroll",
+      "team": "Aston Martin",
+      "points": 18,
+      "wins": 0
+    },
+    {
+      "position": 16,
+      "driver": "Mick Schumacher",
+      "team": "Haas",
+      "points": 12,
+      "wins": 0
+    },
+    {
+      "position": 17,
+      "driver": "Yuki Tsunoda",
+      "team": "AlphaTauri",
+      "points": 12,
+      "wins": 0
+    },
+    {
+      "position": 18,
+      "driver": "Guanyu Zhou",
+      "team": "Alfa Romeo",
+      "points": 6,
+      "wins": 0
+    },
+    {
+      "position": 19,
+      "driver": "Alex Albon",
+      "team": "Williams",
+      "points": 4,
+      "wins": 0
+    },
+    {
+      "position": 20,
+      "driver": "Nicholas Latifi",
+      "team": "Williams",
+      "points": 2,
+      "wins": 0
+    },
+    {
+      "position": 21,
+      "driver": "Nyck de Vries",
+      "team": "Williams",
+      "points": 2,
+      "wins": 0
+    },
+    {
+      "position": 22,
+      "driver": "Nico Hulkenberg",
+      "team": "Aston Martin",
+      "points": 0,
+      "wins": 0
+    }
+  ],
+  "constructors": [
+    {
+      "position": 1,
+      "team": "Red Bull",
+      "points": 759,
+      "wins": 17
+    },
+    {
+      "position": 2,
+      "team": "Ferrari",
+      "points": 554,
+      "wins": 4
+    },
+    {
+      "position": 3,
+      "team": "Mercedes",
+      "points": 515,
+      "wins": 1
+    },
+    {
+      "position": 4,
+      "team": "Alpine",
+      "points": 173,
+      "wins": 0
+    },
+    {
+      "position": 5,
+      "team": "McLaren",
+      "points": 159,
+      "wins": 0
+    },
+    {
+      "position": 6,
+      "team": "Alfa Romeo",
+      "points": 55,
+      "wins": 0
+    },
+    {
+      "position": 7,
+      "team": "Aston Martin",
+      "points": 55,
+      "wins": 0
+    },
+    {
+      "position": 8,
+      "team": "Haas",
+      "points": 37,
+      "wins": 0
+    },
+    {
+      "position": 9,
+      "team": "AlphaTauri",
+      "points": 35,
+      "wins": 0
+    },
+    {
+      "position": 10,
+      "team": "Williams",
+      "points": 8,
+      "wins": 0
+    }
+  ]
+}
