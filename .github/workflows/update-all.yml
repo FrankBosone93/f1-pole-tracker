@@ -126,7 +126,9 @@ jobs:
       - name: Commit storico (se è stato archiviato un nuovo anno)
         if: always()
         run: |
-          if git diff --quiet -- history/ status/history.json; then
+          # git status e non git diff: un file nuovo (history/standings/{anno}.json)
+          # git diff non lo vede.
+          if [ -z "$(git status --porcelain -- history/ status/history.json)" ]; then
             echo "Nessuna modifica (storico)."
           else
             git add history/ status/history.json

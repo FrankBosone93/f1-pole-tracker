@@ -41,7 +41,9 @@ jobs:
 
       - name: Commit e push se è stato archiviato un nuovo anno o lo stato è cambiato
         run: |
-          if git diff --quiet -- history/ status/history.json; then
+          # git status e non git diff: un file nuovo (history/standings/{anno}.json)
+          # git diff non lo vede.
+          if [ -z "$(git status --porcelain -- history/ status/history.json)" ]; then
             echo "Nessuna modifica, niente da committare."
           else
             git config user.name "F1 Pole Tracker Bot"

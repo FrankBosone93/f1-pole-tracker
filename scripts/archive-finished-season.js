@@ -9,6 +9,11 @@
 //      legge per popolare in automatico il pannello "Stagioni precedenti"
 //      (niente più elenco fisso da aggiornare a mano).
 //
+//   3. scrive la classifica finale dell'annata (history/standings/{anno}.json,
+//      dal 2026-12-25, build-history-standings.js) per il tasto "Classifiche"
+//      dentro l'anno; se la classifica non comprende ancora l'ultima gara
+//      riprova ai giri successivi.
+//
 // Idempotente: se history/{anno}.json esiste già, non fa nulla. Per la
 // stragrande maggioranza delle esecuzioni (stagione ancora in corso) è un
 // no-op istantaneo - scatta solo la settimana in cui l'ultima gara è stata
@@ -22,6 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 const { buildYear, HISTORY_DIR } = require('./build-history');
+const { ensureHistoryStandings } = require('./build-history-standings');
 const { writeStatus } = require('./lib/status');
 
 const CALENDAR_JSON_PATH = path.join(__dirname, '..', 'calendar.json');
@@ -97,6 +103,7 @@ async function main() {
 }
 
 main()
+    .then(() => ensureHistoryStandings())
     .then(() => writeStatus('history', true))
     .catch(err => {
         console.error('❌ Errore durante l\'archiviazione della stagione conclusa:', err.message);
