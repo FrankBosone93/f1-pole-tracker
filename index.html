@@ -276,6 +276,11 @@
         body.quali-wide .year-time { text-align: left; font-size: var(--t); }
         body.quali-wide .year-driver { font-size: 14px; }
         body.quali-wide #detailsList > .year-row > .year-who, body.quali-wide #detailsList > .year-row > .year-time { display: block; }
+        /* Posizione in classifica (al posto delle medaglie, dal 2026-12-26):
+           targhetta bianca come l'anno delle qualifiche, rossa per chi è in testa. */
+        .pos-name { display: flex; align-items: center; min-width: 0; }
+        .pos-badge { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 26px; height: 20px; margin-right: 10px; border-radius: 5px; background: #fff; color: #000; font-size: 12px; line-height: 1; font-weight: 700; }
+        .list-group > :first-child .pos-badge { background: #E10600; color: #fff; }
         /* Tablet: accanto al tempo non c'è posto, l'anno va in basso a destra. */
         @media (max-width: 999px) {
             body.quali-wide #detailsList > .year-row { padding-bottom: 2.6rem; }
@@ -2533,10 +2538,9 @@
         // anno -> Classifiche, dal 2026-12-25). Punti con la virgola (395,5
         // di Verstappen nel 2021).
         function standingsRowsHtml(rows, withTeam) {
-            const medal = (i) => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i+1}.`;
             return rows.map((r, i) => `
                 <div class="flex justify-between items-center bg-gray-900 rounded px-3 py-1.5">
-                    <span>${medal(i)} ${escapeHtml(withTeam ? r.driver : r.team)}${withTeam ? ` <span class="text-gray-500">(${escapeHtml(r.team)})</span>` : ''}</span>
+                    <span class="pos-name"><span class="pos-badge num">${i + 1}</span><span>${escapeHtml(withTeam ? r.driver : r.team)}${withTeam ? ` <span class="text-gray-500">(${escapeHtml(r.team)})</span>` : ''}</span></span>
                     <span class="shrink-0 whitespace-nowrap pl-2 num font-semibold text-white">${String(r.points).replace('.', ',')} pt</span>
                 </div>
             `).join('');
