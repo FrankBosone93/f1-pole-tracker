@@ -10,7 +10,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-    <meta name="theme-color" content="#121212">
+    <meta name="theme-color" content="#000000">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="F1 Pole Tracker">
@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=41135f17a2">
+    <link rel="stylesheet" href="styles.css?v=cbc81bf6b3">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -32,7 +32,7 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
     <style>
-        body { background-color: #121212; color: #ffffff; font-family: system-ui, sans-serif; }
+        body { background-color: #000000; color: #ffffff; font-family: system-ui, sans-serif; }
         /* Barra delle sezioni in basso, solo su telefono (dal 2026-12-08), in
            stile vetro di iOS: pillola che galleggia sopra il contenuto, sfondo
            traslucido e sfocato, bordo chiaro e una "goccia" che scivola sulla
@@ -76,7 +76,7 @@
             padding: 7px 14px 6px; border-radius: 999px; color: rgba(235, 235, 245, .62); font-size: 10.5px; font-weight: 600; letter-spacing: .01em;
             cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .25s; }
         .tab-bar button svg { width: 23px; height: 23px; }
-        .tab-bar button[aria-pressed="true"] { color: #FF3B30; }
+        .tab-bar button[aria-pressed="true"] { color: #FF453A; }
         .tab-bar button:active { transform: scale(.94); }
         /* Dal 2026-12-17 la barra c'è anche su computer, al posto
            dell'interruttore in alto (#modeToggle, nascosto ovunque): ferma
@@ -229,6 +229,52 @@
         body.quali-wide #detailsList .detail-driver { row-gap: .125rem; }
         /* Vista Telemetria (body.telemetry-wide): pilota e tempo centrati. */
         body.telemetry-wide #chartCaption { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+        /* --- Stile "Vetro" con i tempi "Cronometro" (dal 2026-12-26) ---
+           La grafica precedente è salvata nell'etichetta git veste-classica. */
+        body { font-family: system-ui, -apple-system, "SF Pro Text", sans-serif; -webkit-font-smoothing: antialiased; }
+        .num, .num-table td:not(:first-child), .res-table td:last-child { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+        .rounded-xl.border { border-color: transparent; }
+        #paceStatsGrid > div, #telemetryStatsGrid > div, #telemetryMapBox { border-color: transparent; }
+        select { border-color: transparent !important; }
+        #circuitSelect, #paceView select { appearance: none; -webkit-appearance: none; text-overflow: ellipsis; padding-right: 2.2rem;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 10l4-4 4 4M8 14l4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .7rem center; background-size: 16px; }
+        #seasonButtons button { border-color: transparent; }
+        .season-icon { width: 20px; height: 20px; flex: none; }
+        @media (max-width: 767px) { #seasonButtons button { flex-direction: column; gap: 3px; padding: 9px 0 8px; } }
+        #seasonButtonsDesktopSlot .season-icon { width: 16px; height: 16px; }
+        #detailsSortBtn { border-color: transparent; background: #1C1C1E; padding: 6px 12px; border-radius: 999px; }
+        /* Elenchi raggruppati: un solo riquadro, righe divise da una linea. */
+        .list-group { background: #2C2C2E; border-radius: 16px; overflow: hidden; }
+        .list-group > * { background-color: transparent; border-radius: 0; margin: 0; padding-top: .55rem; padding-bottom: .55rem; }
+        #calendarList > *, #previousYearsBody .list-group > div:has(> [role="button"]) { padding-top: 0; padding-bottom: 0; }
+        .list-group [role="button"][aria-expanded] { padding-top: .55rem; padding-bottom: .55rem; }
+        .list-group > * + * { border-top: 1px solid #3A3A3C; }
+        .segmented { background: #2C2C2E; border-radius: 12px; padding: 3px; }
+        .segmented button { border-radius: 9px; font-size: 13px; color: #D1D1D6; }
+        .segmented button[aria-pressed="true"] { background: #636366; color: #fff; }
+        /* Anni delle qualifiche: elenco su telefono, riquadri su computer. */
+        .year-row { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; padding: .8rem 1rem; position: relative; transition: background-color .2s; }
+        .year-driver { font-weight: 600; font-size: 16px; line-height: 1.25; }
+        .year-team { font-size: 13px; color: #AEAEB2; margin-top: 1px; }
+        .year-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 12px; color: #8E8E93; margin-top: 4px; }
+        .year-note { font-size: 12px; color: #FF9F0A; margin-top: 4px; }
+        .year-time { text-align: right; font-size: 20px; line-height: 1.2; font-weight: 600; white-space: nowrap; }
+        .year-gap { font-size: 13px; font-weight: 500; color: #AEAEB2; margin-top: 2px; }
+        .year-gap.is-record { color: #FFD60A; }
+        #detailsList { gap: 0; background: #1C1C1E; border-radius: 22px; overflow: hidden; }
+        .year-row::after { content: ""; position: absolute; left: 1rem; right: 0; bottom: 0; height: 1px; background: #2C2C2E; }
+        .year-row:last-child::after { display: none; }
+        #detailsList .year-row { --tw-ring-inset: inset; outline-offset: -3px !important; border-radius: 22px; }
+        @media (hover: hover) { .year-row.cursor-pointer:hover { background: #2C2C2E; } }
+        body.quali-wide #detailsList { gap: .75rem; background: none; border-radius: 0; overflow: visible; }
+        body.quali-wide #detailsList > .year-row { flex-direction: column-reverse; justify-content: flex-end; background: #1C1C1E; padding: .9rem; gap: .6rem; }
+        body.quali-wide .year-row::after { display: none; }
+        body.quali-wide .year-time { text-align: left; font-size: clamp(15px, 1.65vw, 20px); }
+        body.quali-wide .year-driver { font-size: 14px; }
+        body.quali-wide #detailsList > .year-row > .year-who, body.quali-wide #detailsList > .year-row > .year-time { display: block; }
+        #panelDialogBox { border-radius: 26px; }
+        #panelDialogBox > div { padding: 1.25rem 1rem; border-radius: 26px; }
+        #panelDialogBox > button { width: 30px; height: 30px; border-radius: 50%; background: #3A3A3C; color: #D1D1D6; font-size: 13px; }
     </style>
 </head>
 <!-- Larghezza massima su desktop 1196px = 72rem (1152px) + 44px: fino al
@@ -256,8 +302,8 @@
                  sul telefono in alto a destra, su computer accanto al titolo.
                  Grigio tenue, per non competere con il titolo. -->
             <div class="md:flex md:items-center md:gap-3">
-                <h1 class="text-2xl md:text-4xl font-bold text-[#E10600] tracking-wider"><a href="./" onclick="goHome(event)" title="Torna alla home e ricarica" class="hover:opacity-80 transition-opacity">F1 POLE TRACKER</a></h1>
-                <button id="inboxButton" type="button" onclick="onInboxButton()" title="Notifiche" aria-label="Notifiche" class="absolute right-0 top-0 md:relative p-1.5 rounded-lg text-gray-500 hover:text-gray-300 transition-colors cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span id="inboxDot" class="hidden absolute bottom-[7px] right-[7px] w-2 h-2 rounded-full bg-[#E10600] ring-2 ring-[#121212]" aria-hidden="true"></span></button>
+                <h1 class="text-2xl md:text-4xl font-bold text-white tracking-tight "><a href="./" onclick="goHome(event)" title="Torna alla home e ricarica" class="hover:opacity-80 transition-opacity">F1 Pole Tracker</a></h1>
+                <button id="inboxButton" type="button" onclick="onInboxButton()" title="Notifiche" aria-label="Notifiche" class="absolute right-0 top-0 md:relative p-1.5 rounded-lg text-gray-500 hover:text-gray-300 transition-colors cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span id="inboxDot" class="hidden absolute bottom-[7px] right-[7px] w-2 h-2 rounded-full bg-[#FF453A] ring-2 ring-[#000000]" aria-hidden="true"></span></button>
             </div>
             <p id="siteSubtitle" class="text-gray-400 text-sm md:text-base">Qualifiche & Passo Gara 2021-2026</p>
             <p id="dataSourceBadge" class="text-[10px] text-gray-600 mt-1">Caricamento dati...</p>
@@ -265,7 +311,7 @@
                  una riga discreta che apre l'elenco; pallino rosso se c'è un
                  changelog non ancora visto su questo dispositivo. -->
             <p id="changelogLink" class="hidden text-[10px] mt-0.5">
-                <button type="button" onclick="openChangelog()" class="text-gray-500 hover:text-gray-300 hover:underline cursor-pointer">📝 Novità<span id="changelogDate"></span> · Clicca per i dettagli.</button><span id="changelogDot" class="w-1.5 h-1.5 rounded-full bg-[#E10600] ml-1 align-middle" style="display:none"></span>
+                <button type="button" onclick="openChangelog()" class="text-gray-500 hover:text-gray-300 hover:underline cursor-pointer">Novità<span id="changelogDate"></span> · Clicca per i dettagli.</button><span id="changelogDot" class="w-1.5 h-1.5 rounded-full bg-[#FF453A] ml-1 align-middle" style="display:none"></span>
             </p>
 
             <!-- Widget "Prossimo GP" versione MOBILE (riquadro con bordo,
@@ -287,7 +333,7 @@
             <div id="sectionControls" class="mt-4 md:mt-6 mb-6 md:mb-0 text-left">
                 <div class="flex flex-col gap-3 md:gap-4 md:w-80">
                     <div id="modeToggle" class="md:flex">
-                        <div class="flex md:w-full md:h-10 rounded-lg border border-gray-700 overflow-hidden text-sm md:bg-[#1E1E1E]" role="group" aria-label="Modalità del sito">
+                        <div class="flex md:w-full md:h-10 rounded-lg border border-gray-700 overflow-hidden text-sm md:bg-[#1C1C1E]" role="group" aria-label="Modalità del sito">
                             <button id="modeBtnQuali" type="button" onclick="setSiteMode('quali')" class="flex-1 whitespace-nowrap px-4 py-2.5 md:py-0 cursor-pointer transition-colors">Qualifiche</button>
                             <button id="modeBtnPace" type="button" onclick="setSiteMode('pace')" class="flex-1 whitespace-nowrap px-4 py-2.5 md:py-0 cursor-pointer transition-colors border-l border-gray-700">Passo gara</button>
                             <button id="modeBtnStats" type="button" onclick="setSiteMode('stats')" class="flex-1 whitespace-nowrap px-4 py-2.5 md:py-0 cursor-pointer transition-colors border-l border-gray-700">Statistiche</button>
@@ -299,14 +345,14 @@
                          Ognuno apre il suo pannello in una finestra sopra la
                          pagina (#panelDialog). -->
                     <div id="seasonButtons" class="grid grid-cols-4 gap-2" role="group" aria-label="Stagione">
-                        <button type="button" onclick="toggleClassificaPanel()" class="flex items-center justify-center gap-1 whitespace-nowrap bg-[#1E1E1E] hover:bg-gray-800 text-gray-300 hover:text-white text-[11px] md:text-[10px] py-1.5 rounded-lg border border-gray-700 transition-colors cursor-pointer"><span class="leading-none">🏆</span>Classifica</button>
-                        <button type="button" onclick="toggleCalendarPanel()" class="flex items-center justify-center gap-1 whitespace-nowrap bg-[#1E1E1E] hover:bg-gray-800 text-gray-300 hover:text-white text-[11px] md:text-[10px] py-1.5 rounded-lg border border-gray-700 transition-colors cursor-pointer"><span class="leading-none">📅</span>Calendario</button>
-                        <button type="button" onclick="togglePreviousYearsPanel()" class="flex items-center justify-center gap-1 whitespace-nowrap bg-[#1E1E1E] hover:bg-gray-800 text-gray-300 hover:text-white text-[11px] md:text-[10px] py-1.5 rounded-lg border border-gray-700 transition-colors cursor-pointer"><span class="leading-none">🕰️</span>Stagioni</button>
-                        <button type="button" onclick="toggleNewsPanel()" class="flex items-center justify-center gap-1 whitespace-nowrap bg-[#1E1E1E] hover:bg-gray-800 text-gray-300 hover:text-white text-[11px] md:text-[10px] py-1.5 rounded-lg border border-gray-700 transition-colors cursor-pointer"><span class="leading-none">📰</span>News</button>
+                        <button type="button" onclick="toggleClassificaPanel()" class="flex items-center justify-center gap-1 whitespace-nowrap bg-[#1C1C1E] hover:bg-gray-800 text-gray-300 hover:text-white text-[11px] md:text-[10px] py-1.5 rounded-lg border border-gray-700 transition-colors cursor-pointer"><svg class="season-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8 20h8M10 17h4"/></svg>Classifica</button>
+                        <button type="button" onclick="toggleCalendarPanel()" class="flex items-center justify-center gap-1 whitespace-nowrap bg-[#1C1C1E] hover:bg-gray-800 text-gray-300 hover:text-white text-[11px] md:text-[10px] py-1.5 rounded-lg border border-gray-700 transition-colors cursor-pointer"><svg class="season-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Calendario</button>
+                        <button type="button" onclick="togglePreviousYearsPanel()" class="flex items-center justify-center gap-1 whitespace-nowrap bg-[#1C1C1E] hover:bg-gray-800 text-gray-300 hover:text-white text-[11px] md:text-[10px] py-1.5 rounded-lg border border-gray-700 transition-colors cursor-pointer"><svg class="season-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4l3 2"/></svg>Stagioni</button>
+                        <button type="button" onclick="toggleNewsPanel()" class="flex items-center justify-center gap-1 whitespace-nowrap bg-[#1C1C1E] hover:bg-gray-800 text-gray-300 hover:text-white text-[11px] md:text-[10px] py-1.5 rounded-lg border border-gray-700 transition-colors cursor-pointer"><svg class="season-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 9h5M8 12h8M8 15h8"/></svg>News</button>
                     </div>
                     <div id="qualiSelector" class="w-full text-left">
                         <label for="circuitSelect" class="block text-sm font-medium text-gray-300 mb-2 md:mb-1.5">Scegli un circuito:</label>
-                        <select id="circuitSelect" class="w-full bg-[#1E1E1E] text-white text-base md:text-sm md:font-medium border border-gray-700 rounded-lg p-3 md:py-0 md:px-3 md:h-10 cursor-pointer focus:outline-none focus:border-[#E10600]">
+                        <select id="circuitSelect" class="w-full bg-[#1C1C1E] text-white text-base md:text-sm md:font-medium border border-gray-700 rounded-lg p-3 md:py-0 md:px-3 md:h-10 cursor-pointer focus:outline-none focus:border-[#FF453A]">
                             <!-- Inseriti automaticamente dallo script -->
                         </select>
                     </div>
@@ -335,7 +381,7 @@
         <!-- Grafico, in cima; sotto, "Dettagli Qualifiche". -->
         <div id="leftColumn" class="md:sticky md:top-8">
             <!-- Contenitore Grafico -->
-            <div id="chartCard" class="bg-[#1E1E1E] px-2 py-3 md:p-4 rounded-xl border border-gray-800 mb-6 md:mb-0">
+            <div id="chartCard" class="bg-[#1C1C1E] px-2 py-3 md:p-4 rounded-xl border border-gray-800 mb-6 md:mb-0">
                 <div class="relative flex items-center justify-between gap-2 mb-2">
                     <!-- "Torna al grafico" su una riga sola: andando a capo (tre
                          righe sul telefono) alzava l'intestazione di 16 px. -->
@@ -443,19 +489,19 @@
          della gara a destra (su mobile sotto), da cui scegliere i piloti. -->
     <div id="paceView" class="mt-4 md:mt-6">
         <div id="paceGrid" class="md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-4 md:items-start">
-            <div id="paceCard" class="bg-[#1E1E1E] px-2 py-3 md:p-4 rounded-xl border border-gray-800 mb-6 md:mb-0">
+            <div id="paceCard" class="bg-[#1C1C1E] px-2 py-3 md:p-4 rounded-xl border border-gray-800 mb-6 md:mb-0">
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
                     <label class="text-[11px] text-gray-500">Anno
-                        <select id="paceYear" onchange="onPaceYearChange()" class="mt-0.5 w-full bg-[#121212] text-white text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#E10600]"></select>
+                        <select id="paceYear" onchange="onPaceYearChange()" class="mt-0.5 w-full bg-[#2C2C2E] text-white text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#FF453A]"></select>
                     </label>
                     <label class="text-[11px] text-gray-500">Circuito
-                        <select id="paceCircuit" onchange="onPaceCircuitChange()" class="mt-0.5 w-full bg-[#121212] text-white text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#E10600]"></select>
+                        <select id="paceCircuit" onchange="onPaceCircuitChange()" class="mt-0.5 w-full bg-[#2C2C2E] text-white text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#FF453A]"></select>
                     </label>
                     <label class="text-[11px] text-gray-500">Pilota A
-                        <select id="paceDriverA" onchange="onPaceDriverChange('a', this.value)" class="mt-0.5 w-full bg-[#121212] text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#E10600]" style="color:#E10600"></select>
+                        <select id="paceDriverA" onchange="onPaceDriverChange('a', this.value)" class="mt-0.5 w-full bg-[#2C2C2E] text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#FF453A]" style="color:#FF453A"></select>
                     </label>
                     <label class="text-[11px] text-gray-500">Pilota B (facoltativo)
-                        <select id="paceDriverB" onchange="onPaceDriverChange('b', this.value)" class="mt-0.5 w-full bg-[#121212] text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#E10600]" style="color:#3b82f6"></select>
+                        <select id="paceDriverB" onchange="onPaceDriverChange('b', this.value)" class="mt-0.5 w-full bg-[#2C2C2E] text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#FF453A]" style="color:#0A84FF"></select>
                     </label>
                 </div>
                 <div class="flex items-center justify-between gap-2 mb-1">
@@ -474,10 +520,10 @@
                 <div id="paceStatsGrid" class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3"></div>
                 <p id="paceNote" class="text-[11px] text-gray-500 mt-2"></p>
             </div>
-            <div class="bg-[#1E1E1E] p-4 rounded-xl border border-gray-800">
-                <h2 class="text-sm font-bold text-[#E10600] mb-2">Classifica gara</h2>
+            <div class="bg-[#1C1C1E] p-4 rounded-xl border border-gray-800">
+                <h2 class="text-lg font-bold tracking-tight text-white mb-1">Classifica gara</h2>
                 <p class="text-[11px] text-gray-500 mb-2">Tocca A o B per scegliere i piloti da confrontare.</p>
-                <div id="paceResultsList" class="space-y-1 text-sm"></div>
+                <div id="paceResultsList" class="list-group text-sm"></div>
             </div>
         </div>
     </div>
@@ -521,43 +567,43 @@
         <div id="panelDialogBox" class="relative w-full max-w-lg max-h-[85vh] overflow-y-auto overscroll-contain rounded-xl">
             <button type="button" onclick="closePanelDialog()" class="absolute top-3 right-3 z-10 text-gray-400 hover:text-white text-lg leading-none px-1" aria-label="Chiudi">✕</button>
                 <!-- Pannello Classifica (nascosto di default). -->
-                <div id="classificaPanel" class="hidden bg-[#1E1E1E] p-4 rounded-xl border border-gray-800">
+                <div id="classificaPanel" class="hidden bg-[#1C1C1E] p-4 rounded-xl border border-gray-800">
                     <div class="text-xs text-gray-500 pb-2 mb-4 border-b border-gray-700" id="classificaMeta"></div>
                     <div class="space-y-4 md:space-y-0 md:grid md:grid-cols-2 md:gap-6">
                         <div>
-                            <h3 class="text-sm font-bold text-[#E10600] mb-2" id="driverRankingTitle">🏆 Classifica Piloti</h3>
-                            <div id="driverRanking" class="space-y-1 text-sm"></div>
+                            <h3 class="text-lg font-bold tracking-tight text-white mb-2" id="driverRankingTitle">Classifica Piloti</h3>
+                            <div id="driverRanking" class="list-group text-sm"></div>
                         </div>
                         <div>
-                            <h3 class="text-sm font-bold text-[#E10600] mb-2" id="teamRankingTitle">🏆 Classifica Costruttori</h3>
-                            <div id="teamRanking" class="space-y-1 text-sm"></div>
+                            <h3 class="text-lg font-bold tracking-tight text-white mb-2" id="teamRankingTitle">Classifica Costruttori</h3>
+                            <div id="teamRanking" class="list-group text-sm"></div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Pannello Calendario (Nascosto di default) -->
-                <div id="calendarPanel" class="hidden bg-[#1E1E1E] p-4 rounded-xl border border-gray-800 space-y-3">
-                    <h3 class="text-sm font-bold text-[#E10600]" id="calendarPanelTitle">📅 Calendario</h3>
+                <div id="calendarPanel" class="hidden bg-[#1C1C1E] p-4 rounded-xl border border-gray-800 space-y-3">
+                    <h3 class="text-lg font-bold tracking-tight text-white" id="calendarPanelTitle">Calendario</h3>
                     <div class="text-xs text-gray-500 pb-2 border-b border-gray-700" id="calendarMeta"></div>
-                    <div id="calendarList" class="space-y-1 text-sm"></div>
+                    <div id="calendarList" class="list-group text-sm"></div>
                 </div>
 
                 <!-- Pannello Stagioni precedenti (Nascosto di default): prima l'elenco
                      degli anni, poi (cliccandone uno) l'elenco gare/risultati di
                      quella stagione, con lo stesso stile del pannello Calendario. -->
-                <div id="previousYearsPanel" class="hidden bg-[#1E1E1E] p-4 rounded-xl border border-gray-800 space-y-3">
+                <div id="previousYearsPanel" class="hidden bg-[#1C1C1E] p-4 rounded-xl border border-gray-800 space-y-3">
                     <div class="flex items-center gap-3">
                         <button id="prevYearsBackBtn" onclick="showPreviousYearsList()" class="hidden text-gray-400 hover:text-white text-xs cursor-pointer">← Anni</button>
-                        <h3 class="text-sm font-bold text-[#E10600]" id="previousYearsTitle">🕰️ Stagioni precedenti</h3>
+                        <h3 class="text-lg font-bold tracking-tight text-white" id="previousYearsTitle">Stagioni precedenti</h3>
                     </div>
-                    <div id="previousYearsBody" class="space-y-1 text-sm transition-opacity duration-200"></div>
+                    <div id="previousYearsBody" class="text-sm transition-opacity duration-200"></div>
                 </div>
 
                 <!-- Pannello News (Nascosto di default): ultime 5 notizie F1 da
                      FormulaPassion.it (news.json, scaricato da update-news.js). -->
-                <div id="newsPanel" class="hidden bg-[#1E1E1E] p-4 rounded-xl border border-gray-800 space-y-3">
-                    <h3 class="text-sm font-bold text-[#E10600]">📰 News</h3>
-                    <div id="newsList" class="space-y-3 text-sm"></div>
+                <div id="newsPanel" class="hidden bg-[#1C1C1E] p-4 rounded-xl border border-gray-800 space-y-3">
+                    <h3 class="text-lg font-bold tracking-tight text-white">News</h3>
+                    <div id="newsList" class="list-group text-sm"></div>
                     <div class="text-xs text-gray-500 pt-2 border-t border-gray-700" id="newsMeta"></div>
                 </div>
         </div>
@@ -816,8 +862,8 @@
             el.querySelector('[data-list]').innerHTML = inboxItems.length
                 ? inboxItems.map(n => `
                     <div data-wrap class="relative overflow-hidden border-b border-gray-800 last:border-0">
-                    <div data-trash class="absolute inset-0 bg-[#E10600] text-white flex items-center justify-end pr-6 opacity-0" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg></div>
-                    <div data-item="${escapeHtml(n.id)}" class="inbox-item relative flex items-start gap-2 px-4 py-3 bg-[#1E1E1E]">
+                    <div data-trash class="absolute inset-0 bg-[#FF453A] text-white flex items-center justify-end pr-6 opacity-0" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg></div>
+                    <div data-item="${escapeHtml(n.id)}" class="inbox-item relative flex items-start gap-2 px-4 py-3 bg-[#1C1C1E]">
                         <button type="button" data-open="${escapeHtml(n.id)}" class="flex-1 min-w-0 text-left cursor-pointer">
                             <div class="font-semibold text-gray-100 leading-snug">${escapeHtml(n.title || '')}</div>
                             <div class="text-[13px] text-gray-400 leading-snug whitespace-pre-line mt-0.5">${escapeHtml(inboxBody(n.body))}</div>
@@ -880,9 +926,9 @@
             el.id = 'inboxDrawer';
             el.className = 'fixed inset-0 z-50 bg-black/70 flex items-start justify-center';
             el.innerHTML = `
-                <div data-panel class="inbox-panel bg-[#1E1E1E] border border-gray-700 border-t-0 rounded-b-2xl w-full max-w-lg max-h-[80vh] flex flex-col text-sm text-gray-300 shadow-2xl">
+                <div data-panel class="inbox-panel bg-[#1C1C1E] border border-gray-700 border-t-0 rounded-b-2xl w-full max-w-lg max-h-[80vh] flex flex-col text-sm text-gray-300 shadow-2xl">
                     <div class="flex items-center justify-between px-4 py-3 border-b border-gray-800">
-                        <div class="font-semibold text-white">🔔 Notifiche</div>
+                        <div class="font-semibold text-white">Notifiche</div>
                         <div class="flex items-center gap-4">
                             <button type="button" data-clear class="hidden text-[12px] text-gray-400 hover:text-white cursor-pointer">Cancella tutte</button>
                             <button type="button" data-close class="text-gray-400 hover:text-white text-lg leading-none px-1 cursor-pointer" aria-label="Chiudi">✕</button>
@@ -1487,11 +1533,11 @@
                 const isPrimary = chartViewMode === 'telemetry' && card.dataset.year === telemetryPrimarySeason;
                 const isCompare = chartViewMode === 'telemetry' && !!telemetryCompareYear && card.dataset.year === telemetryCompareYear;
                 card.classList.toggle('ring-2', isPrimary);
-                card.classList.toggle('ring-[#E10600]', isPrimary);
+                card.classList.toggle('ring-[#FF453A]', isPrimary);
                 card.classList.toggle('outline', isCompare);
                 card.classList.toggle('outline-2', isCompare);
                 card.classList.toggle('outline-dashed', isCompare);
-                card.classList.toggle('outline-[#3b82f6]', isCompare);
+                card.classList.toggle('outline-[#0A84FF]', isCompare);
                 card.classList.toggle('outline-offset-2', isCompare);
             });
         }
@@ -1535,8 +1581,8 @@
         // in frenata. Passando col mouse/dito sui grafici: velocità, marcia,
         // acceleratore e freno nel punto indicato. Rosso = giro principale,
         // blu = giro di confronto, come le curve.
-        const STAT_COLOR_PRIMARY = '#E10600';
-        const STAT_COLOR_COMPARE = '#3b82f6';
+        const STAT_COLOR_PRIMARY = '#FF453A';
+        const STAT_COLOR_COMPARE = '#0A84FF';
         let telemetryStatsCtx = null; // { entries: [{entry, stats}], lastKey }
 
         // Riassunto di un giro. Medie pesate sul tempo (i campioni non sono
@@ -1586,6 +1632,7 @@
         // es. web app aperta offline) queste righe fermavano tutto lo script
         // e il sito restava senza dati anche se erano già salvati.
         const chartJsLoaded = typeof Chart !== 'undefined';
+        if (chartJsLoaded) { Chart.defaults.font.family = 'ui-monospace, "SF Mono", Menlo, monospace'; Chart.defaults.font.size = 11; }
         if (chartJsLoaded) Chart.defaults.scale.border.display = false;
 
         let telemetryCursorT = null;
@@ -1650,7 +1697,7 @@
             grid.innerHTML = boxes.map(([label, values]) => `
                 <div class="bg-gray-900 rounded-lg border border-gray-800 px-3 py-2">
                     <div class="text-[11px] text-gray-400">${label}</div>
-                    ${values.map((v, i) => `<div class="${i === 0 ? 'text-sm font-semibold' : 'text-xs'}" style="color:${i === 0 ? STAT_COLOR_PRIMARY : STAT_COLOR_COMPARE}">${v}</div>`).join('')}
+                    ${values.map((v, i) => `<div class="num ${i === 0 ? 'text-base font-semibold' : 'text-sm'}" style="color:${i === 0 ? STAT_COLOR_PRIMARY : STAT_COLOR_COMPARE}">${v}</div>`).join('')}
                 </div>`).join('');
         }
 
@@ -1981,8 +2028,8 @@
 
             if (caption) {
                 if (compareEntry) {
-                    caption.innerHTML = `<span style="color:#E10600">${escapeHtml(entry.driver)} '${yy(telemetryPrimarySeason)} — ${formatSecondsToTime(entry.lapTime)}</span>`
-                        + ` &nbsp;vs&nbsp; <span style="color:#3b82f6">${escapeHtml(compareEntry.driver)} '${yy(telemetryCompareYear)} — ${formatSecondsToTime(compareEntry.lapTime)}</span>`;
+                    caption.innerHTML = `<span style="color:#FF453A">${escapeHtml(entry.driver)} '${yy(telemetryPrimarySeason)} — ${formatSecondsToTime(entry.lapTime)}</span>`
+                        + ` &nbsp;vs&nbsp; <span style="color:#0A84FF">${escapeHtml(compareEntry.driver)} '${yy(telemetryCompareYear)} — ${formatSecondsToTime(compareEntry.lapTime)}</span>`;
                 } else {
                     caption.innerText = `${entry.driver} (${entry.team}) — ${formatSecondsToTime(entry.lapTime)}`;
                 }
@@ -2046,10 +2093,10 @@
             const fixedYAxisWidth = { afterFit: scale => { scale.width = Y_AXIS_WIDTH; } };
 
             const speedDatasets = [
-                { label: `${entry.driver} '${yy(telemetryPrimarySeason)}`, data: speedPoints, borderColor: '#E10600', borderWidth: 2, pointRadius: 0, tension: 0.15 }
+                { label: `${entry.driver} '${yy(telemetryPrimarySeason)}`, data: speedPoints, borderColor: '#FF453A', borderWidth: 2, pointRadius: 0, tension: 0.15 }
             ];
             if (compareEntry) {
-                speedDatasets.push({ label: `${compareEntry.driver} '${yy(telemetryCompareYear)}`, data: compareSpeedPoints, borderColor: '#3b82f6', borderWidth: 2, pointRadius: 0, tension: 0.15, borderDash: [5, 3] });
+                speedDatasets.push({ label: `${compareEntry.driver} '${yy(telemetryCompareYear)}`, data: compareSpeedPoints, borderColor: '#0A84FF', borderWidth: 2, pointRadius: 0, tension: 0.15, borderDash: [5, 3] });
             }
 
             // Asse con passo uniforme, da un multiplo all'altro del passo, e
@@ -2073,7 +2120,7 @@
                     ...commonOptions,
                     scales: {
                         x: { type: 'linear', ...xScaleRange, grid: { display: false }, ticks: { display: false } },
-                        y: { ...fixedYAxisWidth, min: speedAxis.min, max: speedAxis.max, grid: { color: '#2a2a2a' }, ticks: { stepSize: speedAxis.step, color: '#a0aec0', font: tickFont, callback: v => compactAxis ? v : v + ' km/h' } }
+                        y: { ...fixedYAxisWidth, min: speedAxis.min, max: speedAxis.max, grid: { color: '#2C2C2E' }, ticks: { stepSize: speedAxis.step, color: '#AEAEB2', font: tickFont, callback: v => compactAxis ? v : v + ' km/h' } }
                     },
                     plugins: {
                         legend: { display: false },
@@ -2087,14 +2134,14 @@
                 data: {
                     datasets: [
                         { label: 'Acceleratore', data: throttlePoints, borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,0.3)', borderWidth: 1, pointRadius: 0, fill: true, tension: 0 },
-                        { label: 'Freno', data: brakePoints, borderColor: '#E10600', backgroundColor: 'rgba(225,6,0,0.3)', borderWidth: 1, pointRadius: 0, fill: true, stepped: true }
+                        { label: 'Freno', data: brakePoints, borderColor: '#FF453A', backgroundColor: 'rgba(255,69,58,0.3)', borderWidth: 1, pointRadius: 0, fill: true, stepped: true }
                     ]
                 },
                 options: {
                     ...commonOptions,
                     scales: {
                         x: { type: 'linear', ...xScaleRange, grid: { display: false }, ticks: { display: false } },
-                        y: { ...fixedYAxisWidth, min: 0, max: 100, grid: { color: '#2a2a2a' }, ticks: { color: '#a0aec0', font: tickFont, callback: v => v + '%' } }
+                        y: { ...fixedYAxisWidth, min: 0, max: 100, grid: { color: '#2C2C2E' }, ticks: { color: '#AEAEB2', font: tickFont, callback: v => v + '%' } }
                     },
                     plugins: {
                         legend: { display: false },
@@ -2104,10 +2151,10 @@
             });
 
             const gearDatasets = [
-                { label: `${entry.driver} '${yy(telemetryPrimarySeason)}`, data: gearPoints, borderColor: '#a0aec0', borderWidth: 1.5, pointRadius: 0, stepped: true }
+                { label: `${entry.driver} '${yy(telemetryPrimarySeason)}`, data: gearPoints, borderColor: '#AEAEB2', borderWidth: 1.5, pointRadius: 0, stepped: true }
             ];
             if (compareEntry) {
-                gearDatasets.push({ label: `${compareEntry.driver} '${yy(telemetryCompareYear)}`, data: compareGearPoints, borderColor: '#3b82f6', borderWidth: 1.5, pointRadius: 0, stepped: true, borderDash: [5, 3] });
+                gearDatasets.push({ label: `${compareEntry.driver} '${yy(telemetryCompareYear)}`, data: compareGearPoints, borderColor: '#0A84FF', borderWidth: 1.5, pointRadius: 0, stepped: true, borderDash: [5, 3] });
             }
 
             telemetryGearChart = new Chart(gearCanvas.getContext('2d'), {
@@ -2116,8 +2163,8 @@
                 options: {
                     ...commonOptions,
                     scales: {
-                        x: { type: 'linear', ...xScaleRange, grid: { display: false }, ticks: { color: '#a0aec0', font: tickFont, maxRotation: 0, callback: v => v.toFixed(0) + 's' } },
-                        y: { ...fixedYAxisWidth, min: 1, max: 8, grid: { color: '#2a2a2a' }, ticks: { color: '#a0aec0', font: tickFont, stepSize: 1 } }
+                        x: { type: 'linear', ...xScaleRange, grid: { display: false }, ticks: { color: '#AEAEB2', font: tickFont, maxRotation: 0, callback: v => v.toFixed(0) + 's' } },
+                        y: { ...fixedYAxisWidth, min: 1, max: 8, grid: { color: '#2C2C2E' }, ticks: { color: '#AEAEB2', font: tickFont, stepSize: 1 } }
                     },
                     plugins: {
                         legend: { display: false },
@@ -2238,7 +2285,7 @@
                 console.error('Impossibile caricare data.json:', err);
                 if(dataSourceBadge) dataSourceBadge.innerText = '🔴 Errore: data.json non raggiungibile';
                 detailsList.innerHTML = `
-                    <div class="bg-[#1E1E1E] border border-red-800 rounded-xl p-4 text-sm text-gray-300">
+                    <div class="bg-[#1C1C1E] border border-red-800 rounded-xl p-4 text-sm text-gray-300">
                         <p class="font-bold text-red-500 mb-1">⚠️ Impossibile caricare i dati</p>
                         <p>Il file <code>data.json</code> non è raggiungibile. Se hai aperto questo file in locale con doppio click, servilo tramite un server HTTP oppure visita il sito pubblicato online.</p>
                     </div>`;
@@ -2486,7 +2533,7 @@
             return rows.map((r, i) => `
                 <div class="flex justify-between items-center bg-gray-900 rounded px-3 py-1.5">
                     <span>${medal(i)} ${escapeHtml(withTeam ? r.driver : r.team)}${withTeam ? ` <span class="text-gray-500">(${escapeHtml(r.team)})</span>` : ''}</span>
-                    <span class="shrink-0 whitespace-nowrap pl-2 font-bold text-[#E10600]">${String(r.points).replace('.', ',')} pt</span>
+                    <span class="shrink-0 whitespace-nowrap pl-2 num font-semibold text-white">${String(r.points).replace('.', ',')} pt</span>
                 </div>
             `).join('');
         }
@@ -2503,8 +2550,8 @@
                 return;
             }
 
-            document.getElementById('driverRankingTitle').innerText = `🏆 Classifica Piloti ${standingsData.season}`;
-            document.getElementById('teamRankingTitle').innerText = `🏆 Classifica Costruttori ${standingsData.season}`;
+            document.getElementById('driverRankingTitle').innerText = `Classifica Piloti ${standingsData.season}`;
+            document.getElementById('teamRankingTitle').innerText = `Classifica Costruttori ${standingsData.season}`;
 
             driverRanking.innerHTML = standingsRowsHtml(standingsData.drivers, true);
             teamRanking.innerHTML = standingsRowsHtml(standingsData.constructors, false);
@@ -2664,7 +2711,7 @@
                 ? `<div class="px-2 py-1 text-[10px] text-gray-500 border-t border-gray-800"><span class="text-orange-400">*</span> penalità in griglia: posizione di partenza, il tempo è quello della qualifica</div>`
                 : '';
             return `<div class="mt-1 mb-2 max-h-56 overflow-y-auto rounded border border-gray-800 bg-black/20">
-                <table class="w-full table-fixed text-[11px]">${cols}<tbody>${rows}</tbody></table>${note}
+                <table class="res-table w-full table-fixed text-[11px]">${cols}<tbody>${rows}</tbody></table>${note}
             </div>`;
         }
 
@@ -2770,7 +2817,7 @@
                 </div>`;
             }).join('') || '<span class="col-span-3 text-gray-500 italic">Orari non disponibili.</span>';
 
-            return `<div class="grid grid-cols-[auto_auto_1fr] gap-x-2 gap-y-1 text-[11px] items-center">${rows}</div>`;
+            return `<div class="grid grid-cols-[auto_auto_1fr] gap-x-2 gap-y-1.5 text-[13px] md:text-xs items-center">${rows}</div>`;
         }
 
         // Espande/richiude a tendina gli orari (ora italiana) di un singolo
@@ -2810,7 +2857,7 @@
                             <span class="block text-[11px] text-gray-500">${formatRaceDateRange(r.weekendStart, r.date)}</span>
                         </span>
                         <span class="flex items-center gap-1.5 min-w-0">
-                            <span class="text-right truncate ${r.winner ? 'font-bold text-[#E10600]' : 'text-gray-600 italic'}">
+                            <span class="text-right truncate ${r.winner ? 'font-semibold text-white' : 'text-gray-500'}">
                                 ${r.winner ? `${escapeHtml(r.winner.driver)} (${escapeHtml(r.winner.team)})` : 'Da disputare'}
                             </span>
                             <span id="raceChevron-${idPrefix}-${r.round}" class="shrink-0 text-gray-600 text-[10px] transition-transform duration-300">▾</span>
@@ -2833,7 +2880,7 @@
                 return;
             }
 
-            document.getElementById('calendarPanelTitle').innerText = `📅 Calendario & Risultati ${calendarData.season}`;
+            document.getElementById('calendarPanelTitle').innerText = `Calendario & Risultati ${calendarData.season}`;
             calendarList.innerHTML = renderRaceList(calendarData.races, 'cal');
 
             const updatedDate = new Date(calendarData.updatedAt).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -2976,15 +3023,15 @@
         async function showPreviousYearsList(animate = true) {
             currentHistoryYear = null;
             document.getElementById('prevYearsBackBtn').classList.add('hidden');
-            document.getElementById('previousYearsTitle').innerText = '🕰️ Stagioni precedenti';
+            document.getElementById('previousYearsTitle').innerText = 'Stagioni precedenti';
             const body = document.getElementById('previousYearsBody');
             const render = () => {
                 body.style.minHeight = '';
-                body.innerHTML = PREVIOUS_YEARS.map(y => `
+                body.innerHTML = '<div class="list-group">' + PREVIOUS_YEARS.map(y => `
                     <button onclick="selectPreviousYear(${y})" class="w-full text-left bg-gray-900 hover:bg-gray-800 transition-colors rounded px-3 py-2 cursor-pointer">
                         ${y}
                     </button>
-                `).join('');
+                `).join('') + '</div>';
             };
             if (animate) await fadeSwap(body, render);
             else { body.style.opacity = '1'; render(); }
@@ -3029,21 +3076,21 @@
         function historyTabsHtml(year) {
             const tab = (id, label) => {
                 const on = historyYearTab === id;
-                return `<button type="button" onclick="selectHistoryTab(${year}, '${id}')" aria-pressed="${on}" class="flex-1 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${on ? 'bg-[#E10600] text-white' : 'bg-gray-900 text-gray-300 hover:bg-gray-800 hover:text-white'}">${label}</button>`;
+                return `<button type="button" onclick="selectHistoryTab(${year}, '${id}')" aria-pressed="${on}" class="flex-1 py-1.5 text-xs font-semibold transition-colors cursor-pointer seg">${label}</button>`;
             };
-            return `<div class="flex rounded-lg border border-gray-700 overflow-hidden mb-3" role="group" aria-label="Stagione ${year}">${tab('standings', 'Classifiche')}${tab('results', 'Risultati')}</div>`;
+            return `<div class="segmented flex mb-4" role="group" aria-label="Stagione ${year}">${tab('standings', 'Classifiche')}${tab('results', 'Risultati')}</div>`;
         }
 
         function historyContentHtml(year, data) {
-            if (historyYearTab === 'results') return renderRaceList(data.races, `hist${year}`);
+            if (historyYearTab === 'results') return `<div class="list-group">${renderRaceList(data.races, `hist${year}`)}</div>`;
             return `<div class="space-y-4 md:space-y-0 md:grid md:grid-cols-2 md:gap-6">
                     <div>
-                        <h4 class="text-sm font-bold text-[#E10600] mb-2">🏆 Classifica Piloti ${year}</h4>
-                        <div class="space-y-1 text-sm">${standingsRowsHtml(data.drivers, true)}</div>
+                        <h4 class="text-lg font-bold tracking-tight text-white mb-2">Classifica Piloti ${year}</h4>
+                        <div class="list-group text-sm">${standingsRowsHtml(data.drivers, true)}</div>
                     </div>
                     <div>
-                        <h4 class="text-sm font-bold text-[#E10600] mb-2">🏆 Classifica Costruttori ${year}</h4>
-                        <div class="space-y-1 text-sm">${standingsRowsHtml(data.constructors, false)}</div>
+                        <h4 class="text-lg font-bold tracking-tight text-white mb-2">Classifica Costruttori ${year}</h4>
+                        <div class="list-group text-sm">${standingsRowsHtml(data.constructors, false)}</div>
                     </div>
                 </div>`;
         }
@@ -3058,7 +3105,7 @@
             currentHistoryYear = year;
             const tab = historyYearTab;
             document.getElementById('prevYearsBackBtn').classList.remove('hidden');
-            document.getElementById('previousYearsTitle').innerText = `🕰️ Stagione ${year}`;
+            document.getElementById('previousYearsTitle').innerText = `Stagione ${year}`;
             const body = document.getElementById('previousYearsBody');
             const stale = () => currentHistoryYear !== year || historyYearTab !== tab;
             const cache = tab === 'standings' ? historyStandingsCache : historyCache;
@@ -3163,7 +3210,7 @@
         function tickFeaturedRace() {
             const { key, countdown } = featuredWidgetState();
             if (key !== featuredWidgetKey) return renderFeaturedRace();
-            document.querySelectorAll('.featured-countdown').forEach(el => { el.textContent = `⏳ ${countdown}`; });
+            document.querySelectorAll('.featured-countdown').forEach(el => { el.textContent = countdown; });
         }
 
         function renderFeaturedRace() {
@@ -3184,10 +3231,11 @@
             // Titolo "Interlagos (San Paolo) · R20" (dal 2026-11-11, prima
             // "20. Interlagos (San Paolo)"; col puntino dal 2026-11-12, prima
             // "- R20" come le schede GP delle Stats); stesso carattere di prima.
-            const headerHtml = `<span class="font-bold text-gray-200 text-xs">🏁 ${escapeHtml(race.circuit)} <span class="whitespace-nowrap">· R${race.round}</span></span>
-                <span class="text-gray-500"> · ${formatRaceDateRange(race.weekendStart, race.date)}${race.season ? ' ' + race.season : ''}</span>` +
-                // Countdown su una riga a sé, sotto nome e date del weekend.
-                (countdown ? `<div class="featured-countdown text-gray-400 mt-0.5">⏳ ${countdown}</div>` : '');
+            const headerHtml = `<div class="flex items-end justify-between gap-3">
+                    <div class="min-w-0"><div class="text-[17px] leading-tight font-bold text-white">${escapeHtml(race.circuit)}</div>
+                    <div class="text-xs text-gray-400 mt-0.5">R${race.round} · ${formatRaceDateRange(race.weekendStart, race.date)}${race.season ? ' ' + race.season : ''}</div></div>
+                    ${countdown ? `<div class="featured-countdown num text-[17px] leading-tight font-semibold text-white whitespace-nowrap">${countdown}</div>` : ''}
+                </div>`;
 
             // idPrefix diverso per mobile/desktop: la stessa gara compare in
             // entrambi i contenitori contemporaneamente (uno nascosto via CSS,
@@ -3203,15 +3251,15 @@
                 .filter(el => el.__slideTarget !== false).map(el => el.id);
 
             if (mobileContainer) {
-                mobileContainer.innerHTML = `<div class="bg-[#1E1E1E] p-3 rounded-xl border border-gray-800">
-                    <div class="text-[11px] text-gray-500 mb-2">${headerHtml}</div>
+                mobileContainer.innerHTML = `<div class="bg-[#1C1C1E] px-4 py-3 rounded-xl border border-gray-800">
+                    <div class="mb-2.5 pb-2.5 border-b border-gray-800">${headerHtml}</div>
                     ${renderSessionsBlock(race, 'widget-mobile')}
                 </div>`;
             }
             if (desktopContainer) {
                 // Stesso riquadro della versione mobile (sfondo, bordo, angoli).
-                desktopContainer.innerHTML = `<div class="bg-[#1E1E1E] p-3 rounded-xl border border-gray-800">
-                    <div class="text-[11px] text-gray-500 mb-2">${headerHtml}</div>
+                desktopContainer.innerHTML = `<div class="bg-[#1C1C1E] px-4 py-3 rounded-xl border border-gray-800">
+                    <div class="mb-2.5 pb-2.5 border-b border-gray-800">${headerHtml}</div>
                     ${renderSessionsBlock(race, 'widget-desktop')}
                 </div>`;
             }
@@ -3233,8 +3281,8 @@
         const paceRaceCache = {};
         const paceState = { year: null, circuit: null, a: null, b: null }; // a/b = sigle pilota (es. "VER")
         let paceChart = null;
-        const PACE_COLOR_A = '#E10600';
-        const PACE_COLOR_B = '#3b82f6';
+        const PACE_COLOR_A = '#FF453A';
+        const PACE_COLOR_B = '#0A84FF';
 
         function updateModeToggle() {
             // Attiva: grigio chiaro pieno con testo bianco in grassetto;
@@ -3432,9 +3480,9 @@
         // grassetto). Il titolo vuole almeno 16rem: se accanto al menu dei GP
         // non c'è spazio (telefono, desktop stretto) il menu va sotto, così
         // anche "JEDDAH (ARABIA SAUDITA) 2026 - R2" resta su due righe.
-        const statsCard = (title, body, corner = '') => `<div class="bg-[#1E1E1E] p-4 rounded-xl border border-gray-800 mb-4">
+        const statsCard = (title, body, corner = '') => `<div class="bg-[#1C1C1E] p-4 rounded-xl border border-gray-800 mb-4">
                 <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 mb-3">
-                    <h2 class="flex-[1_1_16rem] min-w-0 text-base leading-snug italic uppercase font-extrabold tracking-wide text-[#E10600]">${title}</h2>${corner}
+                    <h2 class="flex-[1_1_16rem] min-w-0 text-lg leading-snug font-bold tracking-tight text-white">${title}</h2>${corner}
                 </div>${body}</div>`;
 
         // Menu in alto a destra per scegliere il GP: mostra sempre "Scegli un
@@ -3446,7 +3494,7 @@
             if (seasons.reduce((n, season) => n + season.gps.length, 0) < 2) return '';
             const options = season => season.gps.slice().reverse()
                 .map(g => `<option value="${escapeHtml(g.file)}">R${g.round} - ${escapeHtml(g.circuit)}</option>`).join('');
-            return `<select aria-label="Scegli il GP" onchange="selectStatsGp(this.value)" class="shrink-0 w-[8.5rem] bg-[#121212] text-gray-300 text-xs border border-gray-700 rounded-md px-1.5 py-1 focus:outline-none focus:border-[#E10600]">
+            return `<select aria-label="Scegli il GP" onchange="selectStatsGp(this.value)" class="shrink-0 w-[8.5rem] bg-[#2C2C2E] text-gray-300 text-xs border border-gray-700 rounded-md px-1.5 py-1 focus:outline-none focus:border-[#FF453A]">
                 <option value="" selected disabled hidden>Scegli un circuito</option>
                 ${seasons.length > 1 ? seasons.map(season => `<optgroup label="${season.year}">${options(season)}</optgroup>`).join('') : options(seasons[0])}
             </select>`;
@@ -3509,8 +3557,8 @@
             const lastGpCard = `<div id="statsGpCard">${statsGpCardHtml(data, data.lastGp)}</div>`;
 
             // Riquadri con i numeri chiave della stagione.
-            const tile = (value, label) => `<div class="bg-[#121212] rounded-lg border border-gray-800 p-2.5">
-                <div class="text-lg font-bold text-white leading-tight">${value}</div>
+            const tile = (value, label) => `<div class="bg-[#2C2C2E] rounded-lg border border-gray-800 p-2.5">
+                <div class="num text-2xl font-semibold text-white leading-tight">${value}</div>
                 <div class="text-[11px] text-gray-500 leading-snug">${label}</div></div>`;
             const tiles = `<div class="grid grid-cols-2 md:grid-cols-3 gap-2 mb-4">
                 ${tile(`${s.racesDone}<span class="text-sm text-gray-500">/${s.racesTotal}</span>`, 'GP disputati')}
@@ -3524,7 +3572,7 @@
             // Colonna "Sprint" (Sprint vinte, dal 2026-12-11) solo nelle
             // stagioni con almeno una Sprint (s.sprints).
             const withSprint = s.sprints > 0;
-            const table = (rows, label, showTeam) => `<table class="w-full text-sm mb-4">
+            const table = (rows, label, showTeam) => `<table class="num-table w-full text-sm mb-4">
                 <thead><tr class="text-[11px] text-gray-500 text-left">
                     <th class="font-normal pb-1">${label}</th>
                     <th class="font-normal pb-1 text-right w-12">Vittorie</th>
@@ -3553,7 +3601,7 @@
             // scegliendo un GP di quell'anno nel menu dei circuiti.
             const qualiTimes = s.racesDone >= s.racesTotal && s.qualiTimes?.text ? s.qualiTimes : null;
             const qualiTimesHtml = qualiTimes ? `<div class="${story ? 'mt-4 pt-4 border-t border-gray-800' : ''}">
-                    <h3 class="text-base leading-snug italic uppercase font-extrabold tracking-wide text-[#E10600] mb-3">Tempi in qualifica rispetto agli anni precedenti</h3>
+                    <h3 class="text-lg leading-snug font-bold tracking-tight text-white mb-3">Tempi in qualifica rispetto agli anni precedenti</h3>
                     ${qualiTimes.text.split(/\n\s*\n/).map(p => `<p class="text-sm text-gray-200 leading-relaxed mb-3">${escapeHtml(p.trim())}</p>`).join('')}
                     <p class="text-[11px] text-gray-500">Scritto con l'IA a fine stagione dai tempi della pole sul sito, qualifiche sul bagnato escluse.</p>
                 </div>` : '';
@@ -3572,7 +3620,7 @@
                         <span><b class="text-white">${d.bAhead}</b> ${escapeHtml(d.b)}</span>
                     </div>
                     <div class="flex h-1.5 rounded-full overflow-hidden bg-gray-700 mt-1">
-                        <div class="bg-[#E10600]" style="width:${(d.aAhead / tot * 100).toFixed(1)}%"></div>
+                        <div class="bg-[#FF453A]" style="width:${(d.aAhead / tot * 100).toFixed(1)}%"></div>
                     </div>
                 </div>`;
             }).join('');
@@ -3953,7 +4001,7 @@
             const tickFont = compact ? { size: 10 } : undefined;
             // Stessa larghezza dell'asse Y nei due grafici: i giri restano
             // allineati in verticale tra tempi e distacco.
-            const yAxisWidth = compact ? 44 : 58;
+            const yAxisWidth = compact ? 56 : 62;
             const fixedYAxis = { afterFit: scale => { scale.width = yAxisWidth; } };
             const xScale = { type: 'linear', min: 1, max: race.totalLaps, grid: { display: false } };
 
@@ -3994,7 +4042,7 @@
                     layout: { padding: { right: compact ? 6 : 12, top: PACE_STRIP_GAP + 6 + drivers.length * 9 } },
                     scales: {
                         x: { ...xScale, ticks: { display: false } },
-                        y: { ...fixedYAxis, min: yMin, max: yMax, grid: { color: '#2a2a2a' }, ticks: { color: '#a0aec0', font: tickFont, callback: v => formatLapTime(v, 1) } },
+                        y: { ...fixedYAxis, min: yMin, max: yMax, grid: { color: '#2C2C2E' }, ticks: { color: '#AEAEB2', font: tickFont, callback: v => formatLapTime(v, 1) } },
                     },
                     plugins: {
                         legend: { display: false },
@@ -4079,14 +4127,14 @@
             paceGapChart = new Chart(document.getElementById('paceGapChart').getContext('2d'), {
                 type: 'line',
                 data: { datasets: [{ data: points, borderColor: PACE_COLOR_B, borderWidth: 2, pointRadius: 0, pointHoverRadius: 3, tension: 0.15,
-                    fill: { target: 'origin', above: 'rgba(59,130,246,0.15)', below: 'rgba(225,6,0,0.15)' } }] },
+                    fill: { target: 'origin', above: 'rgba(10,132,255,0.15)', below: 'rgba(255,69,58,0.15)' } }] },
                 options: {
                     responsive: true, maintainAspectRatio: false, resizeDelay: 200, animation: chartAnimation(),
                     interaction: { mode: 'index', intersect: false },
                     layout: { padding: { right: compact ? 6 : 12 } },
                     scales: {
-                        x: { ...xScale, ticks: { color: '#a0aec0', maxRotation: 0, precision: 0, font: tickFont } },
-                        y: { ...fixedYAxis, grid: { color: ctx => ctx.tick.value === 0 ? '#6b7280' : '#2a2a2a' }, ticks: { color: '#a0aec0', font: tickFont, maxTicksLimit: 4, callback: v => fmtGap(v) } },
+                        x: { ...xScale, ticks: { color: '#AEAEB2', maxRotation: 0, precision: 0, font: tickFont } },
+                        y: { ...fixedYAxis, grid: { color: ctx => ctx.tick.value === 0 ? '#6b7280' : '#2C2C2E' }, ticks: { color: '#AEAEB2', font: tickFont, maxTicksLimit: 4, callback: v => fmtGap(v) } },
                     },
                     plugins: {
                         legend: { display: false },
@@ -4184,7 +4232,7 @@
                         labels: filtered.map(d => d.year),
                         datasets: [{
                             data: deltas,
-                            backgroundColor: deltas.map(v => v === null ? '#4a4a4a' : v < 0 ? '#16a34a' : '#E10600'),
+                            backgroundColor: deltas.map(v => v === null ? '#4a4a4a' : v < 0 ? '#16a34a' : '#FF453A'),
                             borderRadius: 4,
                             maxBarThickness: 48
                         }]
@@ -4205,13 +4253,13 @@
                         animation: chartAnimation(),
                         scales: {
                             y: {
-                                grid: { color: '#2a2a2a' },
+                                grid: { color: '#2C2C2E' },
                                 ticks: {
-                                    color: '#a0aec0',
+                                    color: '#AEAEB2',
                                     callback: function(value) { return (value > 0 ? '+' : '') + value.toFixed(1) + 's'; }
                                 }
                             },
-                            x: { grid: { display: false }, ticks: { color: '#a0aec0' } }
+                            x: { grid: { display: false }, ticks: { color: '#AEAEB2' } }
                         },
                         plugins: {
                             legend: { display: false },
@@ -4234,12 +4282,12 @@
                         labels: filtered.map(d => d.year),
                         datasets: [{
                             data: filtered.map(d => d.seconds),
-                            borderColor: '#E10600',
-                            backgroundColor: 'rgba(225, 6, 0, 0.1)',
+                            borderColor: '#FF453A',
+                            backgroundColor: 'rgba(255,69,58, 0.1)',
                             borderWidth: 3,
                             tension: 0.2,
                             pointBackgroundColor: '#ffffff',
-                            pointHoverBackgroundColor: '#E10600',
+                            pointHoverBackgroundColor: '#FF453A',
                             pointRadius: 5,
                             pointHoverRadius: 7
                         }]
@@ -4260,15 +4308,15 @@
                         animation: chartAnimation(),
                         scales: {
                             y: {
-                                grid: { color: '#2a2a2a' },
+                                grid: { color: '#2C2C2E' },
                                 ticks: {
-                                    color: '#a0aec0',
+                                    color: '#AEAEB2',
                                     callback: function(value) { return formatSecondsToTime(value); }
                                 }
                             },
                             x: {
                                 grid: { display: false },
-                                ticks: { color: '#a0aec0' }
+                                ticks: { color: '#AEAEB2' }
                             }
                         },
                         plugins: {
@@ -4363,25 +4411,22 @@
                 const hasTelemetryForYear = !!getTelemetryEntry(String(d.year), circuitName);
                 const card = document.createElement('div');
                 card.dataset.year = String(d.year);
-                card.className = "bg-[#1E1E1E] p-4 rounded-xl border flex flex-col gap-1 transition-all duration-200 hover:border-gray-700 " +
-                    (isRecord ? "border-yellow-500" : "border-gray-800") +
-                    (hasTelemetryForYear ? " cursor-pointer" : "");
+                card.className = "year-row" + (hasTelemetryForYear ? " cursor-pointer" : "");
                 if (hasTelemetryForYear) {
                     card.onclick = () => showTelemetryForYear(d.year);
                     card.setAttribute('role', 'button');
                     card.tabIndex = 0;
                     card.title = `Vedi la telemetria del giro di pole ${d.year}`;
                 }
+                const gap = isRecord ? 'Record' : `+${(d.seconds - recordSeconds).toFixed(3).replace('.', ',')}`;
                 card.innerHTML = `
-                    <div class="flex justify-between items-center">
-                        <span class="font-bold text-gray-400">Anno ${d.year} ${isRecord ? '<span class="text-yellow-400" title="Record storico del circuito">🏆 Record</span>' : ''}</span>
-                        <span class="text-xl font-black text-[#E10600] tracking-tight">${d.timeStr}</span>
+                    <div class="year-who">
+                        <div class="year-driver"><span>${escapeHtml(d.driver)}</span></div>
+                        <div class="year-team">${d.year} · ${escapeHtml(d.team)}</div>
+                        <div class="year-meta">${poleTyreHtml(getTelemetryEntry(String(d.year), circuitName)?.tyre)}<span>${escapeHtml(d.weather)}</span></div>
+                        ${d.penaltyNote ? `<div class="year-note">${escapeHtml(d.penaltyNote)}</div>` : ''}
                     </div>
-                    <div class="detail-driver text-sm text-gray-200 mt-1 flex items-center gap-2 flex-wrap"><span class="font-semibold text-white">${escapeHtml(d.driver)}</span>${poleTyreHtml(getTelemetryEntry(String(d.year), circuitName)?.tyre)}</div>
-                    <div class="text-xs text-gray-400">Scuderia: <span class="text-gray-300 font-medium">${escapeHtml(d.team)}</span></div>
-                    <div class="text-xs text-cyan-400 mt-1 flex items-center gap-1">Meteo: ${escapeHtml(d.weather)}</div>
-                    ${hasTelemetryForYear ? '<div class="text-xs text-gray-500 mt-1">Clicca per la telemetria</div>' : ''}
-                    ${d.penaltyNote ? `<div class="text-xs text-orange-400 mt-1 flex items-start gap-1 border-t border-gray-800 pt-1">⚠️ <span>${escapeHtml(d.penaltyNote)}</span></div>` : ''}
+                    <div class="year-time num"><div>${d.timeStr}</div><div class="year-gap ${isRecord ? 'is-record' : ''}" title="Distacco dal record del circuito">${gap}</div></div>
                 `;
                 detailsList.appendChild(card);
             });
@@ -4424,7 +4469,7 @@
             el.id = 'pushDialog';
             el.className = 'fixed inset-0 z-50 bg-black/70 flex items-start justify-center px-4 pb-4 pt-[8vh]';
             el.innerHTML = `
-                <div class="bg-[#1E1E1E] border border-gray-700 rounded-xl p-4 w-full max-w-md text-sm text-gray-300 space-y-3">
+                <div class="bg-[#1C1C1E] border border-gray-700 rounded-xl p-4 w-full max-w-md text-sm text-gray-300 space-y-3">
                     <div class="font-semibold text-white">${title}</div>
                     ${html}
                     <div class="text-right"><button type="button" data-close class="bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-lg py-1.5 px-4">Chiudi</button></div>
@@ -4445,7 +4490,7 @@
             const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
             const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
             if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-                showPushDialog('🔔 Notifiche', isIOS && !standalone
+                showPushDialog('Notifiche', isIOS && !standalone
                     ? `<p>Su iPhone le notifiche funzionano solo con il sito aggiunto alla schermata Home:</p>
                        <p>apri il sito in <b>Safari</b> → tocca <b>Condividi</b> → <b>Aggiungi alla schermata Home</b>, poi apri l'app dalla Home e tocca di nuovo la <b>campanella</b> in alto.</p>
                        <p class="text-xs text-gray-500">Serve iOS 16.4 o successivo.</p>`
@@ -4466,7 +4511,7 @@
                         : isAndroid
                             ? `in Chrome tocca l'icona a sinistra dell'indirizzo → <b>Autorizzazioni</b> → <b>Notifiche</b> → <b>Consenti</b>`
                             : `clicca l'icona a sinistra dell'indirizzo del sito → <b>Notifiche</b> → <b>Consenti</b>`;
-                showPushDialog('🔔 Notifiche non consentite', `<p>Per attivarle: ${how}, poi tocca di nuovo la campanella in alto.</p>`);
+                showPushDialog('Notifiche non consentite', `<p>Per attivarle: ${how}, poi tocca di nuovo la campanella in alto.</p>`);
                 return;
             }
             try {
@@ -4479,7 +4524,7 @@
                 try { savedName = localStorage.getItem('pushName') || ''; } catch (e) {}
                 const codeFor = name => JSON.stringify(name ? { name, ...sub.toJSON() } : sub);
                 let code = codeFor(savedName);
-                const dlg = showPushDialog('🔔 Ultimo passaggio', `
+                const dlg = showPushDialog('Ultimo passaggio', `
                     <p>Notifiche consentite. Scrivi il tuo nome, poi copia il codice e invialo per completare l'attivazione:</p>
                     <input type="text" data-name maxlength="40" placeholder="Il tuo nome (es. Marco)" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2 text-sm text-white">
                     <textarea readonly rows="5" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2 text-[11px] font-mono text-gray-300 break-all"></textarea>
@@ -4504,7 +4549,7 @@
                 const shareBtn = dlg.querySelector('[data-share]');
                 if (shareBtn) shareBtn.onclick = () => navigator.share({ text: code }).catch(() => {});
             } catch (err) {
-                showPushDialog('🔔 Notifiche', `<p>Attivazione non riuscita: ${escapeHtml(String(err && err.message || err))}</p>`);
+                showPushDialog('Notifiche', `<p>Attivazione non riuscita: ${escapeHtml(String(err && err.message || err))}</p>`);
             }
         }
 
@@ -4563,9 +4608,9 @@
             el.id = 'changelogDialog';
             el.className = 'fixed inset-0 z-50 bg-black/70 flex items-start justify-center px-4 pb-4 pt-[8vh]';
             el.innerHTML = `
-                <div class="bg-[#1E1E1E] border border-gray-700 rounded-xl w-full max-w-lg max-h-[85vh] flex flex-col text-sm text-gray-300">
+                <div class="bg-[#1C1C1E] border border-gray-700 rounded-xl w-full max-w-lg max-h-[85vh] flex flex-col text-sm text-gray-300">
                     <div class="flex items-center justify-between px-4 py-3 border-b border-gray-800">
-                        <div class="font-semibold text-white">📝 Novità del sito</div>
+                        <div class="font-semibold text-white">Novità del sito</div>
                         <div class="flex items-center gap-3">
                             <button type="button" data-share title="Condividi questo changelog" aria-label="Condividi questo changelog" class="text-gray-200 hover:text-white transition-colors cursor-pointer p-1 -m-1 rounded"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line></svg></button>
                             <button type="button" data-close class="text-gray-400 hover:text-white text-lg leading-none px-1" aria-label="Chiudi">✕</button>
@@ -4577,7 +4622,7 @@
                                 <summary class="cursor-pointer font-semibold text-gray-100">${escapeHtml(e.title)}</summary>
                                 ${(e.sections || []).map(sec => `
                                     <div class="mt-2">
-                                        <div class="text-[13px] font-semibold text-[#E10600]">${escapeHtml(sec.title)}</div>
+                                        <div class="text-[13px] font-semibold text-[#FF453A]">${escapeHtml(sec.title)}</div>
                                         <ul class="list-disc pl-5 mt-1 space-y-1 text-[13px] leading-snug">
                                             ${(sec.items || []).map(it => `<li>${changelogItemHtml(it)}</li>`).join('')}
                                         </ul>
