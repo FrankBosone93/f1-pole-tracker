@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=34eb192e8b">
+    <link rel="stylesheet" href="styles.css?v=7818225d47">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -280,6 +280,10 @@
            targhetta bianca come l'anno delle qualifiche, rossa per chi è in testa. */
         .pos-name { display: flex; align-items: center; min-width: 0; }
         .pos-badge { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 26px; height: 20px; margin-right: 10px; border-radius: 5px; background: #fff; color: #000; font-size: 12px; line-height: 1; font-weight: 700; }
+        /* Classifica gara (Passo gara): stessa colonna; ritirati e non
+           classificati hanno solo la sigla, senza targhetta. */
+        #paceResultsList .pos-badge { margin-right: 0; }
+        .pos-out { flex: none; width: 26px; text-align: center; font-size: 11px; color: #8E8E93; }
         .list-group > :first-child .pos-badge { background: #E10600; color: #fff; }
         /* Tablet: accanto al tempo non c'è posto, l'anno va in basso a destra. */
         @media (max-width: 999px) {
@@ -3818,7 +3822,7 @@
             };
             list.innerHTML = race.drivers.map(d => `
                 <div class="flex items-center gap-2 bg-gray-900 rounded px-2 py-1.5">
-                    <span class="w-8 shrink-0 text-right text-gray-500 text-xs">${d.pos && !d.status ? d.pos + '.' : escapeHtml(d.status || '-')}</span>
+                    ${d.pos && !d.status ? `<span class="pos-badge num">${d.pos}</span>` : `<span class="pos-out">${escapeHtml(d.status || '-')}</span>`}
                     <span class="w-1.5 h-4 rounded-sm shrink-0" style="background:${/^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : '#4b5563'}"></span>
                     <span class="min-w-0 flex-1 truncate">${escapeHtml(d.name)} <span class="text-gray-500 text-xs">${escapeHtml(d.team)}</span></span>
                     ${btn(d.code, 'a')}${btn(d.code, 'b')}
