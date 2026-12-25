@@ -225,7 +225,7 @@
            "Clicca per la telemetria", sotto la linea. */
         body.quali-wide #detailsList .detail-driver { row-gap: .125rem; }
         /* Vista Telemetria (body.telemetry-wide): pilota e tempo centrati. */
-        body.telemetry-wide #chartCaption { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+        #chartCaption.is-centered, body.telemetry-wide #chartCaption { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
         /* --- Stile "Vetro" con i tempi "Cronometro" (dal 2026-12-26) ---
            La grafica precedente è salvata nell'etichetta git veste-classica. */
         body { font-family: system-ui, -apple-system, "SF Pro Text", sans-serif; -webkit-font-smoothing: antialiased; }
@@ -260,12 +260,24 @@
         .year-time { text-align: right; font-size: 20px; line-height: 1.2; font-weight: 600; white-space: nowrap; }
         .year-gap { font-size: 13px; font-weight: 500; color: #AEAEB2; margin-top: 2px; }
         .year-gap.is-record { color: #FFD60A; }
+        /* Anno: rettangolino bianco, in basso a destra sul telefono e in alto
+           a destra, accanto al tempo, su computer. */
+        .year-badge { position: absolute; right: 1rem; bottom: .8rem; background: #fff; color: #000; font-size: 12px; line-height: 1; font-weight: 700; padding: 4px 6px; border-radius: 5px; }
+        body.quali-wide .year-badge { top: .9rem; right: .9rem; bottom: auto; font-size: clamp(10px, .9vw, 12px); padding: 4px 5px; }
+        /* Riquadri tutti alti uguali sul telefono: senza "Telemetria" l'anno
+           finiva attaccato al distacco. */
+        body:not(.quali-wide) #detailsList > .year-row { min-height: 112px; }
         #detailsList .year-row { background: #1C1C1E; --tw-ring-inset: inset; outline-offset: -3px !important; border-radius: 22px; }
         @media (hover: hover) { #detailsList .year-row.cursor-pointer:hover { background: #2C2C2E; } }
         body.quali-wide #detailsList > .year-row { flex-direction: column-reverse; justify-content: flex-end; padding: .9rem; gap: .6rem; }
         body.quali-wide .year-time { text-align: left; font-size: clamp(15px, 1.65vw, 20px); }
         body.quali-wide .year-driver { font-size: 14px; }
         body.quali-wide #detailsList > .year-row > .year-who, body.quali-wide #detailsList > .year-row > .year-time { display: block; }
+        /* Tablet: accanto al tempo non c'è posto, l'anno va in basso a destra. */
+        @media (max-width: 999px) {
+            body.quali-wide #detailsList > .year-row { padding-bottom: 2.6rem; }
+            body.quali-wide .year-badge { top: auto; bottom: .8rem; }
+        }
         #panelDialogBox { border-radius: 26px; }
         #panelDialogBox > div { padding: 1.25rem 1rem; border-radius: 26px; }
         #panelDialogBox > button { width: 30px; height: 30px; border-radius: 50%; background: #3A3A3C; color: #D1D1D6; font-size: 13px; }
@@ -393,7 +405,7 @@
                         </select>
                     </div>
                     <div class="flex items-center gap-2 ml-auto">
-                        <span id="chartCaption" class="text-xs text-gray-400">Andamento tempi</span>
+                        <span id="chartCaption" class="is-centered text-xs text-gray-400">Tempi</span>
                         <button id="chartViewToggle" onclick="toggleChartView()" class="text-white hover:opacity-80 transition-opacity cursor-pointer p-1 -m-1 rounded"></button>
                         <button id="shareBtn" onclick="shareCurrentView()" title="Condividi questa vista" aria-label="Condividi questa vista" class="text-white hover:opacity-80 transition-opacity cursor-pointer p-1 -m-1 rounded">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line></svg>
@@ -1268,8 +1280,11 @@
             } else {
                 btn.innerHTML = ICON_BARS;
                 btn.title = 'Vedi il delta anno su anno';
-                if (caption) caption.innerText = 'Andamento tempi';
+                if (caption) caption.innerText = 'Tempi';
             }
+            // "Tempi" e "Delta" al centro del grafico; la didascalia della
+            // telemetria, più lunga, resta nella riga (renderTelemetryCharts).
+            if (caption) caption.classList.add('is-centered');
         }
 
         // --- LINK CONDIVISIBILI -------------------------------------------
@@ -1971,6 +1986,7 @@
             const entry = getTelemetryEntry(telemetryPrimarySeason, select.value);
             const compareEntry = telemetryCompareYear ? getTelemetryEntry(telemetryCompareYear, select.value) : null;
             const caption = document.getElementById('chartCaption');
+            if (caption) caption.classList.remove('is-centered');
             // Campioni non ancora arrivati (telemetria del circuito appena
             // scelto, di solito già pronta): breve "Caricamento…", poi il
             // grafico; senza rete e mai scaricati, un messaggio.
@@ -4411,12 +4427,13 @@
                 card.innerHTML = `
                     <div class="year-who">
                         <div class="year-driver"><span>${escapeHtml(d.driver)}</span></div>
-                        <div class="year-team">${d.year} · ${escapeHtml(d.team)}</div>
+                        <div class="year-team">${escapeHtml(d.team)}</div>
                         <div class="year-meta">${poleTyreHtml(getTelemetryEntry(String(d.year), circuitName)?.tyre)}<span>${escapeHtml(d.weather)}</span></div>
                         ${hasTelemetryForYear ? '<div class="year-tel">Telemetria</div>' : ''}
                         ${d.penaltyNote ? `<div class="year-note">${escapeHtml(d.penaltyNote)}</div>` : ''}
                     </div>
                     <div class="year-time num"><div>${d.timeStr}</div><div class="year-gap ${isRecord ? 'is-record' : ''}" title="Distacco dal record del circuito">${gap}</div></div>
+                    <span class="year-badge num">${d.year}</span>
                 `;
                 detailsList.appendChild(card);
             });
