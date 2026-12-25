@@ -263,14 +263,17 @@
         /* Anno: rettangolino bianco, in basso a destra sul telefono e in alto
            a destra, accanto al tempo, su computer. */
         .year-badge { position: absolute; right: 1rem; bottom: .8rem; background: #fff; color: #000; font-size: 12px; line-height: 1; font-weight: 700; padding: 4px 6px; border-radius: 5px; }
-        body.quali-wide .year-badge { top: .9rem; right: .9rem; bottom: auto; font-size: clamp(10px, .9vw, 12px); padding: 4px 5px; }
+        /* --t e --y: caratteri del tempo e dell'anno. L'anno è centrato sulla
+           riga del tempo (alta 1.2 volte il carattere) a ogni larghezza. */
+        body.quali-wide .year-row { --t: clamp(15px, 1.65vw, 20px); --y: clamp(10px, .9vw, 12px); }
+        body.quali-wide .year-badge { top: calc(.9rem + (var(--t) * 1.2 - var(--y) - 8px) / 2); right: .9rem; bottom: auto; font-size: var(--y); padding: 4px 5px; }
         /* Riquadri tutti alti uguali sul telefono: senza "Telemetria" l'anno
            finiva attaccato al distacco. */
         body:not(.quali-wide) #detailsList > .year-row { min-height: 112px; }
         #detailsList .year-row { background: #1C1C1E; --tw-ring-inset: inset; outline-offset: -3px !important; border-radius: 22px; }
         @media (hover: hover) { #detailsList .year-row.cursor-pointer:hover { background: #2C2C2E; } }
         body.quali-wide #detailsList > .year-row { flex-direction: column-reverse; justify-content: flex-end; padding: .9rem; gap: .6rem; }
-        body.quali-wide .year-time { text-align: left; font-size: clamp(15px, 1.65vw, 20px); }
+        body.quali-wide .year-time { text-align: left; font-size: var(--t); }
         body.quali-wide .year-driver { font-size: 14px; }
         body.quali-wide #detailsList > .year-row > .year-who, body.quali-wide #detailsList > .year-row > .year-time { display: block; }
         /* Tablet: accanto al tempo non c'è posto, l'anno va in basso a destra. */
