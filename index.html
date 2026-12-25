@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=8a5c9e7e7c">
+    <link rel="stylesheet" href="styles.css?v=34eb192e8b">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -110,13 +110,10 @@
            fondo a ciascuna (margin-top: auto), con tasti e menu alti 40px.
            La barra delle sezioni sta nello spazio sopra, sotto le Novità. */
         #tabBarDesktopSlot { margin-top: 17px; }
-        /* Su computer niente scritta "Scegli un circuito:" (dal 2026-12-17,
-           resta per chi usa la lettura dello schermo): la pillola sta subito
-           sotto le Novità, come in Passo gara e Statistiche, e il menu in
-           fondo alla colonna, allineato ai tasti della stagione. */
-        @media (min-width: 768px) {
-            body:not(.phone-landscape) label[for="circuitSelect"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-        }
+        /* La scritta "Scegli un circuito:" non si vede (su computer dal
+           2026-12-17, sul telefono dal 2026-12-26): resta solo per la lettura
+           dello schermo (.sr-only). Su computer la pillola sta subito sotto le
+           Novità e il menu in fondo alla colonna, allineato ai tasti. */
         body.quali-wide header { align-items: stretch; padding-bottom: .5rem; }
         body.quali-wide header > div:first-child { display: flex; flex-direction: column; }
         body.quali-wide #sectionControls { margin-top: auto; padding-top: .75rem; }
@@ -299,7 +296,7 @@
                  sul telefono in alto a destra, su computer accanto al titolo.
                  Grigio tenue, per non competere con il titolo. -->
             <div class="md:flex md:items-center md:gap-3">
-                <h1 class="text-2xl md:text-4xl font-bold text-[#E10600] tracking-tight"><a href="./" onclick="goHome(event)" title="Torna alla home e ricarica" class="hover:opacity-80 transition-opacity">F1 Pole Tracker</a></h1>
+                <h1 class="text-2xl md:text-4xl font-bold text-[#E10600] tracking-tight"><a href="./" onclick="goHome(event)" title="Torna alla home e ricarica" class="hover:opacity-80 transition-opacity">F1 POLE TRACKER</a></h1>
                 <button id="inboxButton" type="button" onclick="onInboxButton()" title="Notifiche" aria-label="Notifiche" class="absolute right-0 top-0 md:relative p-1.5 rounded-lg text-gray-500 hover:text-gray-300 transition-colors cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span id="inboxDot" class="hidden absolute bottom-[7px] right-[7px] w-2 h-2 rounded-full bg-[#E10600] ring-2 ring-[#000000]" aria-hidden="true"></span></button>
             </div>
             <p id="siteSubtitle" class="text-gray-400 text-sm md:text-base">Qualifiche & Passo Gara 2021-2026</p>
@@ -348,7 +345,7 @@
                         <button type="button" onclick="toggleNewsPanel()" class="flex items-center justify-center gap-1 whitespace-nowrap bg-[#1C1C1E] hover:bg-gray-800 text-gray-300 hover:text-white text-[11px] md:text-[10px] py-1.5 rounded-lg border border-gray-700 transition-colors cursor-pointer"><svg class="season-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 9h5M8 12h8M8 15h8"/></svg>News</button>
                     </div>
                     <div id="qualiSelector" class="w-full text-left">
-                        <label for="circuitSelect" class="block text-sm font-medium text-gray-300 mb-2 md:mb-1.5">Scegli un circuito:</label>
+                        <label for="circuitSelect" class="sr-only">Scegli un circuito:</label>
                         <select id="circuitSelect" class="w-full bg-[#1C1C1E] text-white text-base md:text-sm md:font-medium border border-gray-700 rounded-lg p-3 md:py-0 md:px-3 md:h-10 cursor-pointer focus:outline-none focus:border-[#E10600]">
                             <!-- Inseriti automaticamente dallo script -->
                         </select>
@@ -3470,7 +3467,7 @@
         // anche "JEDDAH (ARABIA SAUDITA) 2026 - R2" resta su due righe.
         const statsCard = (title, body, corner = '') => `<div class="bg-[#1C1C1E] p-4 rounded-xl border border-gray-800 mb-4">
                 <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 mb-3">
-                    <h2 class="flex-[1_1_16rem] min-w-0 text-lg leading-snug font-bold tracking-tight uppercase text-[#E10600]">${title}</h2>${corner}
+                    <h2 class="flex-[1_1_16rem] min-w-0 text-lg leading-snug italic font-bold tracking-tight uppercase text-[#E10600]">${title}</h2>${corner}
                 </div>${body}</div>`;
 
         // Menu in alto a destra per scegliere il GP: mostra sempre "Scegli un
@@ -3589,7 +3586,7 @@
             // scegliendo un GP di quell'anno nel menu dei circuiti.
             const qualiTimes = s.racesDone >= s.racesTotal && s.qualiTimes?.text ? s.qualiTimes : null;
             const qualiTimesHtml = qualiTimes ? `<div class="${story ? 'mt-4 pt-4 border-t border-gray-800' : ''}">
-                    <h3 class="text-lg leading-snug font-bold tracking-tight uppercase text-[#E10600] mb-3">Tempi in qualifica rispetto agli anni precedenti</h3>
+                    <h3 class="text-lg leading-snug italic font-bold tracking-tight uppercase text-[#E10600] mb-3">Tempi in qualifica rispetto agli anni precedenti</h3>
                     ${qualiTimes.text.split(/\n\s*\n/).map(p => `<p class="text-sm text-gray-200 leading-relaxed mb-3">${escapeHtml(p.trim())}</p>`).join('')}
                     <p class="text-[11px] text-gray-500">Scritto con l'IA a fine stagione dai tempi della pole sul sito, qualifiche sul bagnato escluse.</p>
                 </div>` : '';
@@ -4264,6 +4261,7 @@
                     }
                 });
             } else {
+                const recordSeconds = Math.min(...filtered.map(d => d.seconds));
                 currentChart = new Chart(ctx, {
                     type: 'line',
                     data: {
@@ -4274,8 +4272,10 @@
                             backgroundColor: 'rgba(225,6,0, 0.1)',
                             borderWidth: 3,
                             tension: 0.2,
-                            pointBackgroundColor: '#ffffff',
-                            pointHoverBackgroundColor: '#E10600',
+                            // Interno dorato sul record del circuito (stesso
+                            // colore della scritta "Record" nei riquadri).
+                            pointBackgroundColor: filtered.map(d => d.seconds === recordSeconds ? '#FFD60A' : '#ffffff'),
+                            pointHoverBackgroundColor: filtered.map(d => d.seconds === recordSeconds ? '#FFD60A' : '#E10600'),
                             pointRadius: 5,
                             pointHoverRadius: 7
                         }]
