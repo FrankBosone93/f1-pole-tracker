@@ -3609,8 +3609,11 @@
 
         // Un GP di un'altra stagione porta con sé la sua stagione in numeri e
         // i suoi duelli.
+        let statsGpRequest = 0;
         async function selectStatsGp(file) {
             const year = Number(file.split('/')[1]);
+            // Scelte ravvicinate (frecce della tastiera): vale solo l'ultima.
+            const request = ++statsGpRequest;
             try {
                 const data = year === statsView.year ? statsView : await statsYearData(year);
                 const ref = (data.gps || []).find(g => g.file === file);
@@ -3620,15 +3623,32 @@
                     if (!res.ok) throw new Error(`HTTP ${res.status}`);
                     gp = statsGpCache[file] = await res.json();
                 }
+                if (request !== statsGpRequest) return;
                 // Altra stagione: renderStats fa sfumare tutta la vista;
                 // stessa stagione: solo la scheda del GP.
                 const sameSeason = data === statsView;
                 if (!sameSeason) renderStats(data);
                 const gpCard = document.getElementById('statsGpCard');
-                gpCard.innerHTML = statsGpCardHtml(data, gp);
-                // Niente focus() sul nuovo select: su iPhone riapre l'elenco.
+                const oldPicker = gpCard.querySelector('.gp-picker');
+                const fresh = document.createElement('div');
+                fresh.innerHTML = statsGpCardHtml(data, gp);
+                if (sameSeason && oldPicker?.querySelector('select')) {
+                    // Il select resta lo stesso elemento: rifarlo toglie il
+                    // cursore a chi usa la tastiera, e ridarglielo con focus()
+                    // su iPhone riapre l'elenco.
+                    const newPicker = fresh.querySelector('.gp-picker');
+                    oldPicker.firstElementChild.replaceWith(newPicker.firstElementChild);
+                    const menu = oldPicker.querySelector('select');
+                    menu.value = menu.dataset.file = file;
+                    const card = oldPicker.parentElement.parentElement;
+                    while (card.children.length > 1) card.lastElementChild.remove();
+                    card.append(...[...fresh.firstElementChild.children].slice(1));
+                } else {
+                    gpCard.replaceChildren(...fresh.children);
+                }
                 if (sameSeason) fadeIn(gpCard);
             } catch (err) {
+                if (request !== statsGpRequest) return;
                 // Il menu torna sul GP ancora mostrato.
                 const menu = document.querySelector('#statsGpCard select');
                 if (menu) menu.value = menu.dataset.file;
