@@ -253,13 +253,16 @@
            affiancati su computer. */
         .year-row { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; padding: .8rem 1rem; position: relative; transition: background-color .2s; }
         .year-driver { font-weight: 600; font-size: 16px; line-height: 1.25; }
+        /* La gomma non si stacca dal cognome: se il nome va a capo resta
+           comunque alla sua destra. */
+        .year-surname { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
         .year-team { font-size: 13px; color: #AEAEB2; margin-top: 1px; }
         .year-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 12px; color: #8E8E93; margin-top: 4px; }
         .year-tel { font-size: 12px; font-weight: 600; color: #fff; margin-top: 6px; }
         .year-note { font-size: 12px; color: #FF9F0A; margin-top: 4px; }
         .year-time { text-align: right; font-size: 20px; line-height: 1.2; font-weight: 600; white-space: nowrap; }
         .year-gap { font-size: 13px; font-weight: 500; color: #AEAEB2; margin-top: 2px; }
-        .year-gap.is-record { color: #FFD60A; }
+        .year-time .is-record { color: #FFD60A; }
         /* Anno: rettangolino bianco, in basso a destra sul telefono e in alto
            a destra, accanto al tempo, su computer. */
         .year-badge { position: absolute; right: 1rem; bottom: .8rem; background: #fff; color: #000; font-size: 12px; line-height: 1; font-weight: 700; padding: 4px 6px; border-radius: 5px; }
@@ -289,6 +292,7 @@
         @media (max-width: 999px) {
             body.quali-wide #detailsList > .year-row { padding-bottom: 2.6rem; }
             body.quali-wide .year-badge { top: auto; bottom: .8rem; }
+            body.quali-wide .year-surname { flex-wrap: wrap; gap: 0 8px; }
         }
         #panelDialogBox { border-radius: 26px; }
         #panelDialogBox > div { padding: 1.25rem 1rem; border-radius: 26px; }
@@ -4288,7 +4292,6 @@
                     }
                 });
             } else {
-                const recordSeconds = Math.min(...filtered.map(d => d.seconds));
                 currentChart = new Chart(ctx, {
                     type: 'line',
                     data: {
@@ -4299,10 +4302,8 @@
                             backgroundColor: 'rgba(225,6,0, 0.1)',
                             borderWidth: 3,
                             tension: 0.2,
-                            // Interno dorato sul record del circuito (stesso
-                            // colore della scritta "Record" nei riquadri).
-                            pointBackgroundColor: filtered.map(d => d.seconds === recordSeconds ? '#FFD60A' : '#ffffff'),
-                            pointHoverBackgroundColor: filtered.map(d => d.seconds === recordSeconds ? '#FFD60A' : '#E10600'),
+                            pointBackgroundColor: '#ffffff',
+                            pointHoverBackgroundColor: '#E10600',
                             pointRadius: 5,
                             pointHoverRadius: 7
                         }]
@@ -4434,16 +4435,18 @@
                     card.tabIndex = 0;
                     card.title = `Vedi la telemetria del giro di pole ${d.year}`;
                 }
+                const names = d.driver.split(' ');
+                const surname = names.pop(), firstNames = names.join(' ');
                 const gap = isRecord ? 'Record' : `+${(d.seconds - recordSeconds).toFixed(3).replace('.', ',')}`;
                 card.innerHTML = `
                     <div class="year-who">
-                        <div class="year-driver"><span>${escapeHtml(d.driver)}</span></div>
+                        <div class="year-driver">${escapeHtml(firstNames)} <span class="year-surname">${escapeHtml(surname)}${poleTyreHtml(getTelemetryEntry(String(d.year), circuitName)?.tyre)}</span></div>
                         <div class="year-team">${escapeHtml(d.team)}</div>
-                        <div class="year-meta">${poleTyreHtml(getTelemetryEntry(String(d.year), circuitName)?.tyre)}<span>${escapeHtml(d.weather)}</span></div>
+                        <div class="year-meta"><span>${escapeHtml(d.weather)}</span></div>
                         ${hasTelemetryForYear ? '<div class="year-tel">Telemetria</div>' : ''}
                         ${d.penaltyNote ? `<div class="year-note">${escapeHtml(d.penaltyNote)}</div>` : ''}
                     </div>
-                    <div class="year-time num"><div>${d.timeStr}</div><div class="year-gap ${isRecord ? 'is-record' : ''}" title="Distacco dal record del circuito">${gap}</div></div>
+                    <div class="year-time num"><div class="${isRecord ? 'is-record' : ''}">${d.timeStr}</div><div class="year-gap ${isRecord ? 'is-record' : ''}" title="Distacco dal record del circuito">${gap}</div></div>
                     <span class="year-badge num">${d.year}</span>
                 `;
                 detailsList.appendChild(card);
