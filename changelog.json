@@ -9,7 +9,8 @@
           "items": [
             "Il sito ha un **aspetto tutto nuovo**: sfondo nero, riquadri arrotondati in stile «vetro» e **tempi con cifre da cronometro**, più facili da confrontare.",
             "Il nome del sito è in maiuscolo e i titoli delle Statistiche sono in rosso, maiuscolo e corsivo.",
-            "**Classifica, Calendario, Stagioni e News** hanno nuove icone a linea."
+            "**Classifica, Calendario, Stagioni e News** hanno nuove icone a linea.",
+            "Anche la **tendina delle notifiche** ha il nuovo stile, con gli stessi angoli arrotondati dei grafici."
           ]
         },
         {
@@ -32,7 +33,9 @@
           "items": [
             "Per confrontare due anni c'è ora **un tasto per ogni anno** accanto a «Confronta con».",
             "Per tornare al grafico dei tempi si tocca **«Tempi»**.",
-            "Su tablet la pagina non scorre più di lato quando compare l'avviso sui dati mancanti."
+            "Su tablet la pagina non scorre più di lato quando compare l'avviso sui dati mancanti.",
+            "Sul telefono il **nome del pilota è al centro del grafico**. Se confronti due anni, i piloti stanno uno sotto l'altro; ruotando il telefono, su una riga sola.",
+            "Cambiando circuito o anno, il riquadro si allunga e si accorcia **senza scatti**."
           ]
         },
         {
@@ -47,7 +50,8 @@
             "Il **nome del GP è anche il menu**: toccalo per scegliere un'altra gara. Sotto trovi stagione e round.",
             "A stagione conclusa, sotto il racconto dell'anno, c'è un nuovo paragrafo: **Tempi in qualifica rispetto agli anni precedenti**.",
             "Spiega quanto le pole sono state più veloci o più lente degli anni prima, tenendo conto dei **cambi di regolamento**. Nel 2026 sono state più lente del 2025 di circa 2,1 secondi (valore mediano).",
-            "Il testo è scritto con l'IA dai dati del sito."
+            "Il testo è scritto con l'IA dai dati del sito.",
+            "Corretti i dati di tre GP del 2026: **Melbourne, Spa e Madrid**. Se i dati di una gara vengono corretti dopo, ora la sua scheda si aggiorna da sola."
           ]
         },
         {
@@ -56,6 +60,48 @@
             "Dentro ogni anno ci sono due tasti: **Classifiche** e **Risultati**.",
             "**Classifiche** mostra la classifica finale di piloti e costruttori, dal 2021 al 2026. **Risultati** è l'elenco delle gare di prima.",
             "Anche le prossime stagioni avranno la loro classifica finale, una volta concluse."
+          ]
+        },
+        {
+          "title": "Passo gara",
+          "items": [
+            "Corretti **gomme e periodi di safety car** in alcune gare dal 2023 al 2026, come Interlagos 2023 e Spa 2026.",
+            "In classifica, al posto del trattino, si legge **DSQ** (squalificato) o **NC** (non classificato).",
+            "Le scritte **SC** e **VSC** della safety car e il segno + o − del distacco si leggono sempre per intero.",
+            "Se guardi **un solo pilota** e lo scegli anche come secondo, i grafici non si fermano più a metà.",
+            "Se una gara non si carica, compare un messaggio con il tasto **Riprova**."
+          ]
+        },
+        {
+          "title": "Calendario e risultati",
+          "items": [
+            "Sul telefono i **vincitori** sono scritti con nome e cognome, con la scuderia sotto. Vale in Calendario e in Stagioni.",
+            "**Ritirato, Non classificato e Squalificato** si leggono per intero."
+          ]
+        },
+        {
+          "title": "Dati sempre aggiornati",
+          "items": [
+            "Se lasci il sito aperto, ogni **45 minuti** controlla se ci sono dati nuovi. Quando ci torni si aggiorna da solo e ti riporta dove eri.",
+            "Se invece lo stai usando, in basso compare l'avviso **«Dati nuovi»**: toccalo per aggiornare.",
+            "Con **poca rete** il sito si apre comunque in pochi secondi, con gli ultimi dati salvati."
+          ]
+        },
+        {
+          "title": "Finestre",
+          "items": [
+            "In Classifica, Calendario, Stagioni e News **titolo e ✕ restano sempre visibili** mentre scorri, e si parte sempre dall'inizio.",
+            "Tutte le finestre si chiudono allo stesso modo: con la ✕, toccando fuori o con il tasto Esc.",
+            "Aprendo un altro giorno nelle Novità o un anno in Stagioni, la finestra si allunga **senza scatti**."
+          ]
+        },
+        {
+          "title": "Telefono, tablet e computer",
+          "items": [
+            "Sul telefono i **valori dei grafici** si chiudono quando togli il dito, invece di restare sopra le curve.",
+            "Cambiando sezione si parte sempre **dall'inizio della pagina**.",
+            "Sul telefono il **meteo** del prossimo GP sta su una riga. Toccando un anno, il grafico non finisce più sotto l'orologio.",
+            "Su tablet e computer le **icone delle sezioni** hanno tutte la stessa grandezza, e la pagina non si sposta più di lato quando apri una finestra."
           ]
         }
       ]
