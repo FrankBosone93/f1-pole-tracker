@@ -4448,7 +4448,9 @@
             document.getElementById('paceGapTitle').innerHTML =
                 `Distacco di <span style="color:${colors[1]}">${escapeHtml(drvB.code)}</span> da <span style="color:${colors[0]}">${escapeHtml(drvA.code)}</span> (sopra lo zero = ${escapeHtml(drvB.code)} dietro)`
                 + notes.map(n => ` · ${n}`).join('');
-            const fmtGap = v => (v > 0 ? '+' : '') + v.toFixed(1).replace('.', ',') + ' s';
+            // Da 100 s in su senza decimali: sul telefono il segno restava
+            // tagliato fuori dalla colonna dei numeri.
+            const fmtGap = v => (v > 0 ? '+' : '') + v.toFixed(Math.abs(v) < 100 ? 1 : 0).replace('.', ',') + ' s';
             paceGapChart = new Chart(document.getElementById('paceGapChart').getContext('2d'), {
                 type: 'line',
                 data: { datasets: [{ data: points, borderColor: colors[1], borderWidth: 2, pointRadius: 0, pointHoverRadius: 3, tension: 0.15,
