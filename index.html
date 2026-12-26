@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=7818225d47">
+    <link rel="stylesheet" href="styles.css?v=1a1a572d34">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -1540,21 +1540,22 @@
         }
 
         // Evidenzia i box "Anno YYYY" coinvolti nel grafico Telemetria, con
-        // gli stessi colori/tratti usati lì: bordo pieno rosso per l'anno
-        // principale, bordo tratteggiato blu per l'anno di confronto (se
+        // gli stessi colori/tratti usati lì: bordo pieno per l'anno
+        // principale, bordo tratteggiato per l'anno di confronto (se
         // scelto) - stessa combinazione delle due tracce sul grafico, così è
         // chiaro a colpo d'occhio quali due anni si stanno confrontando.
         // Nessun box evidenziato se non si è in vista Telemetria.
         function updateActiveYearCardHighlight() {
+            const colors = telemetryColors();
             document.querySelectorAll('#detailsList > div[data-year]').forEach(card => {
                 const isPrimary = chartViewMode === 'telemetry' && card.dataset.year === telemetryPrimarySeason;
                 const isCompare = chartViewMode === 'telemetry' && !!telemetryCompareYear && card.dataset.year === telemetryCompareYear;
                 card.classList.toggle('ring-2', isPrimary);
-                card.classList.toggle('ring-[#E10600]', isPrimary);
+                card.style.setProperty('--tw-ring-color', isPrimary ? colors[0] : '');
                 card.classList.toggle('outline', isCompare);
                 card.classList.toggle('outline-2', isCompare);
                 card.classList.toggle('outline-dashed', isCompare);
-                card.classList.toggle('outline-[#0A84FF]', isCompare);
+                card.style.outlineColor = isCompare ? colors[1] : '';
                 card.classList.toggle('outline-offset-2', isCompare);
             });
         }
@@ -1595,10 +1596,20 @@
         // --- STATISTICHE DEL GIRO (riquadri sotto la telemetria) ----------
         // A riposo: velocità minima e massima, % del giro a gas pieno, secondi
         // in frenata. Passando col mouse/dito sui grafici: velocità, marcia,
-        // acceleratore e freno nel punto indicato. Rosso = giro principale,
-        // blu = giro di confronto, come le curve.
-        const STAT_COLOR_PRIMARY = '#E10600';
-        const STAT_COLOR_COMPARE = '#0A84FF';
+        // acceleratore e freno nel punto indicato, con gli stessi colori delle
+        // curve.
+
+        // Colore della scuderia ("color" di OpenF1 nei dati della telemetria e
+        // del passo gara); grigio se manca.
+        const teamColor = d => /^#[0-9a-f]{6}$/i.test(d?.color || '') ? d.color : '#AEAEB2';
+        // I due colori di un confronto: se la scuderia è la stessa il secondo
+        // è bianco (anche se la tinta cambia da un anno all'altro).
+        const pairColors = (a, b) => [teamColor(a), a && b && a.team === b.team ? '#FFFFFF' : teamColor(b)];
+        // [giro principale, giro di confronto] della telemetria aperta.
+        function telemetryColors() {
+            return pairColors(getTelemetryEntry(telemetryPrimarySeason, select.value),
+                telemetryCompareYear ? getTelemetryEntry(telemetryCompareYear, select.value) : null);
+        }
         let telemetryStatsCtx = null; // { entries: [{entry, stats}], lastKey }
 
         // Riassunto di un giro. Medie pesate sul tempo (i campioni non sono
@@ -1710,10 +1721,11 @@
             ctx.lastKey = key;
 
             header.innerText = hoverT === null ? 'Riepilogo del giro' : `Valori a ${fmtDec(hoverT)} s del giro`;
+            const colors = telemetryColors();
             grid.innerHTML = boxes.map(([label, values]) => `
                 <div class="bg-gray-900 rounded-lg border border-gray-800 px-3 py-2">
                     <div class="text-[11px] text-gray-400">${label}</div>
-                    ${values.map((v, i) => `<div class="num ${i === 0 ? 'text-base font-semibold' : 'text-sm'}" style="color:${i === 0 ? STAT_COLOR_PRIMARY : STAT_COLOR_COMPARE}">${v}</div>`).join('')}
+                    ${values.map((v, i) => `<div class="num ${i === 0 ? 'text-base font-semibold' : 'text-sm'}" style="color:${colors[i]}">${v}</div>`).join('')}
                 </div>`).join('');
         }
 
@@ -1744,7 +1756,7 @@
         // --- MAPPA DEL TRACCIATO (sotto i riquadri della telemetria) -------
         // Disegnata con le posizioni reali dell'auto durante il giro di pole
         // (OpenF1, ~4 al secondo, un file per giro in tracks/ caricato solo quando serve).
-        // Il puntino rosso (e blu in confronto) segue l'istante indicato sui
+        // Il puntino (due in confronto, con i colori delle curve) segue l'istante indicato sui
         // grafici, interpolando tra due posizioni consecutive. Orientamento e
         // numeri delle curve come nelle grafiche ufficiali F1 (dati MultiViewer
         // salvati nel file del tracciato).
@@ -1860,9 +1872,10 @@
             const svg = document.getElementById('telemetryMap');
             trackMapCtx = null;
             if (chartViewMode !== 'telemetry') return;
+            const colors = telemetryColors();
             const items = [
-                { season: telemetryPrimarySeason, color: STAT_COLOR_PRIMARY },
-                telemetryCompareYear ? { season: telemetryCompareYear, color: STAT_COLOR_COMPARE } : null,
+                { season: telemetryPrimarySeason, color: colors[0] },
+                telemetryCompareYear ? { season: telemetryCompareYear, color: colors[1] } : null,
             ].filter(Boolean).map(it => ({ ...it, track: getTrack(it.season, select.value) }))
                 .map(it => ({ ...it, pts: it.track ? it.track.points : null }));
             const baseTrack = items[0].track;
@@ -2043,10 +2056,11 @@
                 return ` <span class="text-yellow-500" title="La telemetria dell'auto si è interrotta alla fonte (OpenF1): per quei tratti non esistono dati attendibili.">⚠️ ${label}dati OpenF1 assenti ${detail}</span>`;
             };
 
+            const colors = telemetryColors();
             if (caption) {
                 if (compareEntry) {
-                    caption.innerHTML = `<span style="color:#E10600">${escapeHtml(entry.driver)} '${yy(telemetryPrimarySeason)} — ${formatSecondsToTime(entry.lapTime)}</span>`
-                        + ` &nbsp;vs&nbsp; <span style="color:#0A84FF">${escapeHtml(compareEntry.driver)} '${yy(telemetryCompareYear)} — ${formatSecondsToTime(compareEntry.lapTime)}</span>`;
+                    caption.innerHTML = `<span style="color:${colors[0]}">${escapeHtml(entry.driver)} '${yy(telemetryPrimarySeason)} — ${formatSecondsToTime(entry.lapTime)}</span>`
+                        + ` &nbsp;vs&nbsp; <span style="color:${colors[1]}">${escapeHtml(compareEntry.driver)} '${yy(telemetryCompareYear)} — ${formatSecondsToTime(compareEntry.lapTime)}</span>`;
                 } else {
                     caption.innerText = `${entry.driver} (${entry.team}) — ${formatSecondsToTime(entry.lapTime)}`;
                 }
@@ -2110,10 +2124,10 @@
             const fixedYAxisWidth = { afterFit: scale => { scale.width = Y_AXIS_WIDTH; } };
 
             const speedDatasets = [
-                { label: `${entry.driver} '${yy(telemetryPrimarySeason)}`, data: speedPoints, borderColor: '#E10600', borderWidth: 2, pointRadius: 0, tension: 0.15 }
+                { label: `${entry.driver} '${yy(telemetryPrimarySeason)}`, data: speedPoints, borderColor: colors[0], borderWidth: 2, pointRadius: 0, tension: 0.15 }
             ];
             if (compareEntry) {
-                speedDatasets.push({ label: `${compareEntry.driver} '${yy(telemetryCompareYear)}`, data: compareSpeedPoints, borderColor: '#0A84FF', borderWidth: 2, pointRadius: 0, tension: 0.15, borderDash: [5, 3] });
+                speedDatasets.push({ label: `${compareEntry.driver} '${yy(telemetryCompareYear)}`, data: compareSpeedPoints, borderColor: colors[1], borderWidth: 2, pointRadius: 0, tension: 0.15, borderDash: [5, 3] });
             }
 
             // Asse con passo uniforme, da un multiplo all'altro del passo, e
@@ -2168,10 +2182,10 @@
             });
 
             const gearDatasets = [
-                { label: `${entry.driver} '${yy(telemetryPrimarySeason)}`, data: gearPoints, borderColor: '#AEAEB2', borderWidth: 1.5, pointRadius: 0, stepped: true }
+                { label: `${entry.driver} '${yy(telemetryPrimarySeason)}`, data: gearPoints, borderColor: colors[0], borderWidth: 1.5, pointRadius: 0, stepped: true }
             ];
             if (compareEntry) {
-                gearDatasets.push({ label: `${compareEntry.driver} '${yy(telemetryCompareYear)}`, data: compareGearPoints, borderColor: '#0A84FF', borderWidth: 1.5, pointRadius: 0, stepped: true, borderDash: [5, 3] });
+                gearDatasets.push({ label: `${compareEntry.driver} '${yy(telemetryCompareYear)}`, data: compareGearPoints, borderColor: colors[1], borderWidth: 1.5, pointRadius: 0, stepped: true, borderDash: [5, 3] });
             }
 
             telemetryGearChart = new Chart(gearCanvas.getContext('2d'), {
@@ -3301,10 +3315,9 @@
         // Colori dei due piloti (dal 2026-12-26, prima rosso e blu fissi):
         // quello della scuderia nei dati della gara (OpenF1). Se il pilota B
         // è della stessa scuderia di A, bianco. B è sempre tratteggiato.
-        const teamColor = d => /^#[0-9a-f]{6}$/i.test(d?.color || '') ? d.color : '#AEAEB2';
         function paceColors(race) {
             const [a, b] = [paceState.a, paceState.b].map(code => code ? race.drivers.find(d => d.code === code) : null);
-            return [teamColor(a), a && b && a.team === b.team ? '#FFFFFF' : teamColor(b)];
+            return pairColors(a, b);
         }
         // "#4781D7", 0.15 -> "rgba(71,129,215,0.15)"
         const withAlpha = (hex, alpha) => `rgba(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',')},${alpha})`;

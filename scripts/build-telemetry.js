@@ -33,6 +33,7 @@ const { writeStatus } = require('./lib/status');
 const { openf1Json, openf1Sessions, CIRCUIT_MAP, circuitSlug } = require('./lib/openf1');
 const { fetchJson } = require('./lib/http');
 const { splitTelemetry } = require('./lib/telemetry-split');
+const { fillTeamColors } = require('./lib/team-colors');
 
 const OUT_PATH = path.join(__dirname, '..', 'telemetry.json');
 // Tracciati dei giri di pole: un file per circuito e anno in
@@ -263,6 +264,7 @@ async function buildCircuitTelemetry(session, season) {
         // non quelli di OpenF1 ("Kimi Antonelli", "Red Bull Racing").
         driver: found.poleEntry.driver,
         team: found.poleEntry.team || (driverInfo ? driverInfo.team_name : null),
+        color: driverInfo && /^[0-9a-f]{6}$/i.test(driverInfo.team_colour || '') ? `#${driverInfo.team_colour.toUpperCase()}` : null,
         lapTime: Math.round(poleLap.lap_duration * 1000) / 1000,
         samples,
         track: await buildTrack(session, season, poleLap),
@@ -300,7 +302,9 @@ async function buildSeason(season, existingCircuits, saveProgress) {
     for (const [name, entry] of Object.entries(circuits)) {
         const pole = getPoleEntry(season, name);
         if (pole && (entry.driver !== pole.driver || (pole.team && entry.team !== pole.team))) {
-            circuits[name] = { ...entry, driver: pole.driver, team: pole.team || entry.team };
+            const team = pole.team || entry.team;
+            // Scuderia cambiata: il colore si ricalcola (fillTeamColors).
+            circuits[name] = { ...entry, driver: pole.driver, team, color: team === entry.team ? entry.color : null };
             renamed++;
         }
     }
@@ -326,6 +330,9 @@ async function buildSeason(season, existingCircuits, saveProgress) {
         }
     }
     await Promise.all(Array.from({ length: Math.min(CIRCUIT_CONCURRENCY, toProcess.length) }, worker));
+
+    const colored = fillTeamColors(season, circuits);
+    if (colored) { console.log(`${colored} colori della scuderia completati.`); saveProgress(circuits); }
 
     // Tracciati mancanti per giri già in archivio (scaricati prima che
     // esistesse la mappa, o un download del tracciato andato male): si
