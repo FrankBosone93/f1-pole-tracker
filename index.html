@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=3150acd6e0">
+    <link rel="stylesheet" href="styles.css?v=ac47b6e495">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -226,6 +226,12 @@
         body.quali-wide #detailsList .detail-driver { row-gap: .125rem; }
         /* Vista Telemetria (body.telemetry-wide): pilota e tempo centrati. */
         #chartCaption.is-centered, body.telemetry-wide #chartCaption { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+        /* Statistiche: il titolo del GP è anche il menu per cambiarlo (il
+           select, trasparente, copre tutto il riquadro). */
+        .gp-picker { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px 10px 14px; border-radius: 14px; background: #2C2C2E; }
+        .gp-picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; background: #2C2C2E; color: #fff; }
+        .gp-picker:has(select:hover) { background: #343437; }
+        .gp-picker:has(select:focus-visible) { outline: 2px solid #E10600; outline-offset: 2px; }
         /* Tasti degli anni da confrontare nella telemetria. */
         #telemetryCompare:not(.hidden) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #AEAEB2; white-space: nowrap; }
         #chartHeader + #telemetryCompare { margin: 2px 0 10px; }
@@ -245,7 +251,7 @@
         .rounded-xl.border { border-color: transparent; }
         #paceStatsGrid > div, #telemetryStatsGrid > div, #telemetryMapBox { border-color: transparent; }
         select { border-color: transparent !important; }
-        #circuitSelect, #paceView select, #statsView select { appearance: none; -webkit-appearance: none; text-overflow: ellipsis; padding-right: 2.2rem;
+        #circuitSelect, #paceView select { appearance: none; -webkit-appearance: none; text-overflow: ellipsis; padding-right: 2.2rem;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 10l4-4 4 4M8 14l4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .7rem center; background-size: 16px; }
         #seasonButtons button { border-color: transparent; }
         .season-icon { width: 20px; height: 20px; flex: none; }
@@ -3554,55 +3560,51 @@
             return statsYearCache[year];
         }
 
-        // corner = elemento facoltativo in alto a destra, sulla riga del titolo.
-        // Titoli in corsivo maiuscolo da 16px (dal 2026-11-11, prima 14px
-        // grassetto). Il titolo vuole almeno 16rem: se accanto al menu dei GP
-        // non c'è spazio (telefono, desktop stretto) il menu va sotto, così
-        // anche "JEDDAH (ARABIA SAUDITA) 2026 - R2" resta su due righe.
-        const statsCard = (title, body, corner = '') => `<div class="bg-[#1C1C1E] p-4 rounded-xl border border-gray-800 mb-4">
-                <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 mb-3">
-                    <h2 class="flex-[1_1_16rem] min-w-0 text-lg leading-snug italic font-bold tracking-tight uppercase text-[#E10600]">${title}</h2>${corner}
-                </div>${body}</div>`;
+        // Titoli in corsivo maiuscolo da 18px. head = intestazione al posto del
+        // semplice titolo (scheda del GP).
+        const statsTitle = title => `<h2 class="text-lg leading-snug italic font-bold tracking-tight uppercase text-[#E10600]">${title}</h2>`;
+        const statsCard = (title, body, head = statsTitle(title)) => `<div class="bg-[#1C1C1E] p-4 rounded-xl border border-gray-800 mb-4">
+                <div class="mb-3">${head}</div>${body}</div>`;
 
-        // Menu per scegliere il GP, in alto a destra (telefono: sotto il titolo,
-        // largo quanto il riquadro), con lo stile dei menu del Passo gara (xl:-my-1.5: accanto al
-        // titolo resta centrato con lui senza abbassare il testo): mostra sempre "Scegli un
-        // circuito" (il GP scelto è nel titolo); i GP della stagione in corso e,
-        // divisi per anno, quelli delle stagioni passate (pastSeasons).
-        function statsGpMenuHtml() {
+        // Titolo della scheda del GP e insieme menu per cambiarlo (dal
+        // 2026-12-26, prima un menu "Scegli un circuito" accanto al titolo): nome
+        // del GP, sotto stagione e round. Nel menu i GP della stagione in corso
+        // e, divisi per anno, quelli delle stagioni passate (pastSeasons), dal
+        // più recente. Con un solo GP resta il riquadro, senza menu.
+        function statsGpPickerHtml(title, subtitle, file) {
             const seasons = [{ year: statsData.year, gps: statsData.gps || [] }, ...(statsData.pastSeasons || [])]
                 .filter(season => season.gps.length);
-            if (seasons.reduce((n, season) => n + season.gps.length, 0) < 2) return '';
             const options = season => season.gps.slice().reverse()
-                .map(g => `<option value="${escapeHtml(g.file)}">R${g.round} - ${escapeHtml(g.circuit)}</option>`).join('');
-            return `<select aria-label="Scegli il GP" onchange="selectStatsGp(this.value)" class="w-full md:w-48 xl:-my-1.5 bg-[#2C2C2E] text-white text-sm border border-gray-700 rounded-lg p-2 cursor-pointer focus:outline-none focus:border-[#E10600]">
-                <option value="" selected disabled hidden>Scegli un circuito</option>
-                ${seasons.length > 1 ? seasons.map(season => `<optgroup label="${season.year}">${options(season)}</optgroup>`).join('') : options(seasons[0])}
-            </select>`;
+                .map(g => `<option value="${escapeHtml(g.file)}"${g.file === file ? ' selected' : ''}>R${g.round} - ${escapeHtml(g.circuit)}</option>`).join('');
+            const hasMenu = seasons.reduce((n, season) => n + season.gps.length, 0) > (file ? 1 : 0);
+            return `<div class="gp-picker">
+                <div class="min-w-0">${statsTitle(title)}<div class="text-xs text-gray-400">${subtitle}</div></div>
+                ${hasMenu ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg>
+                <select aria-label="Scegli il GP" data-file="${escapeHtml(file || '')}" onchange="selectStatsGp(this.value)">
+                    ${file ? '' : '<option value="" selected disabled hidden>Scegli il GP</option>'}
+                    ${seasons.length > 1 ? seasons.map(season => `<optgroup label="${season.year}">${options(season)}</optgroup>`).join('') : options(seasons[0])}
+                </select>` : ''}
+            </div>`;
         }
 
         // Scheda di un GP: il racconto scritto da Claude (se c'è), un fatto per
         // riga, poi i link alle viste del GP.
         function statsGpCardHtml(data, gp) {
-            const menu = statsGpMenuHtml();
-            if (!gp) return statsCard(`GP ${data.year}`, '<p class="text-sm text-gray-500">Nessun GP ancora disputato in questa stagione.</p>', menu);
+            if (!gp) return statsCard('', '<p class="text-sm text-gray-500">Nessun GP ancora disputato in questa stagione.</p>',
+                statsGpPickerHtml(`GP ${data.year}`, 'Stagione non ancora iniziata'));
             // **grassetto** nei fatti, come nelle Novità.
             const facts = gp.facts.map(f => `<li class="flex gap-2"><span class="shrink-0">${f.icon}</span><span>${changelogItemHtml(f.text)}</span></li>`).join('');
             const qualiLink = '#' + new URLSearchParams({ c: gp.circuit }).toString().replace(/\+/g, '%20');
             const paceLink = '#' + new URLSearchParams({ mode: 'pace', y: String(data.year), c: gp.circuit }).toString().replace(/\+/g, '%20');
-            // Titolo "Interlagos (San Paolo) 2026 - R20" (dal 2026-11-11,
-            // prima "20. Interlagos (San Paolo) 2026"); nel menu dei GP
-            // "R20 - Interlagos (San Paolo)".
-            // "2026 - R20" va a capo tutto insieme (dopo il trattino il
-            // browser andrebbe a capo anche con spazi non divisibili).
-            return statsCard(`${escapeHtml(gp.circuit)} <span class="whitespace-nowrap">${data.year} - R${gp.round}</span>`,
+            const file = (data.gps || []).find(g => g.circuit === gp.circuit)?.file;
+            return statsCard('',
                     `${gp.story?.text ? `<p class="text-sm text-gray-200 leading-relaxed">${escapeHtml(gp.story.text)}</p>
                     <p class="text-[11px] text-gray-500 mt-1.5 mb-4 pb-4 border-b border-gray-800">Racconto scritto con l'IA dai dati del sito.</p>` : ''}
                     <ul class="space-y-2 text-sm text-gray-200">${facts}</ul>
                     <div class="flex gap-4 mt-4 text-xs">
                         <a href="${qualiLink}" class="text-gray-400 hover:text-white underline">Qualifiche →</a>
                         <a href="${paceLink}" class="text-gray-400 hover:text-white underline">Passo gara →</a>
-                    </div>`, menu);
+                    </div>`, statsGpPickerHtml(escapeHtml(gp.circuit), `Stagione ${data.year} · Round ${gp.round}`, file));
         }
 
         // Un GP di un'altra stagione porta con sé la sua stagione in numeri e
@@ -3623,9 +3625,14 @@
                 const sameSeason = data === statsView;
                 if (!sameSeason) renderStats(data);
                 const gpCard = document.getElementById('statsGpCard');
+                const focused = gpCard.contains(document.activeElement);
                 gpCard.innerHTML = statsGpCardHtml(data, gp);
+                if (focused) gpCard.querySelector('select')?.focus({ preventScroll: true });
                 if (sameSeason) fadeIn(gpCard);
             } catch (err) {
+                // Il menu torna sul GP ancora mostrato.
+                const menu = document.querySelector('#statsGpCard select');
+                if (menu) menu.value = menu.dataset.file;
                 document.querySelector('#statsGpCard ul')?.insertAdjacentHTML('beforebegin', '<p class="text-sm text-gray-500 mb-3">GP non disponibile al momento.</p>');
             }
         }
