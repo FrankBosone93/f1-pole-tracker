@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=2fe816f64d">
+    <link rel="stylesheet" href="styles.css?v=682b688f2a">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -151,7 +151,34 @@
         #chartCard { scroll-margin-top: calc(env(safe-area-inset-top) + 12px); }
         body.phone-landscape { padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
         body.phone-landscape #toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
-        @media (prefers-reduced-transparency: reduce) { .tab-bar-glass { background: rgba(44, 44, 48, .97); } }
+        /* Avviso "Dati nuovi" (dal 2026-12-27, vedi checkNewData): vetro come la
+           barra delle sezioni. Dove la barra è in basso (telefono) le sta
+           subito sopra, 74px = i 66 della barra più 8, e scorrendo si
+           rimpicciolisce e scende insieme a lei: stessa scala, intorno allo
+           stesso punto. Con una finestra aperta prende il posto della barra.
+           Su computer sta in basso al centro. */
+        .fresh-note { position: fixed; left: 0; right: 0; bottom: 24px; z-index: 39; display: flex; justify-content: center; pointer-events: none;
+            transition: transform .3s cubic-bezier(.2, .8, .2, 1), z-index 0s .2s; }
+        .fresh-note > div { pointer-events: auto; display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; white-space: nowrap;
+            background: rgba(44, 44, 48, .8); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, .14);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -1px 0 rgba(255, 255, 255, .06); }
+        .tab-bar ~ .fresh-note { --scale: calc(1 - .16 * var(--tab-shrink, 0)); bottom: calc(max(8px, env(safe-area-inset-bottom) - 14px) + 74px); }
+        .tab-bar ~ .fresh-note > div { transform-origin: 50% calc(100% + 74px); transform: scale(var(--scale)); }
+        .fresh-note.snapping > div { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+        html.dialog-open .fresh-note { z-index: 60; transition: transform .3s cubic-bezier(.2, .8, .2, 1) .08s; }
+        html.dialog-open .tab-bar ~ .fresh-note { transform: translateY(calc(74px * var(--scale))); }
+        .fresh-note button { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        /* Si tocca tutta la pillola, bordo compreso. */
+        .fresh-note button::after { content: ''; position: absolute; inset: -6px; }
+        .fresh-go { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 12px; font-size: 13px; color: rgba(235, 235, 245, .75); }
+        .fresh-go b { font-weight: 600; color: #fff; }
+        .fresh-go svg { width: 17px; height: 17px; color: #FF3B30; }
+        .fresh-x { width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, .13); color: #D1D1D6; font-size: 13px; line-height: 1; }
+        /* Il messaggio breve in basso ("Link copiato") passa sopra l'avviso. */
+        .fresh-note:not(:empty) ~ #toast { bottom: 80px; }
+        .tab-bar ~ .fresh-note:not(:empty) ~ #toast { bottom: calc(max(8px, env(safe-area-inset-bottom) - 14px) + 128px); }
+        @media (prefers-reduced-transparency: reduce) { .tab-bar-glass, .fresh-note > div { background: rgba(44, 44, 48, .97); } }
         /* Telefono ruotato in orizzontale (classe messa da applyLayoutMode):
            lo schermo è largo come un tablet ma alto meno di 500px, quindi il
            layout desktop a due colonne (grafico alto 440px) non ci starebbe.
@@ -351,9 +378,29 @@
             body.quali-wide .year-badge { top: auto; bottom: .8rem; }
             body.quali-wide .year-surname { flex-wrap: wrap; gap: 0 8px; }
         }
-        #panelDialogBox { border-radius: 26px; }
-        #panelDialogBox > div { padding: 1.25rem 1rem; border-radius: 26px; }
-        #panelDialogBox > button { width: 30px; height: 30px; border-radius: 50%; background: #3A3A3C; color: #D1D1D6; font-size: 13px; }
+        /* Vincitore nel Calendario e nelle Stagioni: "Nome Cognome (Scuderia)".
+           Dal 2026-12-27 sul telefono la scuderia va sotto il nome e, dove non
+           c'è posto, va a capo il circuito (intera la parte tra parentesi):
+           prima a 393px 73 vincitori su 137 finivano con i puntini. */
+        .win-team::before { content: ' ('; }
+        .win-team::after { content: ')'; }
+        @media (max-width: 543px) {
+            .win-team { display: block; font-size: 11px; font-weight: 400; color: #8E8E93; }
+            .win-team::before, .win-team::after { content: none; }
+            .race-where { flex-shrink: 99999; min-width: min-content; margin-right: -4px; }
+        }
+        #panelDialogBox { border-radius: 26px; scroll-padding-top: 6rem; }
+        #panelDialogBox > [id$="Panel"] { padding: 1.25rem 1rem; border-radius: 26px; }
+        /* Classifica, Calendario, Stagioni e News: titolo e ✕ fermi in alto,
+           scorre solo il contenuto, che sfuma passandoci sotto (dal
+           2026-12-26, come nelle Novità e nella tendina delle notifiche).
+           Prima scorrevano via, e per chiudere si doveva tornare in cima. */
+        .panel-close { position: sticky; top: 0; height: 0; z-index: 10; }
+        .panel-close > button { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%; background: #3A3A3C; color: #D1D1D6; font-size: 13px; line-height: 1; cursor: pointer; }
+        .panel-close > button:hover { color: #fff; }
+        .panel-head { position: sticky; top: 0; z-index: 5; margin: -1.25rem -1rem .75rem; padding: 1.25rem 1rem 0; border-radius: 26px 26px 0 0; background: #1C1C1E; }
+        #classificaPanel > .panel-head { margin-bottom: 1rem; }
+        .panel-head::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: .75rem; background: linear-gradient(#1C1C1E, rgba(28, 28, 30, 0)); pointer-events: none; }
     </style>
 </head>
 <!-- Larghezza massima su desktop 1196px = 72rem (1152px) + 44px: fino al
@@ -637,18 +684,18 @@
     </footer>
 
     <!-- Finestra dei pannelli della stagione (tasti #seasonButtons): uno
-         alla volta, sopra la pagina. Si apre e si chiude
-         da sola quando un pannello compare o sparisce (syncPanelDialog).
-         Ancorata in alto e non al centro, come le Novità e le Notifiche:
-         se il contenuto cambia altezza (Stagioni: dall'elenco degli anni
-         alle gare) il titolo resta fermo e la finestra si allunga solo
-         verso il basso. -->
+         alla volta, sopra la pagina, al centro dello schermo. Si apre e si
+         chiude da sola quando un pannello compare o sparisce
+         (syncPanelDialog). Scorre #panelDialogBox; la ✕ (.panel-close) e il
+         titolo di ogni pannello (.panel-head) restano fermi in alto. -->
     <div id="panelDialog" class="fixed inset-0 z-50 bg-black/70 items-center justify-center p-4" style="display:none">
         <div id="panelDialogBox" class="relative w-full max-w-lg max-h-[85vh] overflow-y-auto overscroll-contain rounded-xl">
-            <button type="button" onclick="closePanelDialog()" class="absolute top-3 right-3 z-10 text-gray-400 hover:text-white text-lg leading-none px-1" aria-label="Chiudi">✕</button>
+            <div class="panel-close"><button type="button" onclick="closePanelDialog()" aria-label="Chiudi">✕</button></div>
                 <!-- Pannello Classifica (nascosto di default). -->
                 <div id="classificaPanel" class="hidden bg-[#1C1C1E] p-4 rounded-xl border border-gray-800">
-                    <div class="text-xs text-gray-500 pb-2 mb-4 border-b border-gray-700" id="classificaMeta"></div>
+                    <div class="panel-head">
+                        <div class="text-xs text-gray-500 pb-2 border-b border-gray-700" id="classificaMeta"></div>
+                    </div>
                     <div class="space-y-4 md:space-y-0 md:grid md:grid-cols-2 md:gap-6">
                         <div>
                             <h3 class="text-lg font-bold tracking-tight text-white mb-2" id="driverRankingTitle">Classifica Piloti</h3>
@@ -663,8 +710,10 @@
 
                 <!-- Pannello Calendario (Nascosto di default) -->
                 <div id="calendarPanel" class="hidden bg-[#1C1C1E] p-4 rounded-xl border border-gray-800 space-y-3">
-                    <h3 class="text-lg font-bold tracking-tight text-white" id="calendarPanelTitle">Calendario</h3>
-                    <div class="text-xs text-gray-500 pb-2 border-b border-gray-700" id="calendarMeta"></div>
+                    <div class="panel-head space-y-3">
+                        <h3 class="text-lg font-bold tracking-tight text-white" id="calendarPanelTitle">Calendario</h3>
+                        <div class="text-xs text-gray-500 pb-2 border-b border-gray-700" id="calendarMeta"></div>
+                    </div>
                     <div id="calendarList" class="list-group text-sm"></div>
                 </div>
 
@@ -672,7 +721,7 @@
                      degli anni, poi (cliccandone uno) l'elenco gare/risultati di
                      quella stagione, con lo stesso stile del pannello Calendario. -->
                 <div id="previousYearsPanel" class="hidden bg-[#1C1C1E] p-4 rounded-xl border border-gray-800 space-y-3">
-                    <div class="flex items-center gap-3">
+                    <div class="panel-head flex items-center gap-3">
                         <button id="prevYearsBackBtn" onclick="showPreviousYearsList()" class="hidden text-gray-400 hover:text-white text-xs cursor-pointer">← Anni</button>
                         <h3 class="text-lg font-bold tracking-tight text-white" id="previousYearsTitle">Stagioni precedenti</h3>
                     </div>
@@ -682,7 +731,7 @@
                 <!-- Pannello News (Nascosto di default): ultime 5 notizie F1 da
                      FormulaPassion.it (news.json, scaricato da update-news.js). -->
                 <div id="newsPanel" class="hidden bg-[#1C1C1E] p-4 rounded-xl border border-gray-800 space-y-3">
-                    <h3 class="text-lg font-bold tracking-tight text-white">News</h3>
+                    <h3 class="panel-head text-lg font-bold tracking-tight text-white">News</h3>
                     <div id="newsList" class="list-group text-sm"></div>
                     <div class="text-xs text-gray-500 pt-2 border-t border-gray-700" id="newsMeta"></div>
                 </div>
@@ -707,6 +756,9 @@
             </button>
         </div>
     </nav>
+
+    <!-- Avviso "Dati nuovi": vuoto finché non serve (showFreshNote). -->
+    <div id="freshNote" class="fresh-note" role="status"></div>
 
     <div id="toast" role="status" aria-live="polite" class="fixed left-1/2 -translate-x-1/2 bottom-6 z-[60] bg-gray-800 text-gray-100 text-sm px-4 py-2 rounded-lg border border-gray-700 shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
@@ -733,7 +785,8 @@
         // riquadro "Prossimo GP" (dal 2026-12-17), sul telefono (anche
         // ruotato) sopra la scelta del circuito, come prima.
         // Anche la barra delle sezioni: su computer ferma nell'intestazione,
-        // sotto le Novità; sul telefono in basso, prima del toast.
+        // sotto le Novità; sul telefono in basso, prima dell'avviso "Dati
+        // nuovi" (è questo posto a farlo stare sopra la barra, vedi lo stile).
         function placeHeaderControls() {
             const desktop = isDesktopLayout();
             const buttons = document.getElementById('seasonButtons');
@@ -745,11 +798,11 @@
             }
             const bar = document.getElementById('tabBar');
             const barSlot = document.getElementById('tabBarDesktopSlot');
-            const toast = document.getElementById('toast');
-            if (bar && barSlot && toast) {
+            const note = document.getElementById('freshNote');
+            if (bar && barSlot && note) {
                 const target = desktop ? barSlot : document.body;
                 if (bar.parentElement !== target) {
-                    if (desktop) barSlot.appendChild(bar); else toast.before(bar);
+                    if (desktop) barSlot.appendChild(bar); else note.before(bar);
                     if (typeof updateTabBar === 'function') requestAnimationFrame(updateTabBar);
                 }
             }
@@ -1260,6 +1313,18 @@
             };
         }
 
+        // File di dati letti all'apertura, con il testo com'è arrivato: serve
+        // a capire più tardi se sono cambiati (vedi readNewData).
+        const loadedText = {};
+        async function readJson(url) {
+            const res = await fetch(url, { cache: 'no-cache' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const text = await res.text();
+            const data = JSON.parse(text);
+            loadedText[url] = text;
+            return data;
+        }
+
         // baseData = fonte di verità "ufficiale", caricata da data.json con fetch() più sotto.
         let baseData = [];
         let poleData = [];
@@ -1458,6 +1523,151 @@
             try { await fetch(location.pathname, { cache: 'reload' }); } catch (err) { /* offline: si ricarica comunque */ }
             if (location.hash || location.search) location.replace(location.pathname);
             else location.reload();
+        }
+
+        // --- DATI NUOVI ---------------------------------------------------
+        // La pagina può restare aperta per ore (app in secondo piano, scheda
+        // sul computer) con i dati di quando è stata caricata: fino al
+        // 2026-12-27 per vedere quelli nuovi si doveva ricaricarla. Ora,
+        // passati 45 minuti dall'ultima lettura, si guarda se i file sono
+        // cambiati: tornando sulla pagina (onReturn) e, se resta davanti,
+        // ogni minuto (vedi initApp). Con dati nuovi:
+        // - tornando, se non si è ancora toccato nulla e non ci sono finestre
+        //   aperte, la pagina si ricarica da sola nello stesso punto;
+        // - altrimenti compare l'avviso "Dati nuovi": si ricarica toccandolo
+        //   o, se lo si lascia lì o lo si chiude, tornando la volta dopo.
+        const DATA_CHECK_MS = 45 * 60000;
+        // Il contenuto di questi file cambia solo se cambiano i dati: gli
+        // script non li riscrivono per aggiornare la data.
+        const DATA_FILES = ['data.json', 'calendar.json', 'standings.json', 'telemetry/index.json', 'history/index.json', 'stats.json', 'pace/index.json'];
+        // News e meteo previsto cambiano più spesso: si aggiornano sul posto,
+        // senza ricaricare e senza avviso.
+        const QUIET_FILES = {
+            'news.json': data => { newsData = data; },
+            'forecast.json': data => { forecastData = data; if (calendarData) renderFeaturedRace(); },
+        };
+        let lastDataCheck = PAGE_LOADED_AT;
+        let newDataFound = false;
+        async function readNewData() {
+            const files = [...DATA_FILES, ...Object.keys(QUIET_FILES)];
+            const start = Date.now();
+            try {
+                const [, ...texts] = await Promise.all([
+                    // Non passa dal service worker: senza rete fallisce, invece
+                    // di far confrontare i dati con la loro copia salvata, e si
+                    // riprova dopo un minuto.
+                    fetch('data.json', { method: 'HEAD', cache: 'no-store' }),
+                    ...files.map(url => fetch(url, { cache: 'no-cache' }).then(res => res.ok ? res.text() : null)),
+                ]);
+                // Rete lentissima: il service worker può aver risposto con le
+                // copie salvate (NETWORK_WAIT_MS), quindi si riprova anche qui.
+                if (Date.now() - start < 4000) lastDataCheck = Date.now();
+                files.forEach((url, i) => {
+                    if (texts[i] === null || texts[i] === loadedText[url]) return;
+                    if (!QUIET_FILES[url]) { newDataFound = true; return; }
+                    QUIET_FILES[url](JSON.parse(texts[i]));
+                    loadedText[url] = texts[i];
+                });
+                // Niente di nuovo: "Dati aggiornati al" segna l'ultimo giro.
+                if (!newDataFound) updateApiHealthBadge().catch(() => {});
+            } catch (err) { /* senza rete */ }
+        }
+        const dataCheckDue = () => !newDataFound && !document.hidden && Date.now() - lastDataCheck >= DATA_CHECK_MS;
+        // Un controllo alla volta, anche se chiesto insieme.
+        let dataCheck = null;
+        const checkNewData = () => (dataCheck ||= readNewData().finally(() => { dataCheck = null; }));
+
+        let returnedAt = 0;  // ultimo ritorno sulla pagina
+        let lastInputAt = 0; // ultimo tocco, tasto o rotella
+        ['pointerdown', 'keydown', 'wheel'].forEach(type => window.addEventListener(type, () => { lastInputAt = Date.now(); }, { capture: true, passive: true }));
+        async function onReturn() {
+            const at = returnedAt = Date.now();
+            if (dataCheck || dataCheckDue()) await checkNewData();
+            if (!newDataFound) return;
+            // Un attimo di attesa: tornando dal tocco di una notifica vale il
+            // suo indirizzo, ed è lei a ricaricare la pagina (vedi hashchange).
+            await new Promise(r => setTimeout(r, Math.max(0, at + 400 - Date.now())));
+            if (at !== returnedAt || document.hidden) return;
+            // Mai sotto le dita, né a lettura già iniziata (rete lenta).
+            const untouched = lastInputAt < at && Date.now() - at < 3000;
+            if (untouched && !openDialogs().length && navigator.onLine) reloadKeepingView();
+            else showFreshNote();
+        }
+
+        // Ricarica la pagina e torna dove si era. Sezione, circuito, vista,
+        // anni e piloti sono già nell'indirizzo; il resto passa alla pagina
+        // nuova con sessionStorage (keptView, restoreView).
+        const KEPT_VIEW_KEY = 'keptView';
+        let reloading = false;
+        let openingCircuit = null; // circuito proposto all'apertura (initApp)
+        function reloadKeepingView() {
+            if (reloading) return;
+            reloading = true;
+            // Sul circuito proposto all'apertura si riparte senza indirizzo:
+            // se intanto è iniziato un altro weekend si apre quello.
+            if (siteMode === 'quali' && chartViewMode === 'line' && select.value === openingCircuit) {
+                try { history.replaceState(null, '', location.pathname + location.search); } catch (err) { /* es. file:// */ }
+            }
+            // GP scelto nelle Statistiche; non se è l'ultimo (il primo del
+            // menu), che dopo può essercene uno più nuovo.
+            const gpMenu = siteMode === 'stats' ? document.querySelector('#statsGpCard select') : null;
+            const view = {
+                at: Date.now(),
+                hash: location.hash,
+                y: window.scrollY,
+                gp: gpMenu && gpMenu.value !== gpMenu.options[0].value ? gpMenu.value : null,
+                results: openResultPanels(),
+                panel: SEASON_PANELS.find(id => !document.getElementById(id).classList.contains('hidden')),
+                panelY: document.getElementById('panelDialogBox').scrollTop,
+            };
+            try { sessionStorage.setItem(KEPT_VIEW_KEY, JSON.stringify(view)); } catch (e) { /* si riparte dall'inizio della pagina */ }
+            location.reload();
+        }
+        // Dove si era, una volta sola e solo se l'indirizzo è ancora quello: il
+        // tocco di una notifica, arrivato durante il ricaricamento, porta altrove.
+        function keptView() {
+            try {
+                const view = JSON.parse(sessionStorage.getItem(KEPT_VIEW_KEY));
+                sessionStorage.removeItem(KEPT_VIEW_KEY);
+                return view && view.hash === location.hash && Date.now() - view.at < 60000 ? view : null;
+            } catch (e) { return null; }
+        }
+        async function restoreView({ y, gp, results, panel, panelY }) {
+            if (gp) await selectStatsGp(gp);
+            showResultPanels(results);
+            // L'altezza della pagina si assesta in qualche istante (grafici,
+            // mappa del tracciato): si tiene il punto finché non si tocca nulla.
+            const hold = new ResizeObserver(() => { if (lastInputAt) hold.disconnect(); else window.scrollTo(0, y); });
+            hold.observe(document.body);
+            setTimeout(() => hold.disconnect(), 3000);
+            // Finestra che era aperta toccando l'avviso.
+            const open = { classificaPanel: toggleClassificaPanel, calendarPanel: toggleCalendarPanel, previousYearsPanel: togglePreviousYearsPanel, newsPanel: toggleNewsPanel }[panel];
+            if (!open) return;
+            open();
+            setTimeout(() => { document.getElementById('panelDialogBox').scrollTop = panelY; });
+        }
+
+        function showFreshNote() {
+            const note = document.getElementById('freshNote');
+            if (note.firstElementChild) return;
+            const tap = window.matchMedia('(hover: hover) and (min-width: 768px)').matches ? 'Clicca' : 'Tocca';
+            note.innerHTML = `<div>
+                <button type="button" class="fresh-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.2"/><path d="M20.5 4.5V11H14"/></svg><span><b>Dati nuovi</b> · ${tap} per aggiornare</span></button>
+                <button type="button" class="fresh-x" aria-label="Chiudi l'avviso">✕</button>
+            </div>`;
+            note.querySelector('.fresh-go').onclick = () => { note.querySelector('svg').classList.add('animate-spin'); reloadKeepingView(); };
+            note.querySelector('.fresh-x').onclick = () => slideFreshNote(false);
+            slideFreshNote(true);
+        }
+        // Sale da sotto il bordo dello schermo, dietro la barra delle sezioni,
+        // e chiudendolo ci torna. Senza dissolvenza: su iPhone il vetro
+        // semitrasparente perde la sfocatura (come la barra).
+        function slideFreshNote(up) {
+            const note = document.getElementById('freshNote');
+            const clear = () => { if (!up) note.replaceChildren(); };
+            if (reducedMotion()) return clear();
+            const steps = [{ transform: 'translateY(170px)' }, { transform: getComputedStyle(note).transform }];
+            note.animate(up ? steps : steps.reverse(), { duration: up ? 300 : 200, easing: up ? 'cubic-bezier(.2, .8, .2, 1)' : 'cubic-bezier(.4, 0, 1, 1)' }).onfinish = clear;
         }
 
         let toastTimer = null;
@@ -2474,8 +2684,7 @@
             // gli altri: ognuno degrada da solo.
             const loadJson = async (url) => {
                 try {
-                    const res = await fetch(url, { cache: 'no-cache' });
-                    return res.ok ? await res.json() : null;
+                    return await readJson(url);
                 } catch (err) {
                     console.warn(`Impossibile caricare ${url}:`, err);
                     return null;
@@ -2494,9 +2703,7 @@
                 loadJson('forecast.json'),
             ]);
             try {
-                const response = await fetch('data.json', { cache: 'no-cache' });
-                if(!response.ok) throw new Error('data.json non raggiungibile (status ' + response.status + ')');
-                baseData = await response.json();
+                baseData = await readJson('data.json');
                 if(dataSourceBadge) dataSourceBadge.innerText = '⏳ Verifica stato API...';
             } catch(err) {
                 // Probabile apertura del file in locale (file://) oppure data.json assente.
@@ -2553,7 +2760,8 @@
             // Circuito e vista iniziali: quelli di un link condiviso se validi,
             // altrimenti il circuito di default (ultimo GP / weekend in corso).
             const urlState = parseUrlState();
-            const defaultCircuit = determineDefaultCircuit();
+            const kept = keptView();
+            const defaultCircuit = openingCircuit = determineDefaultCircuit();
             const initialCircuit = uniqueCircuits.includes(urlState.circuit) ? urlState.circuit
                 : (defaultCircuit && uniqueCircuits.includes(defaultCircuit)) ? defaultCircuit : uniqueCircuits[0];
             select.value = initialCircuit;
@@ -2588,7 +2796,14 @@
                 // #novita (link della notifica delle novità con la web app già
                 // aperta): apre le Novità e rimette l'indirizzo della vista.
                 const novita = changelogHashDate();
-                if ((fromNotification || novita !== undefined) && Date.now() - PAGE_LOADED_AT > NOTIFICATION_RELOAD_AFTER_MS) { location.reload(); return; }
+                if ((fromNotification || novita !== undefined) && Date.now() - PAGE_LOADED_AT > NOTIFICATION_RELOAD_AFTER_MS) {
+                    // Anche se la pagina si stava già ricaricando da sola
+                    // (reloadKeepingView): conta dove porta la notifica.
+                    reloading = true;
+                    keptView();
+                    location.reload();
+                    return;
+                }
                 if (novita !== undefined) { openChangelog(novita); syncUrlState(); return; }
                 if (location.hash === buildUrlHash()) return;
                 const state = parseUrlState();
@@ -2611,6 +2826,15 @@
             });
             applyChartHeight();
             applyFeaturedWidgetWidth();
+
+            // Dati nuovi mentre la pagina è aperta (vedi "DATI NUOVI").
+            if (kept) restoreView(kept);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) onReturn(); });
+            setInterval(async () => {
+                if (dataCheck || !dataCheckDue()) return;
+                await checkNewData();
+                if (newDataFound) showFreshNote();
+            }, 60000);
         }
 
         // Data di oggi nel fuso locale dell'utente, "YYYY-MM-DD" (confrontabile
@@ -3073,13 +3297,13 @@
             return races.map(r => `
                 <div class="bg-gray-900 rounded overflow-hidden">
                     <div role="button" tabindex="0" aria-expanded="false" id="raceHeader-${idPrefix}-${r.round}" class="flex justify-between items-center px-3 py-1.5 gap-2 cursor-pointer hover:bg-gray-800 transition-colors" onclick="toggleRaceSchedule('${idPrefix}', ${r.round})">
-                        <span class="text-gray-400 shrink-0">
-                            <span class="block">${r.round}. ${escapeHtml(r.circuit)}</span>
+                        <span class="race-where text-gray-400 shrink-0">
+                            <span class="block">${r.round}. ${escapeHtml(r.circuit).replace(/\(.*\)$/, m => m.replaceAll(' ', '&nbsp;'))}</span>
                             <span class="block text-[11px] text-gray-500">${formatRaceDateRange(r.weekendStart, r.date)}</span>
                         </span>
                         <span class="flex items-center gap-1.5 min-w-0">
                             <span class="text-right truncate ${r.winner ? 'font-semibold text-white' : 'text-gray-500'}">
-                                ${r.winner ? `${escapeHtml(r.winner.driver)} (${escapeHtml(r.winner.team)})` : 'Da disputare'}
+                                ${r.winner ? `${escapeHtml(r.winner.driver)}<span class="win-team">${escapeHtml(r.winner.team)}</span>` : 'Da disputare'}
                             </span>
                             <span id="raceChevron-${idPrefix}-${r.round}" class="shrink-0 text-gray-600 text-[10px] transition-transform duration-300">▾</span>
                         </span>
@@ -3163,6 +3387,11 @@
                 panelDialogScrollY = window.scrollY;
                 lockPageScroll();
                 dlg.style.display = 'flex';
+                // Sempre dall'inizio: il riquadro è uno solo e teneva lo
+                // scorrimento dell'ultima volta, anche da una finestra
+                // all'altra (la Classifica si apriva a metà dopo un
+                // Calendario fatto scorrere).
+                box.scrollTop = 0;
                 dialogEnter(dlg, box);
             } else if (!open && panelDialogScrollY !== null) {
                 dlg.style.display = 'none';
@@ -3470,9 +3699,7 @@
             // live a conclusa) i pannelli "Risultati" che l'utente ha aperto
             // vanno ricordati e riaperti, altrimenti si richiudevano da soli
             // mentre li leggeva.
-            // Uno che si sta richiudendo a tendina conta già come chiuso.
-            const openPanelIds = [...document.querySelectorAll('[id^="widget-"][id*="-results-"]:not(.hidden)')]
-                .filter(el => el.__slideTarget !== false).map(el => el.id);
+            const openPanelIds = openResultPanels();
 
             if (mobileContainer) {
                 mobileContainer.innerHTML = `<div class="bg-[#1C1C1E] px-4 py-3 rounded-xl border border-gray-800">
@@ -3488,10 +3715,17 @@
                 </div>`;
             }
 
-            openPanelIds.forEach(id => {
-                const panel = document.getElementById(id);
-                if (panel) panel.classList.remove('hidden');
-            });
+            showResultPanels(openPanelIds);
+        }
+
+        // Pannelli "Risultati" aperti nel riquadro "Prossimo GP". Uno che si
+        // sta richiudendo a tendina conta già come chiuso.
+        function openResultPanels() {
+            return [...document.querySelectorAll('[id^="widget-"][id*="-results-"]:not(.hidden)')]
+                .filter(el => el.__slideTarget !== false).map(el => el.id);
+        }
+        function showResultPanels(ids) {
+            ids.forEach(id => document.getElementById(id)?.classList.remove('hidden'));
         }
 
         // --- MODALITÀ "PASSO GARA" -----------------------------------------
@@ -3568,12 +3802,15 @@
         // (TAB_SHRINK_PX di pagina per il passaggio completo), senza scatti.
         // In cima alla pagina è sempre grande. Se lo scorrimento si ferma a
         // metà passaggio, la barra lo completa verso lo stato più vicino.
+        // L'avviso "Dati nuovi", subito sopra, la segue (stessi valori).
         (() => {
             const TAB_SHRINK_PX = 70;
             let lastY = Math.max(0, window.scrollY), shrink = 0, ticking = false, idle = null;
             const bar = document.getElementById('tabBar');
             if (!bar) return;
-            const apply = () => bar.style.setProperty('--tab-shrink', shrink.toFixed(3));
+            const both = [bar, document.getElementById('freshNote')];
+            const apply = () => both.forEach(el => el.style.setProperty('--tab-shrink', shrink.toFixed(3)));
+            const snap = on => both.forEach(el => el.classList.toggle('snapping', on));
             window.addEventListener('scroll', () => {
                 if (ticking) return;
                 ticking = true;
@@ -3587,13 +3824,13 @@
                     lastY = y;
                     // In cima si arriva anche di colpo (cambio di sezione): la
                     // barra torna grande con la sua transizione.
-                    bar.classList.toggle('snapping', y === 0);
+                    snap(y === 0);
                     apply();
                     clearTimeout(idle);
                     idle = setTimeout(() => {
                         if (shrink <= 0 || shrink >= 1) return;
                         shrink = shrink < .5 ? 0 : 1;
-                        bar.classList.add('snapping');
+                        snap(true);
                         apply();
                     }, 160);
                 });
@@ -3659,8 +3896,7 @@
         // scheda, dal 2026-12-13).
         let statsLoading = null;
         function fetchStatsData() {
-            statsLoading ||= fetch('stats.json', { cache: 'no-cache' })
-                .then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); })
+            statsLoading ||= readJson('stats.json')
                 .then(data => (statsData = data))
                 .finally(() => { statsLoading = null; });
             return statsLoading;
@@ -3935,8 +4171,7 @@
             if (paceIndex) return paceIndex;
             paceIndexLoading ||= (async () => {
                 try {
-                    const res = await fetch('pace/index.json', { cache: 'no-cache' });
-                    if (res.ok) paceIndex = await res.json();
+                    paceIndex = await readJson('pace/index.json');
                 } catch (err) { /* senza rete: nessun dato, si riprova dopo */ }
                 paceIndexLoading = null;
                 return paceIndex || { races: {} };
@@ -4026,7 +4261,10 @@
             } else {
                 const other = which === 'a' ? 'b' : 'a';
                 // Scegliere come A il pilota già B (o viceversa) scambia i due.
-                if (paceState[other] === code) paceState[other] = paceState[which];
+                // Con un solo pilota non c'è scambio: scelto come B, in A va il
+                // primo della classifica tra gli altri (fino al 2026-12-26 A
+                // restava vuoto e i grafici si fermavano a metà).
+                if (paceState[other] === code) paceState[other] = paceState[which] || currentPaceRace()?.drivers.find(d => d.code !== code)?.code || null;
                 paceState[which] = code;
             }
             renderPaceView();
