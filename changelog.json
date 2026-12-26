@@ -44,35 +44,18 @@
         {
           "title": "Statistiche",
           "items": [
-            "Il **nome del GP è anche il menu**: toccalo per scegliere un'altra gara. Sotto trovi stagione e round."
+            "Il **nome del GP è anche il menu**: toccalo per scegliere un'altra gara. Sotto trovi stagione e round.",
+            "A stagione conclusa, sotto il racconto dell'anno, c'è un nuovo paragrafo: **Tempi in qualifica rispetto agli anni precedenti**.",
+            "Spiega quanto le pole sono state più veloci o più lente degli anni prima, tenendo conto dei **cambi di regolamento**. Nel 2026 sono state più lente del 2025 di circa 2,1 secondi (valore mediano).",
+            "Il testo è scritto con l'IA dai dati del sito."
           ]
-        }
-      ]
-    },
-    {
-      "date": "2026-12-25",
-      "title": "Changelog — 25 Dicembre 2026",
-      "sections": [
+        },
         {
           "title": "Stagioni",
           "items": [
             "Dentro ogni anno ci sono due tasti: **Classifiche** e **Risultati**.",
             "**Classifiche** mostra la classifica finale di piloti e costruttori, dal 2021 al 2026. **Risultati** è l'elenco delle gare di prima.",
             "Anche le prossime stagioni avranno la loro classifica finale, una volta concluse."
-          ]
-        }
-      ]
-    },
-    {
-      "date": "2026-12-20",
-      "title": "Changelog — 20 Dicembre 2026",
-      "sections": [
-        {
-          "title": "Statistiche",
-          "items": [
-            "A stagione conclusa, sotto il racconto dell'anno, c'è un nuovo paragrafo: **Tempi in qualifica rispetto agli anni precedenti**.",
-            "Spiega quanto le pole sono state più veloci o più lente degli anni prima, tenendo conto dei **cambi di regolamento**. Nel 2026 sono state più lente del 2025 di circa 2,1 secondi (valore mediano).",
-            "Il testo è scritto con l'IA dai dati del sito."
           ]
         }
       ]
