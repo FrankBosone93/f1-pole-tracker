@@ -1,6 +1,53 @@
 {
   "entries": [
     {
+      "date": "2026-12-26",
+      "title": "Changelog — 26 Dicembre 2026",
+      "sections": [
+        {
+          "title": "Nuova veste grafica",
+          "items": [
+            "Il sito ha un **aspetto tutto nuovo**: sfondo nero, riquadri arrotondati in stile «vetro» e **tempi con cifre da cronometro**, più facili da confrontare.",
+            "Il nome del sito è in maiuscolo e i titoli delle Statistiche sono in rosso, maiuscolo e corsivo."
+          ]
+        },
+        {
+          "title": "Qualifiche",
+          "items": [
+            "Nei riquadri dei tempi l'**anno** è in un rettangolino bianco, la **gomma** è accanto al nome del pilota e il **tempo record** è dorato.",
+            "Sul telefono ogni anno ha il suo riquadro separato."
+          ]
+        },
+        {
+          "title": "Colori delle scuderie",
+          "items": [
+            "Nel **Passo gara** e nella **Telemetria** ogni pilota ha il colore della sua scuderia, al posto di rosso e blu.",
+            "Se confronti due piloti della stessa scuderia, il secondo è **bianco tratteggiato**."
+          ]
+        },
+        {
+          "title": "Telemetria",
+          "items": [
+            "Per confrontare due anni c'è ora **un tasto per ogni anno** accanto a «Confronta con».",
+            "Per tornare al grafico dei tempi si tocca **«Tempi»**.",
+            "Su tablet la pagina non scorre più di lato quando compare l'avviso sui dati mancanti."
+          ]
+        },
+        {
+          "title": "Classifiche",
+          "items": [
+            "Le posizioni sono in **targhette bianche**, rossa per chi è in testa, al posto delle medaglie. Vale anche per la Classifica gara nel Passo gara."
+          ]
+        },
+        {
+          "title": "Statistiche",
+          "items": [
+            "Il **nome del GP è anche il menu**: toccalo per scegliere un'altra gara. Sotto trovi stagione e round."
+          ]
+        }
+      ]
+    },
+    {
       "date": "2026-12-17",
       "title": "Changelog — 17 Dicembre 2026",
       "sections": [
