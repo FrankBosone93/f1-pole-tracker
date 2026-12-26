@@ -189,6 +189,40 @@ function topSpeedFact(year, circuit) {
     return { icon: '💨', text: `**Velocità massima** nel giro di pole: ${now} km/h${prevYear ? ` (${prevYear}: ${top(prevYear)} km/h)` : ''}.` };
 }
 
+// Fatti ricavati dai dati del sito: tutti tranne le frasi sul mondiale
+// (championshipFacts), che valgono solo subito dopo il GP.
+function dataFacts(season, race, pole, poles) {
+    return [
+        poleFact(season, race.circuit, poles),
+        sprintFact(race),
+        ...raceFacts(race, pole),
+        ...paceFacts(season, race.circuit, race.results.race),
+        topSpeedFact(season, race.circuit),
+    ].filter(Boolean);
+}
+
+// Fatti di un GP già archiviato, ricalcolati con i dati di oggi (dal
+// 2026-12-26). Prima restavano per sempre quelli del primo calcolo, anche se
+// poi i dati si correggevano: Melbourne 2026 diceva "2 soste, 9 piloti su 16"
+// con il passo gara sbagliato, corretto a novembre in "1 sosta, 8 su 16".
+// Le frasi sul mondiale restano quelle di allora. Se oggi manca un dato che
+// allora c'era (file non scaricato, risultati incompleti) valgono i fatti
+// archiviati, gli stessi restituiti quando non cambia nulla.
+// Attenzione: cambiare qui sopra il testo di un fatto lo cambia anche nei GP
+// archiviati, che poi si fanno riscrivere il racconto (una chiamata a Claude
+// ciascuno).
+const CHAMPIONSHIP_ICONS = ['🏆', '📊'];
+const SOURCE_ICONS = [['⏱️', '🌧️'], ['⚡'], ['🛞'], ['🔧'], ['💨']]; // pole, passo gara, telemetria
+function archivedFacts(season, race, poles, archived) {
+    if (!race.results.qualy?.length) return archived.facts;
+    const pole = poles.find(p => p.year === season && p.circuit === race.circuit);
+    const facts = dataFacts(season, race, pole, poles);
+    const has = (list, icons) => list.some(f => icons.includes(f.icon));
+    if (SOURCE_ICONS.some(icons => has(archived.facts, icons) && !has(facts, icons))) return archived.facts;
+    const updated = [...facts, ...archived.facts.filter(f => CHAMPIONSHIP_ICONS.includes(f.icon))];
+    return JSON.stringify(updated) === JSON.stringify(archived.facts) ? archived.facts : updated;
+}
+
 // Classifica del mondiale subito dopo il GP (primi 5 piloti, prime 2
 // squadre), per i fatti e il racconto dell'ultimo GP, che parlano solo del GP
 // della domenica (dal 2026-11-08). standings.json vale se comprende il GP e
@@ -569,14 +603,7 @@ async function buildGp(season, race, races, poles, standings, isLast, prev, fact
         round: race.round,
         circuit: race.circuit,
         date: race.date,
-        facts: facts || [
-            poleFact(season, race.circuit, poles),
-            sprintFact(race),
-            ...raceFacts(race, pole),
-            ...paceFacts(season, race.circuit, race.results.race),
-            topSpeedFact(season, race.circuit),
-            ...championshipFacts(season, race, races, after, clinches),
-        ].filter(Boolean),
+        facts: facts || [...dataFacts(season, race, pole, poles), ...championshipFacts(season, race, races, after, clinches)],
     };
     if (after) gp.standings = after; // classifica subito dopo il GP, vedi standingsAfterGp
     gp.raceControl = prev?.raceControl;
@@ -591,17 +618,19 @@ async function buildGp(season, race, races, poles, standings, isLast, prev, fact
         console.log(`${race.circuit}: racconto del GP in attesa di tutti i dati (mancano: ${storyGate.missing.join(', ')}).`);
         return gp;
     }
+    let story = null;
     try {
         const { gpStory } = require('./lib/gp-story');
-        const input = storyInput(season, race, pole, gp.facts, after, gp.raceControl);
-        gp.story = await gpStory(input, prev?.story) || prev?.story || undefined;
+        story = await gpStory(storyInput(season, race, pole, gp.facts, after, gp.raceControl), prev?.story);
     } catch (err) {
         pending.push(`racconto di ${race.circuit}`);
         if (isCreditError(err)) creditExhausted = true;
         console.warn(`⚠️  ${race.circuit}: racconto del GP non disponibile (${err.message}).`);
-        gp.story = prev?.story || undefined;
     }
-    if (!gp.story) delete gp.story;
+    if (story || prev?.story) gp.story = story || prev.story;
+    // GP archiviato con i fatti corretti e ancora il racconto di prima (API o
+    // chiave non disponibili): si riscrive al prossimo giro.
+    if (!story && gp.story && facts && (facts !== prev.facts || prev.storyOutdated)) gp.storyOutdated = true;
     return gp;
 }
 
@@ -658,8 +687,9 @@ async function main() {
     // precedenti dal sito. L'ultimo GP si ricalcola a ogni giro; un GP già
     // archiviato e non più l'ultimo resta com'era quando lo era (frasi sul
     // mondiale di allora comprese), salvo ricevere il racconto se ancora non
-    // ce l'ha. Un GP passato mai archiviato (recupero del 2026-11-01) si
-    // ricostruisce senza le frasi sul mondiale.
+    // ce l'ha o se i suoi dati sono stati corretti (archivedFacts: cambiano i
+    // fatti e il racconto si riscrive). Un GP passato mai archiviato (recupero
+    // del 2026-11-01) si ricostruisce senza le frasi sul mondiale.
     const done = races.filter(r => r.results?.race?.length);
     const prevSeason = previous.year === season ? previous.season : null;
     const names = knownDriverNames();
@@ -683,9 +713,11 @@ async function main() {
         const archived = readJson(file);
         const frozen = !isLast && archived;
         let gp = archived;
-        if (!frozen || !archived.story) {
+        const facts = frozen ? archivedFacts(season, race, poles, archived) : null;
+        if (frozen && facts !== archived.facts) console.log(`${race.circuit}: dati corretti dopo l'archivio, fatti aggiornati.`);
+        if (!frozen || !archived.story || archived.storyOutdated || facts !== archived.facts) {
             const prev = archived || (previous.year === season && previous.lastGp?.circuit === race.circuit ? previous.lastGp : null);
-            gp = await buildGp(season, race, races, poles, standings, isLast, prev, frozen ? archived.facts : null, clinches, isLast ? storyGateFor(season, race, poles, standings) : null);
+            gp = await buildGp(season, race, races, poles, standings, isLast, prev, facts, clinches, isLast ? storyGateFor(season, race, poles, standings) : null);
             writeJsonIfChanged(file, gp);
         }
         gps.push({ round: race.round, circuit: race.circuit, file });
@@ -789,7 +821,10 @@ async function main() {
         races.filter(r => r.results?.qualy?.length && !onJolpica.has(r.circuit)).forEach(r => pending.push(`qualifica di ${r.circuit} su Jolpica`));
     }
     if (lastGp?.storyStatus === 'waiting') pending.push(`dati di ${lastGp.circuit} per il racconto`);
-    done.forEach(r => { if (!readJson(`stats/${season}/${circuitSlug(r.circuit)}.json`)?.story && !(lastGp?.circuit === r.circuit && lastGp.storyStatus === 'waiting')) pending.push(`racconto di ${r.circuit}`); });
+    done.forEach(r => {
+        const gp = readJson(`stats/${season}/${circuitSlug(r.circuit)}.json`);
+        if ((!gp?.story || gp.storyOutdated) && !(lastGp?.circuit === r.circuit && lastGp.storyStatus === 'waiting')) pending.push(`racconto di ${r.circuit}`);
+    });
     if (lastRace && stats.story?.circuit !== lastRace.circuit) pending.push('racconto della stagione');
     // Avviso al proprietario se il credito è finito (una volta sola).
     if (creditExhausted) await alertCreditExhausted();

@@ -68,21 +68,21 @@ const hasPole = (season, circuit) => poleData.some(d => d.year === season && d.c
 // la pole, e se la pole arrivava dopo i risultati della gara il passo gara
 // restava indietro fino al giro successivo.
 const raceResultsFiles = [path.join(ROOT, 'calendar.json')];
-const raceCircuitsWithResults = new Map();
+const siteResults = new Map(); // anno -> (circuito -> classifica di gara del sito)
 for (const f of fs.existsSync(path.join(ROOT, 'history')) ? fs.readdirSync(path.join(ROOT, 'history')) : []) {
     if (/^\d{4}\.json$/.test(f)) raceResultsFiles.push(path.join(ROOT, 'history', f));
 }
 for (const f of raceResultsFiles) {
     try {
         const cal = JSON.parse(fs.readFileSync(f, 'utf-8'));
-        const set = raceCircuitsWithResults.get(Number(cal.season)) || new Set();
-        (cal.races || []).filter(r => Array.isArray(r.results?.race) && r.results.race.length).forEach(r => set.add(r.circuit));
-        raceCircuitsWithResults.set(Number(cal.season), set);
+        const byCircuit = siteResults.get(Number(cal.season)) || new Map();
+        (cal.races || []).filter(r => Array.isArray(r.results?.race) && r.results.race.length).forEach(r => byCircuit.set(r.circuit, r.results.race));
+        siteResults.set(Number(cal.season), byCircuit);
     } catch (err) { /* file illeggibile: conta solo la pole */ }
 }
 // Una gara annullata (Imola 2023) non ha né pole né risultati: OpenF1 elenca
 // comunque la sessione, ma senza giri, e si salta senza richieste.
-const raceWasRun = (season, circuit) => hasPole(season, circuit) || !!raceCircuitsWithResults.get(season)?.has(circuit);
+const raceWasRun = (season, circuit) => hasPole(season, circuit) || !!siteResults.get(season)?.has(circuit);
 
 // Nomi di piloti e squadre come nel resto del sito ("Andrea Kimi Antonelli",
 // "Red Bull"), non quelli di OpenF1 ("Kimi Antonelli", "Red Bull Racing"):
@@ -109,6 +109,9 @@ function namesForSeason(season) {
     return names;
 }
 const paceDriverName = (d, season) => siteDriverName(d, namesForSeason(season)) || displayName(d);
+
+// Motivi dei risultati di gara del sito -> sigle di questo file.
+const SITE_REASONS = { Squalificato: 'DSQ', 'Non partito': 'DNS', Ritirato: 'DNF', 'Non classificato': 'NC' };
 
 const round3 = v => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : null);
 
@@ -193,6 +196,32 @@ function pitLapsFrom(laps, pits, totalLaps, lapsDone = new Map()) {
     }
     for (const obj of [pitIn, pitOut]) for (const n in obj) obj[n] = [...new Set(obj[n])].sort((a, b) => a - b);
     return { pitIn, pitOut };
+}
+
+// Stint con le mescole: numero pilota -> [[primo giro, ultimo giro, mescola],
+// ...]. OpenF1 ne ha di impossibili, sistemati dal 2026-12-26:
+// - dopo la bandiera a scacchi (Spa 2026, Antonelli: Soft dal giro 45 di 44,
+//   e nelle Statistiche "Medium → Hard → Soft" con una sosta sola): saltati;
+// - che finiscono prima di cominciare (Monaco 2025, Tsunoda: Soft dal giro 1
+//   al giro 0, poi Hard dal giro 1). Se il pilota si è fermato alla fine di
+//   quel giro lo ha fatto con quelle gomme: lo stint dura un giro e il
+//   successivo comincia da quello dopo. Altrimenti è un doppione (Sepang
+//   2026, Piastri) e si salta.
+function stintsFrom(stints, pitIn, totalLaps) {
+    const out = {}, nextFrom = {};
+    for (const s of stints.slice().sort((a, b) => a.stint_number - b.stint_number)) {
+        const n = s.driver_number;
+        let { lap_start: from, lap_end: to } = s;
+        if (nextFrom[n]) { from = Math.max(from, nextFrom[n]); nextFrom[n] = 0; }
+        if (from > totalLaps) continue;
+        if (to < from) {
+            if (!(pitIn[n] || []).includes(from)) continue;
+            to = from;
+            nextFrom[n] = from + 1;
+        }
+        (out[n] = out[n] || []).push([from, to, s.compound || null]);
+    }
+    return out;
 }
 
 // Distacco di ogni pilota alla fine del giro 1, in secondi (0 = il primo a
@@ -282,6 +311,12 @@ async function buildRace(session, season, circuit) {
     // Classifica: classificati per posizione, poi i non classificati per giri
     // percorsi (ritirati), poi chi non è partito.
     const statusOf = r => r.dsq ? 'DSQ' : r.dns ? 'DNS' : r.dnf ? 'DNF' : '';
+    // Senza posizione e senza motivo su OpenF1 (Austin 2023: Hamilton e
+    // Leclerc squalificati; Melbourne 2026: Stroll non classificato): vale il
+    // motivo dei risultati di gara del sito, altrimenti "NC". Fino al
+    // 2026-12-26 la classifica del passo gara mostrava solo un trattino.
+    const siteRace = siteResults.get(season)?.get(circuit) || [];
+    const reasonOf = name => SITE_REASONS[siteRace.find(x => x.driver === name)?.retired] || 'NC';
     // Senza classifica ufficiale (non c'è per tutte le gare): ordine
     // ricostruito dai giri - più giri completati, poi tempo totale minore.
     if (!results.length) {
@@ -305,27 +340,26 @@ async function buildRace(session, season, circuit) {
         totalLaps,
         drivers: ordered.map(r => {
             const d = byNumber.get(r.driver_number) || {};
+            const name = paceDriverName(d, season) || String(r.driver_number);
             return {
                 n: r.driver_number,
                 code: d.name_acronym || String(r.driver_number),
-                name: paceDriverName(d, season) || String(r.driver_number),
+                name,
                 team: d.team_name ? matchTeam(d.team_name) : '',
                 color: d.team_colour ? `#${d.team_colour}` : null,
                 pos: r.position ?? null,
-                status: statusOf(r),
+                status: statusOf(r) || (r.position ? '' : reasonOf(name)),
                 laps: r.number_of_laps ?? null,
             };
         }),
         laps: lapTimesFrom(laps, totalLaps, lapsDone), // numero pilota -> [tempo giro 1, giro 2, ...] (null = mancante)
         ...pitLapsFrom(laps, pits, totalLaps, lapsDone), // pitIn / pitOut: numero pilota -> giri di ingresso / uscita dai box
-        stints: {},   // numero pilota -> [[primo giro, ultimo giro, mescola], ...]
+        stints: {}, // vedi stintsFrom, dopo pitIn
         lap1End: lap1EndFrom(laps), // numero pilota -> distacco a fine giro 1 (s)
         ...neutralizedPeriods(raceControl, totalLaps),
     };
 
-    for (const s of stints.slice().sort((a, b) => a.stint_number - b.stint_number)) {
-        (out.stints[s.driver_number] = out.stints[s.driver_number] || []).push([s.lap_start, s.lap_end, s.compound || null]);
-    }
+    out.stints = stintsFrom(stints, out.pitIn, totalLaps);
     out.periods = out.periods.filter(p => p.from <= totalLaps).map(p => ({ ...p, to: Math.min(p.to, totalLaps) }));
     out.redFlags = out.redFlags.filter(l => l <= totalLaps);
     return out;

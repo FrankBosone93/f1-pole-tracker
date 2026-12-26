@@ -4,7 +4,8 @@
 // File del sito: "network-first", mai "cache-first". La freschezza di
 // data.json/calendar.json/telemetry.json/ecc. è fondamentale (la pagina li
 // chiede con cache:'no-cache'), quindi la copia salvata si usa solo quando la
-// rete non risponde (offline), mai come prima scelta mentre si è online.
+// rete non c'è (offline) o non risponde entro qualche secondo
+// (NETWORK_WAIT_MS), mai come prima scelta mentre si è online.
 //
 // Librerie dal CDN (Chart.js): "cache-first", hanno la versione
 // nell'indirizzo e non cambiano mai. Fino al 2026-11-05 non venivano salvate
@@ -79,17 +80,40 @@ function saveCopy(event, key, response) {
     try { event.waitUntil(saving); } catch (err) { /* il salvataggio prosegue comunque */ }
 }
 
+// Connessione presente che non risponde (segnale debole, Wi-Fi bloccato): dal
+// 2026-12-26 dopo NETWORK_WAIT_MS si usa la copia salvata, se c'è, invece di
+// lasciare la pagina bianca anche per un minuto. La risposta, se poi arriva,
+// si salva per la volta dopo. Dopo la prima attesa a vuoto, finché la rete non
+// torna a rispondere, i dati aspettano meno e la grafica niente: con la pagina
+// presa dalla copia serve la sua, non una più nuova arrivata dalla rete.
+const NETWORK_WAIT_MS = 4500;
+const SLOW_NETWORK_WAIT_MS = 1500;
+let networkSlow = false;
+const waitFor = key => !networkSlow ? NETWORK_WAIT_MS : key.endsWith('.json') ? SLOW_NETWORK_WAIT_MS : 0;
+
 async function networkFirst(event, key) {
-    let response;
+    const network = fetch(event.request).then(response => {
+        networkSlow = false;
+        saveCopy(event, key, response);
+        return response;
+    });
+    // Il service worker resta attivo anche dopo aver risposto con la copia.
+    event.waitUntil(network.catch(() => {}));
+    let timer;
+    const tooLate = new Promise(resolve => { timer = setTimeout(resolve, waitFor(key), null); });
     try {
-        response = await fetch(event.request);
+        const response = await Promise.race([network, tooLate]);
+        if (response) return response;
+        networkSlow = true;
+        // Mai scaricato: non resta che aspettare.
+        return (await caches.match(key)) || await network;
     } catch (err) {
         // Offline: la copia salvata, oppure un normale errore di rete se il
         // file non è mai stato scaricato.
         return (await caches.match(key)) || Response.error();
+    } finally {
+        clearTimeout(timer);
     }
-    saveCopy(event, key, response);
-    return response;
 }
 
 async function cacheFirst(event) {

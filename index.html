@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=2315169b1c">
+    <link rel="stylesheet" href="styles.css?v=2fe816f64d">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -33,6 +33,10 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
     <style>
         body { background-color: #000000; color: #ffffff; font-family: system-ui, sans-serif; }
+        /* Posto della barra di scorrimento sempre riservato (Windows, Mac col
+           mouse): aprendo una finestra la pagina si blocca, la barra sparisce
+           e tutto si spostava di lato di mezza barra. */
+        html { scrollbar-gutter: stable; }
         /* Barra delle sezioni in basso, solo su telefono (dal 2026-12-08), in
            stile vetro di iOS: pillola che galleggia sopra il contenuto, sfondo
            traslucido e sfocato, bordo chiaro e una "goccia" che scivola sulla
@@ -104,10 +108,12 @@
         /* Versione compatta: icona e nome affiancati, per stare nello spazio
            tra le Novità e la scelta del circuito senza allungare l'intestazione. */
         #tabBarDesktopSlot .tab-bar-blob { top: 4px; bottom: 4px; }
-        #tabBarDesktopSlot .tab-bar button { flex-direction: row; justify-content: center; flex: 1 1 0; gap: 7px; min-width: 0; padding: 8px 8px; font-size: 13px; white-space: nowrap; }
+        #tabBarDesktopSlot .tab-bar button { flex-direction: row; justify-content: center; flex: 1 1 0; gap: 5px; min-width: 0; padding: 8px 4px; font-size: 13px; letter-spacing: 0; white-space: nowrap; }
         /* Larga quanto il menu "Scegli un circuito" (colonna md:w-80, 320px). */
         #tabBarDesktopSlot .tab-bar-glass { width: 20rem; box-sizing: border-box; }
-        #tabBarDesktopSlot .tab-bar button svg { width: 19px; height: 19px; }
+        /* flex: none: senza, le icone si stringevano per far posto alle scritte
+           (14, 8 e 9 px invece di 19, tutte diverse). */
+        #tabBarDesktopSlot .tab-bar button svg { flex: none; width: 17px; height: 17px; }
         @media (hover: hover) { .tab-bar button[aria-pressed="false"]:hover { color: rgba(235, 235, 245, .9); } }
         /* Tasti della stagione sotto il riquadro "Prossimo GP" (computer):
            quattro in riga se c'è posto (da ~360px, cioè da schermi di circa
@@ -140,6 +146,9 @@
            tasti e menu solo in Qualifiche): nascosto, altrimenti i suoi
            margini lasciavano sotto le Novità 40px in più che in Qualifiche. */
         body.pace-mode #sectionControls, body.stats-mode #sectionControls { display: none; }
+        /* Toccando un anno la pagina scorre fino al grafico: si ferma sotto la
+           barra di stato dell'iPhone (web app a tutto schermo), non dietro. */
+        #chartCard { scroll-margin-top: calc(env(safe-area-inset-top) + 12px); }
         body.phone-landscape { padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
         body.phone-landscape #toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
         @media (prefers-reduced-transparency: reduce) { .tab-bar-glass { background: rgba(44, 44, 48, .97); } }
@@ -166,6 +175,15 @@
         body.pace-mode #featuredRaceWidget,
         body.pace-mode #featuredRaceWidgetDesktop { display: none !important; }
         body:not(.pace-mode) #paceView { display: none; }
+        /* Gara non arrivata (senza rete e mai aperta prima): un messaggio al
+           posto di grafici, piloti e classifica (showPaceMessage). Senza
+           nemmeno l'elenco delle gare spariscono anche i menu. */
+        #paceView:not(.pace-empty) #paceMessage { display: none; }
+        #paceView.pace-empty :is(.pace-driver, #paceHeader, #paceChartContainer, #paceGapWrap, #paceLegend, #paceStatsGrid, #paceNote, #paceResultsCard) { display: none; }
+        #paceView.pace-no-list #paceMenus { display: none; }
+        /* Gara in arrivo su rete lenta: quella di prima resta, attenuata. */
+        :is(#paceHeader, #paceChartContainer, #paceGapWrap, #paceLegend, #paceStatsGrid, #paceNote, #paceResultsCard) { transition: opacity .2s; }
+        #paceView.pace-loading :is(#paceHeader, #paceChartContainer, #paceGapWrap, #paceLegend, #paceStatsGrid, #paceNote, #paceResultsCard) { opacity: .4; }
         /* Modalità "Statistiche" (classe stats-mode, vedi setSiteMode): come il
            passo gara, sostituisce la vista Qualifiche. */
         body.stats-mode #mainGrid,
@@ -257,12 +275,24 @@
            La grafica precedente è salvata nell'etichetta git veste-classica. */
         body { font-family: system-ui, -apple-system, "SF Pro Text", sans-serif; -webkit-font-smoothing: antialiased; }
         .num, .num-table td:not(:first-child), .res-table td:last-child { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+        /* "Ritirato", "Non classificato": testo, non cifre. Con il carattere dei
+           tempi "classificato" e "Squalificato" uscivano dalla colonna. */
+        .res-table .res-out { font-family: system-ui, -apple-system, "SF Pro Text", sans-serif; letter-spacing: 0; }
         .rounded-xl.border { border-color: transparent; }
         #paceStatsGrid > div, #telemetryStatsGrid > div, #telemetryMapBox { border-color: transparent; }
         select { border-color: transparent !important; }
         #circuitSelect, #paceView select { appearance: none; -webkit-appearance: none; text-overflow: ellipsis; padding-right: 2.2rem;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 10l4-4 4 4M8 14l4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .7rem center; background-size: 16px; }
         #seasonButtons button { border-color: transparent; }
+        /* Orari con il meteo previsto, sul telefono: il testo si stringe quanto
+           serve per tenere meteo, giorno e ora su una riga anche nel caso più
+           lungo ("Qualifiche Sprint", pioggia al 100%). A 13px, nei weekend
+           Sprint, su un iPhone da 390px andavano a capo. La misura segue la
+           larghezza del riquadro (cqw), che nel Calendario è più stretto. */
+        @media (max-width: 767px) {
+            .sessions-weather { container-type: inline-size; }
+            .sessions-weather > div { font-size: clamp(10.4px, calc(4.8cqw - 3.3px), 13px); }
+        }
         .season-icon { width: 20px; height: 20px; flex: none; }
         @media (max-width: 767px) { #seasonButtons button { flex-direction: column; gap: 3px; padding: 9px 0 8px; } }
         #seasonButtonsDesktopSlot .season-icon { width: 16px; height: 16px; }
@@ -536,21 +566,25 @@
     <div id="paceView" class="mt-4 md:mt-6">
         <div id="paceGrid" class="md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-4 md:items-start">
             <div id="paceCard" class="bg-[#1C1C1E] px-2 py-3 md:p-4 rounded-xl border border-gray-800 mb-6 md:mb-0">
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
+                <div id="paceMenus" class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
                     <label class="text-[11px] text-gray-500">Anno
                         <select id="paceYear" onchange="onPaceYearChange()" class="mt-0.5 w-full bg-[#2C2C2E] text-white text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#E10600]"></select>
                     </label>
                     <label class="text-[11px] text-gray-500">Circuito
                         <select id="paceCircuit" onchange="onPaceCircuitChange()" class="mt-0.5 w-full bg-[#2C2C2E] text-white text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#E10600]"></select>
                     </label>
-                    <label class="text-[11px] text-gray-500">Pilota A
+                    <label class="pace-driver text-[11px] text-gray-500">Pilota A
                         <select id="paceDriverA" onchange="onPaceDriverChange('a', this.value)" class="mt-0.5 w-full bg-[#2C2C2E] text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#E10600]"></select>
                     </label>
-                    <label class="text-[11px] text-gray-500">Pilota B (facoltativo)
+                    <label class="pace-driver text-[11px] text-gray-500">Pilota B (facoltativo)
                         <select id="paceDriverB" onchange="onPaceDriverChange('b', this.value)" class="mt-0.5 w-full bg-[#2C2C2E] text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#E10600]"></select>
                     </label>
                 </div>
-                <div class="flex items-center justify-between gap-2 mb-1">
+                <div id="paceMessage" class="py-8 text-center text-sm text-gray-400">
+                    <p id="paceMessageText"></p>
+                    <button type="button" id="paceRetry" onclick="retryPace()" class="mt-3 bg-gray-800 hover:bg-gray-700 text-white rounded-lg py-1.5 px-4 cursor-pointer">Riprova</button>
+                </div>
+                <div id="paceHeader" class="flex items-center justify-between gap-2 mb-1">
                     <span id="paceCaption" class="text-xs text-gray-400"></span>
                     <button onclick="shareCurrentView()" title="Condividi questa vista" aria-label="Condividi questa vista" class="text-white hover:opacity-80 transition-opacity cursor-pointer p-1 -m-1 rounded">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line></svg>
@@ -566,7 +600,7 @@
                 <div id="paceStatsGrid" class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3"></div>
                 <p id="paceNote" class="text-[11px] text-gray-500 mt-2"></p>
             </div>
-            <div class="bg-[#1C1C1E] p-4 rounded-xl border border-gray-800">
+            <div id="paceResultsCard" class="bg-[#1C1C1E] p-4 rounded-xl border border-gray-800">
                 <h2 class="text-lg font-bold tracking-tight text-white mb-1">Classifica gara</h2>
                 <p class="text-[11px] text-gray-500 mb-2">Tocca A o B per scegliere i piloti da confrontare.</p>
                 <div id="paceResultsList" class="list-group text-sm"></div>
@@ -757,7 +791,10 @@
             if (el.__heightAnim) { el.__heightAnim.cancel(); el.__heightAnim = null; el.style.overflow = ''; }
             const toH = el.getBoundingClientRect().height;
             if (reducedMotion() || Math.abs(toH - fromH) < 2) return null;
-            el.style.overflow = 'hidden';
+            // Un riquadro che alla fine scorre ha già il suo ritaglio: con
+            // hidden la barra di scorrimento comparirebbe solo dopo.
+            const scrolls = getComputedStyle(el).overflowY === 'auto' && el.scrollHeight > el.clientHeight + 1;
+            if (!scrolls) el.style.overflow = 'hidden';
             const anim = el.animate([{ height: `${fromH}px` }, { height: `${toH}px` }], { duration: ms, easing: 'ease' });
             el.__heightAnim = anim;
             anim.onfinish = () => {
@@ -774,7 +811,27 @@
         // iPhone spostava la pagina in su e lasciava una striscia grigia in fondo.
         // Aggiunge anche dialog-open, che nasconde la barra delle sezioni.
         function lockPageScroll() { document.documentElement.style.overflow = 'hidden'; document.documentElement.classList.add('dialog-open'); }
-        function unlockPageScroll() { document.documentElement.style.overflow = ''; document.documentElement.classList.remove('dialog-open'); }
+        function unlockPageScroll() {
+            if (openDialogs().length) return; // ne resta un'altra aperta sotto
+            document.documentElement.style.overflow = '';
+            document.documentElement.classList.remove('dialog-open');
+        }
+
+        // Finestre aperte, l'ultima è quella in primo piano: Novità,
+        // attivazione delle notifiche e tendina si aggiungono in fondo alla
+        // pagina, sopra quella dei pannelli (sempre presente, nascosta).
+        const openDialogs = () => [...document.querySelectorAll('#panelDialog, #changelogDialog, #pushDialog, #inboxDrawer')]
+            .filter(el => el.style.display !== 'none');
+        // Esc chiude solo la finestra in primo piano (dal 2026-12-26 anche
+        // Novità e attivazione delle notifiche).
+        document.addEventListener('keydown', ev => { if (ev.key === 'Escape') openDialogs().pop()?.__close?.(); });
+        // Clic sullo sfondo: chiude la finestra solo se è anche partito da lì.
+        // Premendo dentro (una notifica da trascinare, un testo da
+        // selezionare) e lasciando fuori, il browser dà il clic allo sfondo e
+        // la finestra si chiudeva.
+        let pressedOn = null;
+        document.addEventListener('pointerdown', ev => { pressedOn = ev.target; }, true);
+        const backdropClick = (ev, overlay) => ev.target === overlay && pressedOn === overlay;
 
         // --- NOTIFICHE (campanella) ---------------------------------------
         // Dal 2026-12-12 la tendina mostra l'elenco pubblico delle notifiche
@@ -1001,7 +1058,6 @@
             const close = (then) => {
                 if (closing) return;
                 closing = true;
-                document.removeEventListener('keydown', onKey);
                 // La barra delle sezioni risale mentre la tendina si chiude.
                 document.documentElement.classList.remove('dialog-open');
                 const done = () => { el.remove(); unlockPageScroll(); if (then) then(); };
@@ -1070,12 +1126,16 @@
             el.addEventListener('pointerdown', ev => {
                 if (ev.pointerType === 'mouse' && ev.button === 0) swipeStart(rowFrom(ev.target), ev.clientX, ev.clientY);
             });
-            el.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse') swipeMove(ev.clientX, ev.clientY); });
+            el.addEventListener('pointermove', ev => {
+                if (ev.pointerType !== 'mouse') return;
+                // Tasto lasciato fuori dalla finestra del browser: qui non è
+                // arrivato nessun pointerup, la riga torna al suo posto.
+                if (ev.buttons) swipeMove(ev.clientX, ev.clientY); else swipeEnd(true);
+            });
             el.addEventListener('pointerup', ev => { if (ev.pointerType === 'mouse') swipeEnd(false); });
-            const onKey = ev => { if (ev.key === 'Escape') close(); };
-            document.addEventListener('keydown', onKey);
+            el.__close = () => close();
             el.addEventListener('click', async ev => {
-                if (ev.target === el || ev.target.closest('[data-close]')) return close();
+                if (backdropClick(ev, el) || ev.target.closest('[data-close]')) return close();
                 const del = ev.target.closest('[data-delete]');
                 if (del) return removeInboxItem(del.closest('[data-item]'));
                 if (ev.target.closest('[data-clear]')) {
@@ -1132,7 +1192,7 @@
         }
         function dialogLeave(overlay, done) {
             // La barra delle sezioni risale mentre la finestra sfuma, non dopo.
-            document.documentElement.classList.remove('dialog-open');
+            if (!openDialogs().some(el => el !== overlay)) document.documentElement.classList.remove('dialog-open');
             if (reducedMotion()) { done(); return; }
             const anim = overlay.animate([{ opacity: getComputedStyle(overlay).opacity }, { opacity: 0 }], { duration: 150, easing: EASE_IN, fill: 'forwards' });
             anim.onfinish = () => { done(); anim.cancel(); };
@@ -1247,6 +1307,12 @@
                             const entry = getTelemetryEntry(season, circuitName);
                             if (entry && Array.isArray(value.samples)) entry.samples = value.samples;
                         }
+                        // Manca il giro di una stagione dell'elenco (copia
+                        // salvata più vecchia, senza rete): alla prossima
+                        // richiesta il file si riscarica.
+                        const missing = Object.keys(telemetryData.seasons || {})
+                            .some(season => { const e = getTelemetryEntry(season, circuitName); return e && !e.samples; });
+                        if (missing) delete telemetryLoads[circuitName];
                         return true;
                     })
                     .catch(err => { delete telemetryLoads[circuitName]; throw err; });
@@ -1373,6 +1439,8 @@
 
         function syncUrlState() {
             if (!select.value && siteMode !== 'pace') return;
+            // Elenco delle gare non arrivato: resta l'indirizzo del link aperto.
+            if (siteMode === 'pace' && !paceState.year) return;
             const hash = buildUrlHash();
             if (hash !== location.hash) {
                 try { history.replaceState(null, '', hash); } catch (err) { /* es. file:// */ }
@@ -1453,6 +1521,22 @@
             const stats = document.getElementById('telemetryStats');
             return row.contains(stats) ? [row] : [row, stats];
         }
+        // Cambia il contenuto del riquadro del grafico (change) facendo
+        // scorrere l'altezza da quella di prima a quella nuova (0,3 s): cambio
+        // di vista o di circuito, telemetria appena arrivata, anno di
+        // confronto (i riquadri del giro hanno una riga in più).
+        function settleChartCard(change) {
+            const h0 = chartCard.getBoundingClientRect().height;
+            let settled;
+            const settling = chartCardSettling = new Promise(resolve => { settled = resolve; });
+            try {
+                change();
+            } finally {
+                const anim = animateHeightFrom(chartCard, h0);
+                const done = () => { if (chartCardSettling === settling) chartCardSettling = null; settled(); };
+                if (anim) anim.finished.then(done, done); else done();
+            }
+        }
         function swapChartView(update) {
             if (chartSwapPending) return;
             const swap = () => {
@@ -1466,18 +1550,12 @@
                 { duration: 200, easing: EASE_IN, fill: 'forwards' }));
             setTimeout(() => {
                 chartSwapPending = false;
-                const h0 = chartCard.getBoundingClientRect().height;
-                let settled;
-                const settling = chartCardSettling = new Promise(resolve => { settled = resolve; });
                 try {
-                    swap();
+                    settleChartCard(swap);
                 } finally {
                     // Anche con un errore: i grafici non restano invisibili.
                     fadeOuts.forEach(a => a.cancel());
                     fadeIn(...chartFadeTargets());
-                    const anim = animateHeightFrom(chartCard, h0);
-                    const done = () => { if (chartCardSettling === settling) chartCardSettling = null; settled(); };
-                    if (anim) anim.finished.then(done, done); else done();
                 }
             }, 200);
         }
@@ -1610,10 +1688,12 @@
 
         function toggleTelemetryCompare(year) {
             telemetryCompareYear = telemetryCompareYear === year ? null : year;
-            updateTelemetryButtonsVisibility();
-            updateActiveYearCardHighlight();
-            syncUrlState();
-            renderTelemetryCharts();
+            settleChartCard(() => {
+                updateTelemetryButtonsVisibility();
+                updateActiveYearCardHighlight();
+                syncUrlState();
+                renderChart();
+            });
         }
 
         // Cliccando un box "Dettagli Qualifiche" con telemetria disponibile
@@ -1797,9 +1877,41 @@
             panels.addEventListener('mouseleave', reset);
             panels.addEventListener('touchstart', e => onMove(e.touches[0].clientX), { passive: true });
             panels.addEventListener('touchmove', e => onMove(e.touches[0].clientX), { passive: true });
-            panels.addEventListener('touchend', reset);
-            panels.addEventListener('touchcancel', reset);
+            // Dito staccato: vedi closeTouchedChart, vale per tutti i grafici.
         })();
+
+        // Dito su un grafico: Chart.js apre il riquadro con i valori ma non lo
+        // chiude quando il dito si stacca, e restava aperto. Scorrendo il dito
+        // i valori si chiudono appena lo si stacca; dopo un tocco secco restano
+        // TAP_VALUES_MS, o finché non si tocca altrove. Il "mouseout" è quello
+        // che Chart.js riceve quando il mouse esce dal grafico.
+        const TAP_VALUES_MS = 3000;
+        let touchedChart = null; // { canvas, x, y, moved, timer }
+        function closeTouchedChart() {
+            if (!touchedChart) return;
+            const { canvas, timer } = touchedChart;
+            touchedChart = null;
+            clearTimeout(timer);
+            canvas.dispatchEvent(new MouseEvent('mouseout'));
+            if (canvas.closest('#telemetryPanels')) renderTelemetryStats(null);
+        }
+        document.addEventListener('touchstart', e => {
+            const canvas = e.target.closest?.('canvas');
+            if (touchedChart?.canvas !== canvas) closeTouchedChart();
+            clearTimeout(touchedChart?.timer);
+            touchedChart = canvas ? { canvas, x: e.touches[0].clientX, y: e.touches[0].clientY, moved: false } : null;
+        }, { passive: true });
+        document.addEventListener('touchmove', e => {
+            if (!touchedChart) return;
+            const { clientX, clientY } = e.touches[0];
+            if (Math.hypot(clientX - touchedChart.x, clientY - touchedChart.y) > 10) touchedChart.moved = true;
+        }, { passive: true });
+        document.addEventListener('touchend', () => {
+            if (!touchedChart) return;
+            if (touchedChart.moved) closeTouchedChart();
+            else touchedChart.timer = setTimeout(closeTouchedChart, TAP_VALUES_MS);
+        });
+        document.addEventListener('touchcancel', closeTouchedChart);
 
         // --- MAPPA DEL TRACCIATO (sotto i riquadri della telemetria) -------
         // Disegnata con le posizioni reali dell'auto durante il giro di pole
@@ -1824,11 +1936,17 @@
             const key = `${season}|${circuit}`;
             if (key in trackCache) return Promise.resolve(trackCache[key]);
             return fetch(`tracks/${season}/${circuitSlug(circuit)}.json`, { cache: 'no-cache' })
-                .then(r => (r.ok ? r.json() : null))
-                .catch(() => null)
+                .then(r => {
+                    if (r.ok) return r.json();
+                    if (r.status === 404) return null; // giro senza tracciato
+                    throw new Error(`HTTP ${r.status}`);
+                })
                 .then(d => (trackCache[key] = !d ? null
                     : Array.isArray(d) ? { rotation: 0, corners: [], points: d }
-                    : { rotation: d.rotation || 0, corners: d.corners || [], points: d.points }));
+                    : { rotation: d.rotation || 0, corners: d.corners || [], points: d.points }))
+                // Errore di rete: non si ricorda, alla prossima apertura si
+                // riprova (prima il tracciato non tornava più).
+                .catch(() => null);
         }
 
         function getTrack(season, circuit) {
@@ -1983,7 +2101,7 @@
             } catch (e) { /* SVG non visibile: resta il riquadro calcolato sopra */ }
             const years = items.filter(it => it.pts).map(it => it.season).join(' vs ');
             document.getElementById('telemetryMapTitle').innerText = `Tracciato · giro di pole ${years}`;
-            trackMapCtx = { items };
+            trackMapCtx = { items, circuit: select.value };
             if (!document.body.classList.contains('telemetry-wide')) openTrackMapWrap();
         }
 
@@ -2059,23 +2177,42 @@
             // (un ridimensionamento su un grafico distrutto dava errore).
             telemetryCharts().forEach(c => c.destroy());
             telemetrySpeedChart = telemetryThrottleBrakeChart = telemetryGearChart = null;
+            // Mappa di un altro circuito: via subito, il suo posto resta vuoto
+            // finché non arriva quella giusta.
+            if (trackMapCtx && trackMapCtx.circuit !== select.value) {
+                trackMapCtx = null;
+                document.getElementById('telemetryMap').innerHTML = '';
+                document.getElementById('telemetryMapTitle').innerText = 'Tracciato';
+            }
 
             const entry = getTelemetryEntry(telemetryPrimarySeason, select.value);
             const compareEntry = telemetryCompareYear ? getTelemetryEntry(telemetryCompareYear, select.value) : null;
             const caption = document.getElementById('chartCaption');
             if (caption) caption.classList.remove('is-centered');
             // Campioni non ancora arrivati (telemetria del circuito appena
-            // scelto, di solito già pronta): breve "Caricamento…", poi il
-            // grafico; senza rete e mai scaricati, un messaggio.
-            if (entry && (!entry.samples || (compareEntry && !compareEntry.samples))) {
+            // scelto, di solito già pronta): breve "Caricamento…" con i
+            // riquadri del giro ancora vuoti, che tengono il loro posto, poi
+            // il grafico; senza rete e mai scaricati, un messaggio.
+            const noSamples = () => !entry.samples || (compareEntry && !compareEntry.samples);
+            if (entry && noSamples()) {
                 const circuit = select.value;
-                document.getElementById('telemetryStats').classList.add('hidden');
+                const noStats = { vmin: null, vmax: null, fullPct: null, brakeSec: null };
+                telemetryStatsCtx = { entries: [entry, compareEntry].filter(Boolean).map(e => ({ entry: e, stats: noStats })), lastKey: null };
+                renderTelemetryStats(null);
                 if (caption) caption.innerText = 'Caricamento della telemetria…';
-                ensureCircuitTelemetry(circuit).then(() => {
-                    if (chartViewMode === 'telemetry' && select.value === circuit && siteMode === 'quali') renderChart();
-                }, () => {
-                    if (chartViewMode === 'telemetry' && select.value === circuit && caption) caption.innerText = 'Telemetria non disponibile senza connessione';
+                const here = () => chartViewMode === 'telemetry' && select.value === circuit && siteMode === 'quali';
+                const unavailable = text => settleChartCard(() => {
+                    document.getElementById('telemetryStats').classList.add('hidden');
+                    if (caption) caption.innerText = text;
                 });
+                ensureCircuitTelemetry(circuit).then(() => {
+                    if (!here()) return;
+                    // File arrivato ma senza questo giro (copia salvata più
+                    // vecchia dell'elenco): ridisegnando si tornava qui
+                    // all'infinito e la pagina si bloccava.
+                    if (noSamples()) unavailable('Telemetria non disponibile al momento');
+                    else settleChartCard(renderChart);
+                }, () => { if (here()) unavailable('Telemetria non disponibile senza connessione'); });
                 return;
             }
             if (!entry) {
@@ -2517,12 +2654,13 @@
         // pagina (quanto la colonna dei dettagli del vecchio layout), con il
         // bordo destro allineato a quello del grafico. Almeno
         // FEATURED_WIDGET_MIN_WIDTH: a 768px un terzo della pagina (231px)
-        // non bastava per "Qualifiche Sprint" accanto a un orario lungo
-        // ("Dom 30 mag, 08:58"), che finiva troncato. Pallino, "Qualifiche
-        // Sprint" (87px) e l'orario più lungo (105px), con spazi, padding e
-        // bordo, fanno 241px; 250 per avere margine.
+        // non bastava per "Qualifiche Sprint" accanto a un orario lungo, che
+        // finiva troncato. Pallino (6px), "Qualifiche Sprint" (94px in
+        // Safari) e l'orario più lungo ("Ven 28 mag, 20:30", 108px), con
+        // spazi e padding, fanno 258px; 264 per avere margine. Con la misura
+        // di prima (250) il nome restava tagliato a sessione in corso.
         const featuredRaceWidgetDesktop = document.getElementById('featuredRaceWidgetDesktop');
-        const FEATURED_WIDGET_MIN_WIDTH = 250;
+        const FEATURED_WIDGET_MIN_WIDTH = 264;
         function applyFeaturedWidgetWidth() {
             if (!isDesktopLayout()) {
                 featuredRaceWidgetDesktop.style.width = '';
@@ -2761,7 +2899,7 @@
             // (OpenF1, Jolpica): escape prima dell'innerHTML, come per le news.
             const rows = results.map(r => {
                 const timeCell = r.retired
-                    ? `<span class="text-orange-400 italic">${escapeHtml(r.retired)}</span>`
+                    ? `<span class="res-out text-orange-400 italic">${escapeHtml(r.retired)}</span>`
                     : `<span class="text-gray-300">${escapeHtml(r.time || '-')}</span>`;
                 // Un testo più largo della colonna del tempo («Non
                 // classificato», 84 px; nello storico 2021-2022 i motivi di
@@ -2772,7 +2910,7 @@
                     <td class="py-1 pl-2 pr-1 text-gray-500 text-right">${escapeHtml(String(r.position))}</td>
                     <td class="py-1 px-1 text-gray-100" title="${escapeHtml(r.driver)}"><div class="flex min-w-0"><span class="truncate">${escapeHtml(r.driver)}</span>${r.penalty ? '<span class="shrink-0 text-orange-400" title="Arretrato in griglia per penalità">*</span>' : ''}</div></td>
                     <td class="py-1 px-1 text-gray-500 truncate" title="${escapeHtml(r.team)}">${escapeHtml(r.team)}</td>
-                    <td class="py-1 pl-1 pr-2 text-right leading-tight">${timeCell}</td>
+                    <td class="py-1 pl-0.5 pr-1.5 md:pl-1 md:pr-2 text-right leading-tight">${timeCell}</td>
                 </tr>`;
             }).join('');
             // Larghezze fisse delle colonne (table-fixed): il nome del pilota
@@ -2782,10 +2920,11 @@
             // non valevano nelle tabelle e sui telefoni da 375-393 px 22
             // tabelle del Calendario su 52 uscivano dal riquadro, con
             // l'ultima colonna tagliata. Scuderia: 75 px («Aston Martin» 67);
-            // tempo: 78 px sul telefono (il più lungo, «2:04:44.859», 66) e
-            // 96 px da 768 px in su, dove c'è spazio anche per «Non
-            // classificato» su una riga.
-            const cols = '<colgroup><col class="w-[26px]"><col><col class="w-[75px]"><col class="w-[78px] md:w-[96px]"></colgroup>';
+            // tempo: 80 px sul telefono (il più lungo, «2:04:44.859», 72 con
+            // le cifre del cronometro, più 8 di margini: di più toglierebbe
+            // spazio ai nomi) e 96 px da 768 px in su, dove «Non
+            // classificato» sta su una riga.
+            const cols = '<colgroup><col class="w-[26px]"><col><col class="w-[75px]"><col class="w-[80px] md:w-[96px]"></colgroup>';
             // Qualifiche: ordine della griglia di partenza; * = arretrato per
             // penalità (vedi openf1QualyResults negli script).
             const note = results.some(r => r.penalty)
@@ -2898,7 +3037,8 @@
                 </div>`;
             }).join('') || '<span class="col-span-3 text-gray-500 italic">Orari non disponibili.</span>';
 
-            return `<div class="grid grid-cols-[auto_auto_1fr] gap-x-2 gap-y-1.5 text-[13px] md:text-xs items-center">${rows}</div>`;
+            const grid = `<div class="grid grid-cols-[auto_auto_1fr] gap-x-2 gap-y-1.5 text-[13px] md:text-xs items-center">${rows}</div>`;
+            return forecast ? `<div class="sessions-weather">${grid}</div>` : grid;
         }
 
         // Espande/richiude a tendina gli orari (ora italiana) di un singolo
@@ -3026,8 +3166,8 @@
                 dialogEnter(dlg, box);
             } else if (!open && panelDialogScrollY !== null) {
                 dlg.style.display = 'none';
-                unlockPageScroll();
                 panelDialogScrollY = null;
+                unlockPageScroll();
             }
         }
         // Chiusura (✕, tocco fuori, Esc): la finestra sfuma, poi i pannelli
@@ -3041,10 +3181,10 @@
                 syncPanelDialog();
             });
         }
+        document.getElementById('panelDialog').__close = closePanelDialog;
         const panelObserver = new MutationObserver(syncPanelDialog);
         SEASON_PANELS.forEach(id => panelObserver.observe(document.getElementById(id), { attributes: true, attributeFilter: ['class'] }));
-        document.getElementById('panelDialog').addEventListener('click', ev => { if (ev.target.id === 'panelDialog') closePanelDialog(); });
-        document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && panelDialogScrollY !== null) closePanelDialog(); });
+        document.getElementById('panelDialog').addEventListener('click', ev => { if (backdropClick(ev, ev.currentTarget)) closePanelDialog(); });
 
         // Titolo/autore/link/immagine vengono dal feed RSS esterno di
         // FormulaPassion.it, non dal nostro data.json: li trattiamo come
@@ -3121,18 +3261,21 @@
         // Dissolvenza in uscita/entrata attorno a un cambio di contenuto
         // dentro una finestra (Stagioni: elenco degli anni, "Caricamento...",
         // gare di un anno): il contenuto sfuma via, cambia e ricompare
-        // sfumando (transizione CSS del contenitore) mentre l'altezza scorre
-        // dalla misura di prima a quella nuova (0,3 s). Senza, il pannello
-        // passava di colpo da "Caricamento..." (poche decine di px)
+        // sfumando (transizione CSS del contenitore) mentre l'altezza della
+        // finestra scorre dalla misura di prima a quella nuova (0,3 s).
+        // Senza, passava di colpo da "Caricamento..." (poche decine di px)
         // all'elenco completo delle gare (oltre 1000px), uno scatto secco
-        // segnalato dall'utente.
+        // segnalato dall'utente. Fino al 2026-12-26 scorreva l'altezza del
+        // contenuto: la finestra, che non supera l'85% dello schermo, arrivava
+        // alla sua misura quasi subito.
         async function fadeSwap(el, updateFn, fadeMs = 150) {
             if (reducedMotion()) { updateFn(); return; }
             el.style.opacity = '0';
             await new Promise(r => setTimeout(r, fadeMs));
-            const h0 = el.getBoundingClientRect().height;
+            const box = document.getElementById('panelDialogBox');
+            const h0 = box.getBoundingClientRect().height;
             updateFn();
-            animateHeightFrom(el, h0);
+            animateHeightFrom(box, h0);
             el.style.opacity = '1';
         }
 
@@ -3442,7 +3585,9 @@
                     shrink = Math.min(1, Math.max(0, shrink + (y - lastY) / TAB_SHRINK_PX));
                     shrink = Math.min(shrink, y / TAB_SHRINK_PX);
                     lastY = y;
-                    bar.classList.remove('snapping');
+                    // In cima si arriva anche di colpo (cambio di sezione): la
+                    // barra torna grande con la sua transizione.
+                    bar.classList.toggle('snapping', y === 0);
                     apply();
                     clearTimeout(idle);
                     idle = setTimeout(() => {
@@ -3468,7 +3613,12 @@
             siteMode = ['pace', 'stats'].includes(mode) ? mode : 'quali';
             document.body.classList.toggle('pace-mode', siteMode === 'pace');
             document.body.classList.toggle('stats-mode', siteMode === 'stats');
-            if (siteMode !== previousMode) fadeIn(...MODE_VIEW_IDS[siteMode].map(id => document.getElementById(id)));
+            if (siteMode !== previousMode) {
+                // La sezione si apre dall'inizio: prima restava il punto in cui
+                // si era scorsa quella di prima.
+                window.scrollTo(0, 0);
+                fadeIn(...MODE_VIEW_IDS[siteMode].map(id => document.getElementById(id)));
+            }
             applyTelemetryWide();
             updateModeToggle();
             if (siteMode === 'stats') {
@@ -3478,6 +3628,9 @@
                 // scelto nelle Qualifiche. Anno: quello già aperto nel passo
                 // gara se ha quel circuito, altrimenti il più recente in cui
                 // si è corso lì. Piloti scelti mantenuti se hanno corso.
+                // Senza l'elenco delle gare: un messaggio al posto dei menu vuoti.
+                if (!paceIndex) showPaceMessage('Caricamento…', { retry: false, menus: false });
+                paceLinkState = state;
                 if (!state) state = await paceStateFromQualiCircuit();
                 await openPaceView(state);
             } else {
@@ -3661,7 +3814,7 @@
                 // Il menu torna sul GP ancora mostrato.
                 const menu = document.querySelector('#statsGpCard select');
                 if (menu) menu.value = menu.dataset.file;
-                document.querySelector('#statsGpCard ul')?.insertAdjacentHTML('beforebegin', '<p class="text-sm text-gray-500 mb-3">GP non disponibile al momento.</p>');
+                if (!document.querySelector('#statsGpCard [data-gp-error]')) document.querySelector('#statsGpCard ul')?.insertAdjacentHTML('beforebegin', '<p data-gp-error class="text-sm text-gray-500 mb-3">GP non disponibile al momento.</p>');
             }
         }
 
@@ -3829,7 +3982,7 @@
             await loadPaceIndex();
             const years = paceYears();
             if (!years.length) {
-                document.getElementById('paceCaption').innerText = 'Dati del passo gara non disponibili.';
+                showPaceMessage('Passo gara non disponibile: controlla la connessione e riprova.', { menus: false });
                 return;
             }
             const year = state && years.includes(String(state.year)) ? String(state.year) : (paceState.year || years[0]);
@@ -3879,12 +4032,52 @@
             renderPaceView();
         }
 
+        // Messaggio al posto della gara (classe pace-empty, vedi lo stile):
+        // retry = tasto "Riprova", menus = menu di anno e circuito visibili.
+        let paceShown = false; // c'è una gara disegnata
+        function showPaceMessage(text, { retry = true, menus = true } = {}) {
+            if (paceChart) { paceChart.destroy(); paceChart = null; }
+            if (paceGapChart) { paceGapChart.destroy(); paceGapChart = null; }
+            paceShown = false;
+            const view = document.getElementById('paceView');
+            view.classList.remove('pace-loading');
+            view.classList.add('pace-empty');
+            view.classList.toggle('pace-no-list', !menus);
+            document.getElementById('paceMessageText').innerText = text;
+            document.getElementById('paceRetry').hidden = !retry;
+        }
+
+        // Gara chiesta da un link, per "Riprova" se non è arrivato nemmeno
+        // l'elenco delle gare.
+        let paceLinkState = null;
+        function retryPace() {
+            if (paceIndex) showPaceRace(); else setSiteMode('pace', { state: paceLinkState });
+        }
+
+        // Vale solo l'ultima gara scelta: una risposta in ritardo (rete lenta,
+        // scelte ravvicinate) cambiava i piloti o lasciava la vista vuota.
+        let paceRequest = 0;
         async function showPaceRace() {
-            const race = await loadPaceRace(paceState.year, paceState.circuit);
+            const request = ++paceRequest;
+            const { year, circuit } = paceState;
+            const view = document.getElementById('paceView');
+            let slow = null;
+            if (!currentPaceRace()) {
+                // Quella di prima si attenua, se la nuova tarda.
+                if (paceShown) slow = setTimeout(() => { if (request === paceRequest) view.classList.add('pace-loading'); }, 250);
+                else showPaceMessage('Caricamento…', { retry: false });
+            }
+            let race = null;
+            try { race = await loadPaceRace(year, circuit); } catch (err) { /* senza rete: il messaggio qui sotto */ }
+            clearTimeout(slow);
+            if (request !== paceRequest) return;
             if (!race) {
-                document.getElementById('paceCaption').innerText = 'Gara non disponibile.';
+                showPaceMessage(`Passo gara di ${circuit} ${year} non disponibile: controlla la connessione e riprova.`);
+                syncUrlState();
                 return;
             }
+            paceShown = true;
+            view.classList.remove('pace-loading', 'pace-empty', 'pace-no-list');
             const codes = race.drivers.map(d => d.code);
             // Piloti scelti mantenuti se hanno corso questa gara, altrimenti i
             // primi due della classifica. B = '' significa "un solo pilota" ed è
@@ -4057,10 +4250,21 @@
                     const x0 = x.getPixelForValue(p.from - 0.5), x1 = x.getPixelForValue(p.to + 0.5);
                     ctx.fillStyle = p.type === 'SC' ? 'rgba(239,159,39,0.20)' : 'rgba(239,159,39,0.10)';
                     ctx.fillRect(x0, a.top, x1 - x0, a.bottom - a.top);
-                    if (opts.labels) {
-                        ctx.fillStyle = 'rgba(239,159,39,0.9)';
-                        ctx.font = '10px system-ui, sans-serif';
-                        ctx.fillText(p.type, x0 + 3, a.top + 11);
+                }
+                if (opts.labels) {
+                    // Scritte sempre intere: quella di un periodo a fine gara
+                    // rientra dal bordo, e se tocca la precedente (periodi
+                    // vicini) va sulla riga sotto.
+                    ctx.fillStyle = 'rgba(239,159,39,0.9)';
+                    ctx.font = '10px system-ui, sans-serif';
+                    const rowEnd = []; // dove finisce l'ultima scritta di ogni riga
+                    for (const p of opts.periods || []) {
+                        const w = ctx.measureText(p.type).width;
+                        const left = Math.min(x.getPixelForValue(p.from - 0.5) + 3, a.right - w - 3);
+                        let row = rowEnd.findIndex(end => left >= end + 4);
+                        if (row < 0) row = rowEnd.length;
+                        rowEnd[row] = left + w;
+                        ctx.fillText(p.type, left, a.top + 11 + row * 12);
                     }
                 }
                 ctx.strokeStyle = '#ef4444'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
@@ -4098,7 +4302,7 @@
                     for (const [from, to, comp] of stints) {
                         const x0 = x.getPixelForValue(from - 0.5), x1 = x.getPixelForValue(to + 0.5);
                         ctx.fillStyle = compoundOf(comp).color;
-                        ctx.fillRect(Math.max(x0, a.left) + 0.5, y, Math.min(x1, a.right) - Math.max(x0, a.left) - 1, 6);
+                        ctx.fillRect(Math.max(x0, a.left) + 0.5, y, Math.max(0, Math.min(x1, a.right) - Math.max(x0, a.left) - 1), 6);
                     }
                 });
                 ctx.restore();
@@ -4510,14 +4714,16 @@
             // I tasti "Telemetria"/"2025" sono visibili solo se questo
             // circuito ha i rispettivi dati. Se si cambia circuito mentre si
             // è in modalità telemetria e il nuovo circuito non ne ha, si
-            // torna automaticamente alla vista normale.
-            updateTelemetryButtonsVisibility();
+            // torna automaticamente alla vista normale. Tasti e grafico
+            // insieme: l'altezza del riquadro scorre (non all'apertura del
+            // sito, quando è ancora vuoto).
+            const drawChart = () => { updateTelemetryButtonsVisibility(); renderChart(); };
 
             // Un errore nel grafico non deve fermare il resto: i box dei tempi
             // qui sotto compaiono comunque (il 2026-11-05, offline sull'iPhone
             // senza Chart.js, l'errore lasciava la pagina senza dati).
             try {
-                renderChart();
+                if (detailsList.childElementCount) settleChartCard(drawChart); else drawChart();
             } catch (err) {
                 console.error('Grafico non disegnato:', err);
             }
@@ -4601,11 +4807,12 @@
                     <div class="text-right"><button type="button" data-close class="bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-lg py-1.5 px-4">Chiudi</button></div>
                 </div>`;
             let closing = false;
-            el.addEventListener('click', e => {
-                if (closing || !(e.target === el || e.target.hasAttribute('data-close'))) return;
+            el.__close = () => {
+                if (closing) return;
                 closing = true;
                 dialogLeave(el, () => { el.remove(); unlockPageScroll(); });
-            });
+            };
+            el.addEventListener('click', e => { if (backdropClick(e, el) || e.target.hasAttribute('data-close')) el.__close(); });
             document.body.appendChild(el);
             lockPageScroll();
             if (!previous) dialogEnter(el, el.firstElementChild);
@@ -4763,7 +4970,7 @@
             // Chiusura sfumata (dialogLeave); un secondo tocco nel frattempo
             // non conta.
             let closing = false;
-            const close = () => {
+            el.__close = () => {
                 if (closing) return;
                 closing = true;
                 dialogLeave(el, () => {
@@ -4771,11 +4978,22 @@
                     unlockPageScroll();
                 });
             };
-            el.addEventListener('click', ev => { if (ev.target === el || ev.target.closest('[data-close]')) close(); });
-            // Un changelog alla volta: aprendone uno si chiudono gli altri.
-            el.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => {
-                if (d.open) el.querySelectorAll('details[open]').forEach(o => { if (o !== d) o.open = false; });
-            }));
+            el.addEventListener('click', ev => { if (backdropClick(ev, el) || ev.target.closest('[data-close]')) el.__close(); });
+            // Un changelog alla volta: aprendone uno si chiudono gli altri,
+            // tutto insieme e con il titolo toccato fermo dov'è. Prima quello
+            // aperto sopra si chiudeva subito dopo e il titolo spariva verso
+            // l'alto, fuori dalla finestra.
+            const scroller = el.querySelector('details').parentElement;
+            scroller.addEventListener('click', ev => {
+                const title = ev.target.closest('summary');
+                const entry = title?.parentElement;
+                if (!entry || entry.open) return; // si chiude da sé
+                ev.preventDefault();
+                const y = title.getBoundingClientRect().top;
+                el.querySelectorAll('details[open]').forEach(o => { o.open = false; });
+                entry.open = true;
+                scroller.scrollTop += title.getBoundingClientRect().top - y;
+            });
             // Condivide il changelog aperto (il più recente se sono tutti chiusi).
             el.querySelector('[data-share]').onclick = () => {
                 const entry = entries.find(e => e.date === el.querySelector('details[open]')?.dataset.date) || entries[0];
