@@ -520,10 +520,10 @@
                         <select id="paceCircuit" onchange="onPaceCircuitChange()" class="mt-0.5 w-full bg-[#2C2C2E] text-white text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#E10600]"></select>
                     </label>
                     <label class="text-[11px] text-gray-500">Pilota A
-                        <select id="paceDriverA" onchange="onPaceDriverChange('a', this.value)" class="mt-0.5 w-full bg-[#2C2C2E] text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#E10600]" style="color:#E10600"></select>
+                        <select id="paceDriverA" onchange="onPaceDriverChange('a', this.value)" class="mt-0.5 w-full bg-[#2C2C2E] text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#E10600]"></select>
                     </label>
                     <label class="text-[11px] text-gray-500">Pilota B (facoltativo)
-                        <select id="paceDriverB" onchange="onPaceDriverChange('b', this.value)" class="mt-0.5 w-full bg-[#2C2C2E] text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#E10600]" style="color:#0A84FF"></select>
+                        <select id="paceDriverB" onchange="onPaceDriverChange('b', this.value)" class="mt-0.5 w-full bg-[#2C2C2E] text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#E10600]"></select>
                     </label>
                 </div>
                 <div class="flex items-center justify-between gap-2 mb-1">
@@ -3297,8 +3297,22 @@
         const paceRaceCache = {};
         const paceState = { year: null, circuit: null, a: null, b: null }; // a/b = sigle pilota (es. "VER")
         let paceChart = null;
-        const PACE_COLOR_A = '#E10600';
-        const PACE_COLOR_B = '#0A84FF';
+
+        // Colori dei due piloti (dal 2026-12-26, prima rosso e blu fissi):
+        // quello della scuderia nei dati della gara (OpenF1). Se il pilota B
+        // è della stessa scuderia di A, bianco. B è sempre tratteggiato.
+        const teamColor = d => /^#[0-9a-f]{6}$/i.test(d?.color || '') ? d.color : '#AEAEB2';
+        function paceColors(race) {
+            const [a, b] = [paceState.a, paceState.b].map(code => code ? race.drivers.find(d => d.code === code) : null);
+            return [teamColor(a), a && b && a.team === b.team ? '#FFFFFF' : teamColor(b)];
+        }
+        // "#4781D7", 0.15 -> "rgba(71,129,215,0.15)"
+        const withAlpha = (hex, alpha) => `rgba(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',')},${alpha})`;
+        // Testo leggibile sopra un colore pieno: nero sui chiari, bianco sugli scuri.
+        const textOn = hex => {
+            const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+            return r * 0.299 + g * 0.587 + b * 0.114 > 140 ? '#000' : '#fff';
+        };
 
         function updateModeToggle() {
             // Attiva: grigio chiaro pieno con testo bianco in grassetto;
@@ -3810,6 +3824,9 @@
             const selB = document.getElementById('paceDriverB');
             selA.innerHTML = opts; selA.value = paceState.a;
             selB.innerHTML = '<option value="">— nessuno —</option>' + opts; selB.value = paceState.b || '';
+            const [colorA, colorB] = paceColors(race);
+            selA.style.color = colorA;
+            selB.style.color = paceState.b ? colorB : '#AEAEB2';
             renderPaceResults(race);
             renderPaceCharts(race);
             syncUrlState();
@@ -3817,17 +3834,18 @@
 
         function renderPaceResults(race) {
             const list = document.getElementById('paceResultsList');
+            const [colorA, colorB] = paceColors(race);
             const btn = (code, which) => {
                 const on = paceState[which] === code;
-                const color = which === 'a' ? PACE_COLOR_A : PACE_COLOR_B;
-                const style = on ? `background:${color};color:#fff;border-color:${color}` : `color:${color};border-color:#374151`;
+                const color = which === 'a' ? colorA : colorB;
+                const style = on ? `background:${color};color:${textOn(color)};border-color:${color}` : 'color:#AEAEB2;border-color:#48484A';
                 const label = which === 'a' ? 'Scegli come pilota A' : (on ? 'Togli il pilota B (un solo pilota)' : 'Scegli come pilota B');
                 return `<button type="button" onclick="onPaceDriverChange('${which}', '${escapeHtml(code)}')" aria-pressed="${on}" aria-label="${label}" title="${label}" class="w-7 h-7 rounded-md border text-xs font-bold cursor-pointer" style="${style}">${which.toUpperCase()}</button>`;
             };
             list.innerHTML = race.drivers.map(d => `
                 <div class="flex items-center gap-2 bg-gray-900 rounded px-2 py-1.5">
                     ${d.pos && !d.status ? `<span class="pos-badge num">${d.pos}</span>` : `<span class="pos-out">${escapeHtml(d.status || '-')}</span>`}
-                    <span class="w-1.5 h-4 rounded-sm shrink-0" style="background:${/^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : '#4b5563'}"></span>
+                    <span class="w-1.5 h-4 rounded-sm shrink-0" style="background:${teamColor(d)}"></span>
                     <span class="min-w-0 flex-1 truncate">${escapeHtml(d.name)} <span class="text-gray-500 text-xs">${escapeHtml(d.team)}</span></span>
                     ${btn(d.code, 'a')}${btn(d.code, 'b')}
                 </div>`).join('');
@@ -4011,7 +4029,7 @@
             const drvA = race.drivers.find(d => d.code === paceState.a);
             const drvB = paceState.b ? race.drivers.find(d => d.code === paceState.b) : null;
             const drivers = [drvA, drvB].filter(Boolean);
-            const colors = [PACE_COLOR_A, PACE_COLOR_B];
+            const colors = paceColors(race);
             const neutral = paceNeutralLaps(race);
             const compact = isCompactTelemetryAxis();
             const tickFont = compact ? { size: 10 } : undefined;
@@ -4099,6 +4117,7 @@
         // giro: positivo = B dietro. Si interrompe dove manca un giro di uno dei
         // due (dato assente o ritiro), perché da lì la somma non è più valida.
         function renderPaceGap(race, drvA, drvB, { xScale, fixedYAxis, tickFont, compact }) {
+            const colors = paceColors(race);
             const wrap = document.getElementById('paceGapWrap');
             wrap.classList.toggle('hidden', !drvB);
             if (!drvB) return;
@@ -4137,13 +4156,13 @@
                 if (k < race.totalLaps && later(la) && later(lb)) notes.push(`fino al giro ${k} (poi tempi mancanti)`);
             }
             document.getElementById('paceGapTitle').innerHTML =
-                `Distacco di <span style="color:${PACE_COLOR_B}">${escapeHtml(drvB.code)}</span> da <span style="color:${PACE_COLOR_A}">${escapeHtml(drvA.code)}</span> (sopra lo zero = ${escapeHtml(drvB.code)} dietro)`
+                `Distacco di <span style="color:${colors[1]}">${escapeHtml(drvB.code)}</span> da <span style="color:${colors[0]}">${escapeHtml(drvA.code)}</span> (sopra lo zero = ${escapeHtml(drvB.code)} dietro)`
                 + notes.map(n => ` · ${n}`).join('');
             const fmtGap = v => (v > 0 ? '+' : '') + v.toFixed(1).replace('.', ',') + ' s';
             paceGapChart = new Chart(document.getElementById('paceGapChart').getContext('2d'), {
                 type: 'line',
-                data: { datasets: [{ data: points, borderColor: PACE_COLOR_B, borderWidth: 2, pointRadius: 0, pointHoverRadius: 3, tension: 0.15,
-                    fill: { target: 'origin', above: 'rgba(10,132,255,0.15)', below: 'rgba(225,6,0,0.15)' } }] },
+                data: { datasets: [{ data: points, borderColor: colors[1], borderWidth: 2, pointRadius: 0, pointHoverRadius: 3, tension: 0.15,
+                    fill: { target: 'origin', above: withAlpha(colors[1], 0.15), below: withAlpha(colors[0], 0.15) } }] },
                 options: {
                     responsive: true, maintainAspectRatio: false, resizeDelay: 200, animation: chartAnimation(),
                     interaction: { mode: 'index', intersect: false },
@@ -4180,7 +4199,7 @@
         }
 
         function renderPaceStats(race, drivers, neutral) {
-            const colors = [PACE_COLOR_A, PACE_COLOR_B];
+            const colors = paceColors(race);
             const stats = drivers.map(d => paceStats(race, d, neutral));
             const fmt1 = v => v.toFixed(2).replace('.', ',');
             const boxes = [
