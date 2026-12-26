@@ -2062,7 +2062,7 @@
                     caption.innerHTML = `<span style="color:${colors[0]}">${escapeHtml(entry.driver)} '${yy(telemetryPrimarySeason)} — ${formatSecondsToTime(entry.lapTime)}</span>`
                         + ` &nbsp;vs&nbsp; <span style="color:${colors[1]}">${escapeHtml(compareEntry.driver)} '${yy(telemetryCompareYear)} — ${formatSecondsToTime(compareEntry.lapTime)}</span>`;
                 } else {
-                    caption.innerText = `${entry.driver} (${entry.team}) — ${formatSecondsToTime(entry.lapTime)}`;
+                    caption.innerHTML = `<span style="color:${colors[0]}">${escapeHtml(entry.driver)} (${escapeHtml(entry.team)}) — ${formatSecondsToTime(entry.lapTime)}</span>`;
                 }
                 caption.insertAdjacentHTML('beforeend', dropoutNote(entry, compareEntry ? `${escapeHtml(entry.driver)} '${yy(telemetryPrimarySeason)}: ` : '')
                     + (compareEntry ? dropoutNote(compareEntry, `${escapeHtml(compareEntry.driver)} '${yy(telemetryCompareYear)}: `) : ''));
