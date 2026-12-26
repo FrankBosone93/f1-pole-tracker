@@ -231,6 +231,13 @@
         #chartHeader + #telemetryCompare { margin: 2px 0 10px; }
         #telemetryCompare button { padding: 6px 11px; border: 1.5px solid transparent; border-radius: 999px; background: #2C2C2E; color: #fff; font-weight: 600; line-height: 1.2; cursor: pointer; }
         #telemetryCompare button[aria-pressed="true"] { border: 1.5px dashed; }
+        /* Tablet: la scritta della telemetria va a capo tra "Tempi" e la
+           condivisione. Su una riga sola, con l'avviso sui dati mancanti,
+           usciva dal riquadro e la pagina scorreva di lato. */
+        @media (max-width: 1099px) {
+            body.telemetry-wide #chartHeader > :last-child { flex: 1; }
+            body.telemetry-wide #chartCaption { position: static; transform: none; flex: 1; white-space: normal; text-align: center; }
+        }
         /* --- Stile "Vetro" con i tempi "Cronometro" (dal 2026-12-26) ---
            La grafica precedente è salvata nell'etichetta git veste-classica. */
         body { font-family: system-ui, -apple-system, "SF Pro Text", sans-serif; -webkit-font-smoothing: antialiased; }
