@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=1a1a572d34">
+    <link rel="stylesheet" href="styles.css?v=d316949c1f">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -226,6 +226,11 @@
         body.quali-wide #detailsList .detail-driver { row-gap: .125rem; }
         /* Vista Telemetria (body.telemetry-wide): pilota e tempo centrati. */
         #chartCaption.is-centered, body.telemetry-wide #chartCaption { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+        /* Tasti degli anni da confrontare nella telemetria. */
+        #telemetryCompare:not(.hidden) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #AEAEB2; white-space: nowrap; }
+        #chartHeader + #telemetryCompare { margin: 2px 0 10px; }
+        #telemetryCompare button { padding: 6px 11px; border: 1.5px solid transparent; border-radius: 999px; background: #2C2C2E; color: #fff; font-weight: 600; line-height: 1.2; cursor: pointer; }
+        #telemetryCompare button[aria-pressed="true"] { border: 1.5px dashed; }
         /* --- Stile "Vetro" con i tempi "Cronometro" (dal 2026-12-26) ---
            La grafica precedente è salvata nell'etichetta git veste-classica. */
         body { font-family: system-ui, -apple-system, "SF Pro Text", sans-serif; -webkit-font-smoothing: antialiased; }
@@ -404,21 +409,13 @@
         <div id="leftColumn" class="md:sticky md:top-8">
             <!-- Contenitore Grafico -->
             <div id="chartCard" class="bg-[#1C1C1E] px-2 py-3 md:p-4 rounded-xl border border-gray-800 mb-6 md:mb-0">
-                <div class="relative flex items-center justify-between gap-2 mb-2">
-                    <!-- "Torna al grafico" su una riga sola: andando a capo (tre
-                         righe sul telefono) alzava l'intestazione di 16 px. -->
+                <div id="chartHeader" class="relative flex items-center justify-between gap-2 mb-2">
+                    <!-- In telemetria il tasto diventa "Tempi" (torna al
+                         grafico dei tempi; fino al 2026-12-26 "Torna al grafico"). -->
                     <div class="flex items-center gap-2 shrink-0">
                         <button id="telemetryToggle" onclick="toggleTelemetryView()" class="hidden text-xs font-semibold text-white hover:opacity-80 transition-opacity cursor-pointer whitespace-nowrap">
                             Telemetria
                         </button>
-                        <!-- Visibile solo in modalità telemetria, e solo se il
-                             circuito ha dati anche per almeno un'altra
-                             stagione oltre alla 2026: le opzioni (una per
-                             stagione disponibile) sono popolate via JS da
-                             updateTelemetryButtonsVisibility(). Sovrappone
-                             la stagione scelta. -->
-                        <select id="telemetryCompareSelect" aria-label="Confronta con la pole di un'altra stagione" onchange="onTelemetryCompareChange()" class="hidden text-xs font-semibold bg-transparent text-white hover:opacity-80 transition-opacity cursor-pointer border-none outline-none appearance-none">
-                        </select>
                     </div>
                     <div class="flex items-center gap-2 ml-auto">
                         <span id="chartCaption" class="is-centered text-xs text-gray-400">Tempi</span>
@@ -428,6 +425,11 @@
                         </button>
                     </div>
                 </div>
+                <!-- Solo in telemetria: un tasto per ogni altra stagione con i
+                     dati di questo circuito (renderTelemetryCompare). Su
+                     computer sta accanto a "Tempi", se c'è posto
+                     (placeTelemetryCompare). -->
+                <div id="telemetryCompare" role="group" aria-label="Confronta con la pole di un'altra stagione" class="hidden"></div>
                 <!-- Desktop, Telemetria: il tracciato (#telemetryMapBox) viene
                      spostato in #telemetryMapSide, a destra dei grafici e alto
                      quanto loro (vedi placeTrackMap), e sotto i grafici, nella
@@ -1473,7 +1475,7 @@
         function updateTelemetryToggleLabel() {
             const btn = document.getElementById('telemetryToggle');
             if (!btn) return;
-            btn.innerText = chartViewMode === 'telemetry' ? 'Torna al grafico' : 'Telemetria';
+            btn.innerText = chartViewMode === 'telemetry' ? 'Tempi' : 'Telemetria';
         }
 
         // Ultime due cifre di un anno (stringa o numero), per le etichette
@@ -1482,10 +1484,45 @@
             return String(year).slice(-2);
         }
 
-        // Il select di confronto (sovrapposizione) appare solo in vista
-        // telemetria e solo se il circuito ha dati anche per almeno un'altra
-        // stagione oltre a quella primaria (2026). Sempre
-        // bianco, come gli altri comandi del grafico (dal 2026-12-26).
+        // Tasti di confronto (sovrapposizione), dal 2026-12-26 al posto del menu
+        // "vs...": un anno per tasto, un tocco lo attiva e un altro lo toglie.
+        // Quello scelto ha colore e tratteggio della sua curva. Solo in vista
+        // telemetria e se il circuito ha dati anche per un'altra stagione.
+        function renderTelemetryCompare(years) {
+            const box = document.getElementById('telemetryCompare');
+            box.classList.toggle('hidden', years.length === 0);
+            if (box.dataset.years !== years.join()) {
+                box.dataset.years = years.join();
+                box.innerHTML = '<span>Confronta con</span>' + years.map(y =>
+                    `<button type="button" data-year="${y}" onclick="toggleTelemetryCompare('${y}')">${y}</button>`).join('');
+            }
+            const color = telemetryColors()[1];
+            box.querySelectorAll('button').forEach(b => {
+                const on = b.dataset.year === telemetryCompareYear;
+                b.setAttribute('aria-pressed', on);
+                b.style.color = on ? color : '';
+            });
+        }
+
+        // Computer: i tasti stanno sulla riga di "Tempi" se non toccano la
+        // scritta al centro, altrimenti sotto, come sul telefono. Sotto anche
+        // quando ci starebbero solo senza confronto (riquadro stretto, avviso
+        // sui dati mancanti): scegliendo un anno il grafico si sposterebbe.
+        function placeTelemetryCompare() {
+            const box = document.getElementById('telemetryCompare');
+            const header = document.getElementById('chartHeader');
+            const caption = document.getElementById('chartCaption');
+            const put = inline => {
+                if ((box.parentElement !== header.parentElement) === inline) return;
+                const focused = box.contains(document.activeElement) ? document.activeElement : null;
+                if (inline) header.firstElementChild.append(box); else header.after(box);
+                if (focused) focused.focus({ preventScroll: true });
+            };
+            if (!document.body.classList.contains('telemetry-wide') || box.classList.contains('hidden')
+                || header.clientWidth < 1000 || caption.querySelector('.text-yellow-500')) { put(false); return; }
+            put(true);
+            if (box.getBoundingClientRect().right + 16 > caption.getBoundingClientRect().left) put(false);
+        }
 
         // Centralizza la logica di visibilità dei due controlli telemetria,
         // richiamata sia al cambio circuito (updateApp) sia al cambio vista
@@ -1493,7 +1530,6 @@
         function updateTelemetryButtonsVisibility() {
             const circuitName = select.value;
             const telemetryBtn = document.getElementById('telemetryToggle');
-            const compareSelect = document.getElementById('telemetryCompareSelect');
             const hasTelemetry = !!getTelemetryEntry(telemetryPrimarySeason, circuitName);
 
             if (telemetryBtn) telemetryBtn.classList.toggle('hidden', !hasTelemetry);
@@ -1503,29 +1539,19 @@
             }
 
             // Tutte le stagioni con dati per questo circuito, esclusa quella
-            // primaria - più recenti prima, così le prime opzioni del select
-            // sono quelle più probabilmente interessanti da confrontare.
+            // primaria - più recenti prima, così i primi tasti
+            // sono quelli più probabilmente interessanti da confrontare.
             const availableYears = telemetryData && telemetryData.seasons
                 ? Object.keys(telemetryData.seasons)
                     .filter(season => season !== telemetryPrimarySeason && getTelemetryEntry(season, circuitName))
                     .sort((a, b) => b.localeCompare(a))
                 : [];
 
-            const showCompareSelect = hasTelemetry && availableYears.length > 0 && chartViewMode === 'telemetry';
-            if (compareSelect) {
-                compareSelect.classList.toggle('hidden', !showCompareSelect);
-                if (showCompareSelect) {
-                    // Mantiene la stagione già scelta se ancora disponibile
-                    // per il nuovo circuito, altrimenti torna a "nessuna".
-                    if (!availableYears.includes(telemetryCompareYear)) telemetryCompareYear = null;
-                    compareSelect.innerHTML = `<option value="">vs...</option>` +
-                        availableYears.map(y => `<option value="${y}">vs ${y}</option>`).join('');
-                    compareSelect.value = telemetryCompareYear || '';
-                }
-            }
-            if (!showCompareSelect && telemetryCompareYear) {
-                telemetryCompareYear = null;
-            }
+            const showCompare = hasTelemetry && availableYears.length > 0 && chartViewMode === 'telemetry';
+            // Mantiene la stagione già scelta se ancora disponibile per il nuovo
+            // circuito, altrimenti torna a "nessuna".
+            if (!showCompare || !availableYears.includes(telemetryCompareYear)) telemetryCompareYear = null;
+            renderTelemetryCompare(showCompare ? availableYears : []);
         }
 
         function toggleTelemetryView() {
@@ -1560,9 +1586,9 @@
             });
         }
 
-        function onTelemetryCompareChange() {
-            const sel = document.getElementById('telemetryCompareSelect');
-            telemetryCompareYear = sel.value || null;
+        function toggleTelemetryCompare(year) {
+            telemetryCompareYear = telemetryCompareYear === year ? null : year;
+            updateTelemetryButtonsVisibility();
             updateActiveYearCardHighlight();
             syncUrlState();
             renderTelemetryCharts();
@@ -1572,7 +1598,7 @@
         // (vedi updateApp): apre la vista Telemetria mostrando il giro di
         // QUELL'anno specifico come principale, non il default 2026.
         // Nessun confronto preimpostato: parte come vista singola pulita,
-        // l'utente può poi scegliere un confronto dal select "vs...".
+        // l'utente può poi scegliere un anno da confrontare.
         function showTelemetryForYear(year) {
             const circuitName = select.value;
             if (!getTelemetryEntry(String(year), circuitName)) return;
@@ -2068,6 +2094,8 @@
                     + (compareEntry ? dropoutNote(compareEntry, `${escapeHtml(compareEntry.driver)} '${yy(telemetryCompareYear)}: `) : ''));
             }
 
+            placeTelemetryCompare();
+
             const speedPoints = entry.samples.map(s => ({ x: s.t, y: s.speed }));
             // Percentuali non valide (null, o fuori da 0-100 come il 104
             // restituito a volte da OpenF1) diventano buchi nel grafico invece
@@ -2523,6 +2551,7 @@
                 resizeFramePending = false;
                 applyLayoutMode();
                 applyTelemetryWide();
+                placeTelemetryCompare();
                 applyDetailsPrefs(); // ordine di default diverso tra desktop e mobile
                 applyFeaturedWidgetWidth();
                 applyChartHeight();
