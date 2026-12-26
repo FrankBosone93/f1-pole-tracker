@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=682b688f2a">
+    <link rel="stylesheet" href="styles.css?v=0a415ba9e6">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -291,13 +291,26 @@
         #chartHeader + #telemetryCompare { margin: 2px 0 10px; }
         #telemetryCompare button { padding: 6px 11px; border: 1.5px solid transparent; border-radius: 999px; background: #2C2C2E; color: #fff; font-weight: 600; line-height: 1.2; cursor: pointer; }
         #telemetryCompare button[aria-pressed="true"] { border: 1.5px dashed; }
-        /* Tablet: la scritta della telemetria va a capo tra "Tempi" e la
-           condivisione. Su una riga sola, con l'avviso sui dati mancanti,
-           usciva dal riquadro e la pagina scorreva di lato. */
+        .cap-vs { margin: 0 .28em; }
+        /* Telefono e tablet: la scritta della telemetria sta al centro del
+           grafico (sul telefono dal 2026-12-27, prima subito dopo "Tempi") e va
+           a capo tra "Tempi" e la condivisione, con 42px per parte. Su una
+           riga sola, con l'avviso sui dati mancanti, usciva dal riquadro e la
+           pagina scorreva di lato. */
         @media (max-width: 1099px) {
-            body.telemetry-wide #chartHeader > :last-child { flex: 1; }
-            body.telemetry-wide #chartCaption { position: static; transform: none; flex: 1; white-space: normal; text-align: center; }
+            #chartHeader { gap: 6px; }
+            #chartHeader > :first-child { min-width: 36px; }
+            #chartHeader > :last-child { flex: 1; justify-content: flex-end; }
+            body #chartCaption:not(.is-centered) { position: static; transform: none; flex: 1; margin-right: 18px; white-space: normal; text-align: center; text-wrap: balance; }
+            /* A capo tra un pilota e l'altro, non a metà nome. */
+            #chartCaption > span { display: inline-block; }
         }
+        /* Telefono: l'avviso sui dati mancanti sta sotto, così al centro
+           restano i nomi. In verticale ogni pilota del confronto ha la sua
+           riga e il "vs" sporge a destra del primo; ruotato basta una riga. */
+        body:not(.telemetry-wide) #chartCaption > .text-yellow-500 { display: block; font-size: 11px; }
+        body:not(.telemetry-wide):not(.phone-landscape) #chartCaption > span { display: block; position: relative; width: fit-content; margin: 0 auto; }
+        body:not(.telemetry-wide):not(.phone-landscape) .cap-vs { position: absolute; left: 100%; margin: 0 0 0 5px; }
         /* --- Stile "Vetro" con i tempi "Cronometro" (dal 2026-12-26) ---
            La grafica precedente è salvata nell'etichetta git veste-classica. */
         body { font-family: system-ui, -apple-system, "SF Pro Text", sans-serif; -webkit-font-smoothing: antialiased; }
@@ -2454,8 +2467,8 @@
             const colors = telemetryColors();
             if (caption) {
                 if (compareEntry) {
-                    caption.innerHTML = `<span style="color:${colors[0]}">${escapeHtml(entry.driver)} '${yy(telemetryPrimarySeason)} — ${formatSecondsToTime(entry.lapTime)}</span>`
-                        + ` &nbsp;vs&nbsp; <span style="color:${colors[1]}">${escapeHtml(compareEntry.driver)} '${yy(telemetryCompareYear)} — ${formatSecondsToTime(compareEntry.lapTime)}</span>`;
+                    caption.innerHTML = `<span><span style="color:${colors[0]}">${escapeHtml(entry.driver)} '${yy(telemetryPrimarySeason)} — ${formatSecondsToTime(entry.lapTime)}</span> <span class="cap-vs">vs</span></span>`
+                        + ` <span style="color:${colors[1]}">${escapeHtml(compareEntry.driver)} '${yy(telemetryCompareYear)} — ${formatSecondsToTime(compareEntry.lapTime)}</span>`;
                 } else {
                     caption.innerHTML = `<span style="color:${colors[0]}">${escapeHtml(entry.driver)} (${escapeHtml(entry.team)}) — ${formatSecondsToTime(entry.lapTime)}</span>`;
                 }
