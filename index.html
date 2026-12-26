@@ -3625,9 +3625,8 @@
                 const sameSeason = data === statsView;
                 if (!sameSeason) renderStats(data);
                 const gpCard = document.getElementById('statsGpCard');
-                const focused = gpCard.contains(document.activeElement);
                 gpCard.innerHTML = statsGpCardHtml(data, gp);
-                if (focused) gpCard.querySelector('select')?.focus({ preventScroll: true });
+                // Niente focus() sul nuovo select: su iPhone riapre l'elenco.
                 if (sameSeason) fadeIn(gpCard);
             } catch (err) {
                 // Il menu torna sul GP ancora mostrato.
