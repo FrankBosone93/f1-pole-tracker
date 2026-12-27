@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=0a415ba9e6">
+    <link rel="stylesheet" href="styles.css?v=d4a2382fa7">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -449,10 +449,10 @@
                  sul telefono in alto a destra, su computer accanto al titolo.
                  Grigio tenue, per non competere con il titolo. -->
             <div class="md:flex md:items-center md:gap-3">
-                <h1 class="text-2xl md:text-4xl font-bold text-[#E10600] tracking-tight"><a href="./" onclick="goHome(event)" title="Torna alla home e ricarica" class="hover:opacity-80 transition-opacity">F1 POLE TRACKER</a></h1>
+                <h1 class="text-2xl md:text-4xl italic font-black text-[#E10600] tracking-tight"><a href="./" onclick="goHome(event)" title="Torna alla home e ricarica" class="hover:opacity-80 transition-opacity">F1 POLE TRACKER</a></h1>
                 <button id="inboxButton" type="button" onclick="onInboxButton()" title="Notifiche" aria-label="Notifiche" class="absolute right-0 top-0 md:relative p-1.5 rounded-lg text-gray-500 hover:text-gray-300 transition-colors cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span id="inboxDot" class="hidden absolute bottom-[7px] right-[7px] w-2 h-2 rounded-full bg-[#E10600] ring-2 ring-[#000000]" aria-hidden="true"></span></button>
             </div>
-            <p id="siteSubtitle" class="text-gray-400 text-sm md:text-base">Qualifiche & Passo Gara 2021-2026</p>
+            <p class="text-gray-400 text-sm md:text-base">Qualifiche, gare e statistiche di F1 dal 2021</p>
             <p id="dataSourceBadge" class="text-[10px] text-gray-600 mt-1"><svg class="header-icon is-loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8a9.2 9.2 0 1 1-9.2 9.2"/></svg>Caricamento dati...</p>
             <!-- Novità del sito (changelog.json, versione per gli utenti):
                  una riga discreta che apre l'elenco; pallino rosso se c'è un
@@ -2754,12 +2754,11 @@
 
             poleData = [...baseData];
 
-            // Anni nel titolo e nel sottotitolo presi dai dati (prima "2026"
-            // scritto a mano): l'ultimo anno si aggiorna da solo.
+            // Anni nel titolo della scheda del browser presi dai dati (prima
+            // "2026" scritto a mano): l'ultimo anno si aggiorna da solo.
             const years = poleData.map(d => d.year).filter(Number.isFinite);
             if (years.length) {
                 const span = `${Math.min(...years)}-${Math.max(...years)}`;
-                document.getElementById('siteSubtitle').innerText = `Qualifiche & Passo Gara ${span}`;
                 document.title = `F1 Pole Position Tracker Completo (${span})`;
             }
 
