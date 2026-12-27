@@ -47,7 +47,7 @@ const { sendAll, sendWebPushAll } = require('./lib/notify-channels');
 const { standingsIncludeRace } = require('./lib/standings-fresh');
 const { warnDeadline, gpDataChecks } = require('./lib/gp-data');
 const { liveJson, waitForLive } = require('./lib/live-site');
-const { shortCircuit } = require('./lib/title-clinches');
+const { shortCircuit, completeProgress } = require('./lib/title-clinches');
 const { gpTitle, surname } = require('./lib/gp-title');
 
 const ROOT = path.join(__dirname, '..');
@@ -126,11 +126,13 @@ function buildReport() {
     const complete = missing.length === 0;
 
     // Titolo narrativo (lib/gp-title.js), con la classifica dopo ogni GP di
-    // stats.json (la notifica aspetta le statistiche di questo GP: vedi
+    // stats.json, completata con quella salvata con i GP che Jolpica non ha
+    // ancora (la notifica aspetta le statistiche di questo GP: vedi
     // statsReady). Senza risultati di gara (solo l'anteprima con --dry-run,
     // la notifica in quel caso non parte) resta "⚠️ GP di …".
     const stats = readJson('stats.json');
-    const progress = Number(stats?.year) === year ? stats.season?.progress || [] : [];
+    const progress = Number(stats?.year) === year
+        ? completeProgress(stats.season?.progress || [], (stats.gps || []).map(g => ({ ...g, standings: readJson(g.file)?.standings }))) : [];
     const narrative = gpTitle({ race, races: calendar.races || [], pole: pole || null, progress });
 
     const lines = [];

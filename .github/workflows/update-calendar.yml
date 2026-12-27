@@ -30,6 +30,9 @@ on:
         description: 'Aggiorna anche classifica, penalità della pole e passo gara'
         type: boolean
         default: false
+  # Dall'orologio (session-clock.yml), circa mezz'ora dopo ogni sessione (dal
+  # 2026-12-28): gli orari qui sopra restano come riserva.
+  workflow_call: {}
 
 # Un run alla volta: con i cron in ritardo due run partivano anche insieme, e
 # il secondo veniva respinto al push (stessi file).
@@ -48,6 +51,7 @@ env:
 jobs:
   update-calendar:
     runs-on: ubuntu-latest
+    timeout-minutes: 30   # di solito pochi minuti; senza, un blocco durerebbe fino a 6 ore
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

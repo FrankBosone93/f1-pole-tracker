@@ -61,6 +61,12 @@ async function standingsFromOpenF1(season) {
         console.log(`Classifica OpenF1 dopo: ${session.session_name} di ${session.circuit_short_name} (${session.date_start.slice(0, 10)})`);
         return {
             season: Number(season),
+            // Senza i punti dell'ultima gara la classifica è quella della
+            // sessione precedente (es. la Sprint): la data dev'essere la sua.
+            // Con quella di adesso sembrerebbe già aggiornata dopo la gara
+            // (lib/standings-fresh.js) e notifica e racconto del GP userebbero
+            // i punti vecchi (dal 2026-12-28).
+            ...(session === races[0] ? {} : { updatedAt: new Date(session.date_end).toISOString() }),
             drivers: drv.sort((a, b) => a.position_current - b.position_current).map(x => {
                 const d = info.get(x.driver_number) || {};
                 const driver = siteDriverName(d, names) || `#${x.driver_number}`;
@@ -146,8 +152,8 @@ async function main() {
     throw new Error('Classifica non disponibile né su OpenF1 né su Jolpica.');
 }
 
-function save({ season, drivers, constructors }) {
-    const newStandings = { season, updatedAt: new Date().toISOString(), drivers, constructors };
+function save({ season, updatedAt = new Date().toISOString(), drivers, constructors }) {
+    const newStandings = { season, updatedAt, drivers, constructors };
 
     let existing = null;
     if (fs.existsSync(STANDINGS_JSON_PATH)) {

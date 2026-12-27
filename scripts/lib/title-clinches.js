@@ -33,6 +33,16 @@ function titleClinches(progress, races) {
     return { piloti: find(false), costruttori: find(true) };
 }
 
+// progress senza buchi. Jolpica pubblica la classifica ore o giorni dopo la gara
+// (Lusail 2026: nove): per i GP che non ha ancora vale quella salvata con il
+// GP subito dopo la gara (standings di stats/{anno}/{circuito}.json). Senza, la
+// notifica del GP che decide un titolo non lo direbbe (dal 2026-12-28).
+// gps = GP disputati in ordine: [{ round, circuit, standings }].
+function completeProgress(progress, gps) {
+    return gps.map(({ round, circuit, standings }) => progress.find(p => p.circuit === circuit)
+        || (standings && { round, circuit, drivers: standings.drivers, teams: standings.constructors })).filter(Boolean);
+}
+
 // Nome corto del circuito, senza la parte tra parentesi: "Interlagos (San
 // Paolo)" -> "Interlagos". Usato nei titoli delle notifiche (dal
 // 2026-12-11), dove il nome intero veniva troncato sulla schermata di blocco.
@@ -48,4 +58,4 @@ function atCircuit(circuit) {
     return (PREPOSITIONS[name] || (/^[aeiou]/i.test(name) ? 'ad ' : 'a ')) + name;
 }
 
-module.exports = { MAX_RACE, MAX_SPRINT, MAX_TEAM_RACE, MAX_TEAM_SPRINT, hasSprint, titleClinches, atCircuit, shortCircuit };
+module.exports = { MAX_RACE, MAX_SPRINT, MAX_TEAM_RACE, MAX_TEAM_SPRINT, hasSprint, titleClinches, completeProgress, atCircuit, shortCircuit };

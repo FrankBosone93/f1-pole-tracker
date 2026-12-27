@@ -1,68 +1,111 @@
 name: Orologio delle sessioni F1
 
-# PROVA A VUOTO (dal 2026-12-27): parte solo a mano, con un orario finto da
-# centrare. Non lancia aggiornamenti, non manda notifiche, non modifica file.
+# Circa mezz'ora dopo la fine prevista di ogni sessione fa partire, di seguito,
+# aggiornamento dei dati, statistiche e notifiche (dal 2026-12-28).
 #
-# I cron di GitHub partono con ore di ritardo e nei weekend ne salta circa 7
-# su 10. Questo workflow arriva all'ora giusta con i timer di GitHub: gli
-# ambienti "attesa-..." del repository (Settings > Environments) hanno un
-# "Wait timer", e un lavoro che li usa parte solo a tempo scaduto, senza
-# tenere accesa nessuna macchina. Ogni giro sceglie il timer più lungo che ci
-# sta (scripts/session-clock.js), aspetta e si rilancia da solo; gli ultimi
-# minuti li aspetta lo script.
+# I cron di GitHub partono con ore di ritardo e nei weekend ne salta circa 7 su
+# 10. Questo workflow arriva all'ora giusta con i timer di GitHub: gli ambienti
+# "attesa-..." del repository (Settings > Environments) hanno un "Wait timer",
+# e un lavoro che li usa parte solo a tempo scaduto, senza tenere accesa
+# nessuna macchina. Ogni giro sceglie il timer più lungo che ci sta
+# (scripts/session-clock.js), aspetta e si rilancia da solo. Gli orari fissi
+# degli altri workflow restano come riserva.
+run-name: "${{ inputs.prova && 'Prova dell''orologio' || inputs.stato && 'Orologio delle sessioni' || 'Orologio delle sessioni: avvio' }}"
+
 on:
+  # Solo per (ri)partire: se l'orologio gira già, o se il prossimo appuntamento
+  # è a più di 3 giorni, questi giri si fermano subito. Oltre ai suoi orari
+  # (GitHub ne fa partire due o tre al giorno) usa quelli di altri tre
+  # workflow: se la catena si interrompe riparte in poche ore.
+  schedule:
+    - cron: '57 */3 * * *'
+  workflow_run:
+    workflows:
+      - "Aggiorna news F1"
+      - "Aggiorna meteo previsto"
+      - "Aggiorna calendario F1"
+    types: [completed]
+  # A mano (Actions > Run workflow), senza scrivere niente: come un orario.
   workflow_dispatch:
     inputs:
-      appuntamento:
-        description: 'Prova a vuoto: orario UTC da centrare (es. 2026-12-27T15:40:00Z)'
-        required: true
-      giro:
-        description: 'Numero del giro (lo scrive l''orologio quando si rilancia)'
-        default: '1'
-
-# Una catena alla volta: un giro in più resta in coda.
-concurrency:
-  group: session-clock
-  cancel-in-progress: false
+      prova:
+        description: 'Prova: orario UTC (es. 2026-12-28T15:40:00Z) a cui lanciare un aggiornamento vero, una volta sola'
+      stato:
+        description: 'Uso interno: lo scrive l''orologio quando si rilancia'
 
 permissions:
   contents: read
 
 jobs:
   piano:
+    name: Cosa fare adesso
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read   # per vedere se c'è già un orologio attivo
     outputs:
-      action: ${{ steps.plan.outputs.action }}
-      timer: ${{ steps.plan.outputs.timer }}
+      action: ${{ steps.piano.outputs.action }}
+      timer: ${{ steps.piano.outputs.timer }}
+      scade: ${{ steps.piano.outputs.scade }}
+      stato: ${{ steps.piano.outputs.stato }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: main
+          # L'ultima versione, con i dati appena salvati dal giro precedente.
+          ref: ${{ github.ref_name }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Quanto manca?
-        id: plan
+      - name: Appuntamento, controllo della sessione, prossimo passo
+        id: piano
         env:
-          APPUNTAMENTO: ${{ inputs.appuntamento }}
-          GIRO: ${{ inputs.giro }}
-        run: node scripts/session-clock.js plan "$APPUNTAMENTO" "$GIRO"
+          GH_TOKEN: ${{ github.token }}
+          PROVA: ${{ inputs.prova }}
+          STATO: ${{ inputs.stato }}
+        run: node scripts/session-clock.js
 
-      - name: Ultimi minuti, poi lo scatto (prova a vuoto, non parte niente)
-        if: steps.plan.outputs.action == 'fire'
-        env:
-          APPUNTAMENTO: ${{ inputs.appuntamento }}
-        run: node scripts/session-clock.js sleep "$APPUNTAMENTO"
-
-  attesa:
+  # Gli stessi workflow degli orari fissi, uno dopo l'altro: qui workflow_run
+  # non basta, perché GitHub non lo fa scattare dopo un giro lanciato da un
+  # altro workflow. Se uno fallisce si va avanti lo stesso: al giro dopo
+  # l'orologio vede cosa manca e riprova.
+  aggiorna:
+    name: Dati
     needs: piano
-    if: needs.piano.outputs.action == 'wait'
+    if: needs.piano.outputs.action == 'update'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/update-calendar.yml
+
+  statistiche:
+    name: Statistiche
+    needs: [piano, aggiorna]
+    if: ${{ !cancelled() && needs.piano.outputs.action == 'update' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/update-stats.yml
+    secrets: inherit
+
+  notifica:
+    name: Notifiche
+    needs: [piano, statistiche]
+    if: ${{ !cancelled() && needs.piano.outputs.action == 'update' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/notify-gp.yml
+    secrets: inherit
+
+  # Con un timer parte a tempo scaduto, dopo un aggiornamento subito.
+  rilancia:
+    name: Prossimo giro
+    needs: [piano, notifica]
+    if: ${{ !cancelled() && needs.piano.outputs.stato != '' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     # deployment: false = il timer vale lo stesso, ma l'attesa non compare tra
     # le pubblicazioni (Deployments) del repository.
     environment:
@@ -71,12 +114,25 @@ jobs:
     permissions:
       actions: write   # per rilanciare questo stesso workflow
     steps:
-      - name: Timer scaduto, rilancia l'orologio
+      - name: Rilancia l'orologio
         env:
           GH_TOKEN: ${{ github.token }}
-          APPUNTAMENTO: ${{ inputs.appuntamento }}
-          GIRO: ${{ inputs.giro }}
+          TIMER: ${{ needs.piano.outputs.timer }}
+          SCADE: ${{ needs.piano.outputs.scade }}
+          PROVA: ${{ inputs.prova }}
+          STATO: ${{ needs.piano.outputs.stato }}
         run: |
-          echo "Timer scaduto, sono le $(date -u +%H:%M:%S) UTC."
-          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/session-clock.yml/dispatches" \
-            -f ref=main -f "inputs[appuntamento]=$APPUNTAMENTO" -f "inputs[giro]=$((GIRO + 1))"
+          # Un ambiente cancellato GitHub lo ricrea senza attesa: l'orologio si
+          # rilancerebbe a raffica.
+          if [ -n "$TIMER" ] && [ "$(date +%s)" -lt "$((SCADE - 60))" ]; then
+            echo "::error::Il timer $TIMER non ha aspettato: controlla il Wait timer in Settings > Environments. L'orologio si ferma qui."
+            exit 1
+          fi
+          # Fino a mezz'ora di tentativi, se GitHub ha problemi.
+          for pausa in 0 10 30 60 120 300 600 900; do
+            sleep "$pausa"
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/session-clock.yml/dispatches" \
+              -f ref="$GITHUB_REF_NAME" -f "inputs[prova]=$PROVA" -f "inputs[stato]=$STATO" && exit 0
+          done
+          echo "::error::Rilancio non riuscito: l'orologio riparte con uno dei suoi orari."
+          exit 1

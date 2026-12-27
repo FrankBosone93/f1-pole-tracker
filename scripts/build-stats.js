@@ -47,7 +47,7 @@ const { circuitSlug } = require('./lib/openf1');
 const { standingsIncludeRace } = require('./lib/standings-fresh');
 const { warnDeadline, gpDataChecks } = require('./lib/gp-data');
 const { isCreditError, alertCreditExhausted, clearCreditAlert } = require('./lib/credit-alert');
-const { MAX_RACE, MAX_SPRINT, MAX_TEAM_RACE, MAX_TEAM_SPRINT, hasSprint, titleClinches, atCircuit } = require('./lib/title-clinches');
+const { MAX_RACE, MAX_SPRINT, MAX_TEAM_RACE, MAX_TEAM_SPRINT, hasSprint, titleClinches, completeProgress, atCircuit } = require('./lib/title-clinches');
 
 const ROOT = path.join(__dirname, '..');
 const readJson = (rel, fallback = null) => {
@@ -703,7 +703,9 @@ async function main() {
         console.warn(`⚠️  Classifiche dopo ogni gara da Jolpica non disponibili (${err.message}): tengo quelle precedenti.`);
         progress = prevSeason?.progress || [];
     }
-    const clinches = titleClinches(progress, races);
+    const clinches = titleClinches(completeProgress(progress, done.map(r => ({
+        round: r.round, circuit: r.circuit, standings: readJson(`stats/${season}/${circuitSlug(r.circuit)}.json`)?.standings,
+    }))), races);
     const gps = [];
     const gpFacts = new Map(); // circuito -> fatti del GP, per il racconto della stagione
     let lastGp = null;
