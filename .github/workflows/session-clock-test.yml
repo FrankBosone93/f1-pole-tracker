@@ -1,0 +1,48 @@
+name: Prova dei timer (temporaneo)
+
+# TEMPORANEO (2026-12-27): misure per la prova a vuoto dell'orologio
+# (session-clock.yml). Non legge e non modifica nessun dato. Da togliere a
+# prova finita.
+on:
+  # Puntualità dei timer: una misura per ogni timer e per ogni copia.
+  workflow_dispatch:
+    inputs:
+      timer:
+        description: 'Elenco JSON degli ambienti da misurare'
+        default: '["attesa-5-minuti"]'
+      copie:
+        description: 'Elenco JSON delle copie'
+        default: '[1]'
+  # Un giro lanciato con il GITHUB_TOKEN (dal secondo in poi) fa partire anche
+  # i workflow agganciati alla sua fine, come le statistiche e le notifiche?
+  workflow_run:
+    workflows: ["Orologio delle sessioni F1"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  timer:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        timer: ${{ fromJSON(inputs.timer || '["-"]') }}
+        copia: ${{ fromJSON(inputs.copie || '[1]') }}
+    environment:
+      name: ${{ matrix.timer }}
+      deployment: false
+    steps:
+      - name: Timer scaduto
+        run: echo "Partito alle $(date -u +%H:%M:%S) UTC."
+
+  eco:
+    if: github.event_name == 'workflow_run'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Eco
+        env:
+          ORIGINE: ${{ github.event.workflow_run.id }}
+          LANCIATO_DA: ${{ github.event.workflow_run.actor.login }}
+        run: echo "Finito il giro $ORIGINE (lanciato da $LANCIATO_DA), eco alle $(date -u +%H:%M:%S) UTC."

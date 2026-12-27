@@ -1,0 +1,82 @@
+name: Orologio delle sessioni F1
+
+# PROVA A VUOTO (dal 2026-12-27): parte solo a mano, con un orario finto da
+# centrare. Non lancia aggiornamenti, non manda notifiche, non modifica file.
+#
+# I cron di GitHub partono con ore di ritardo e nei weekend ne salta circa 7
+# su 10. Questo workflow arriva all'ora giusta con i timer di GitHub: gli
+# ambienti "attesa-..." del repository (Settings > Environments) hanno un
+# "Wait timer", e un lavoro che li usa parte solo a tempo scaduto, senza
+# tenere accesa nessuna macchina. Ogni giro sceglie il timer più lungo che ci
+# sta (scripts/session-clock.js), aspetta e si rilancia da solo; gli ultimi
+# minuti li aspetta lo script.
+on:
+  workflow_dispatch:
+    inputs:
+      appuntamento:
+        description: 'Prova a vuoto: orario UTC da centrare (es. 2026-12-27T15:40:00Z)'
+        required: true
+      giro:
+        description: 'Numero del giro (lo scrive l''orologio quando si rilancia)'
+        default: '1'
+
+# Una catena alla volta: un giro in più resta in coda.
+concurrency:
+  group: session-clock
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  piano:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      action: ${{ steps.plan.outputs.action }}
+      timer: ${{ steps.plan.outputs.timer }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Quanto manca?
+        id: plan
+        env:
+          APPUNTAMENTO: ${{ inputs.appuntamento }}
+          GIRO: ${{ inputs.giro }}
+        run: node scripts/session-clock.js plan "$APPUNTAMENTO" "$GIRO"
+
+      - name: Ultimi minuti, poi lo scatto (prova a vuoto, non parte niente)
+        if: steps.plan.outputs.action == 'fire'
+        env:
+          APPUNTAMENTO: ${{ inputs.appuntamento }}
+        run: node scripts/session-clock.js sleep "$APPUNTAMENTO"
+
+  attesa:
+    needs: piano
+    if: needs.piano.outputs.action == 'wait'
+    runs-on: ubuntu-latest
+    # deployment: false = il timer vale lo stesso, ma l'attesa non compare tra
+    # le pubblicazioni (Deployments) del repository.
+    environment:
+      name: ${{ needs.piano.outputs.timer }}
+      deployment: false
+    permissions:
+      actions: write   # per rilanciare questo stesso workflow
+    steps:
+      - name: Timer scaduto, rilancia l'orologio
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPUNTAMENTO: ${{ inputs.appuntamento }}
+          GIRO: ${{ inputs.giro }}
+        run: |
+          echo "Timer scaduto, sono le $(date -u +%H:%M:%S) UTC."
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/session-clock.yml/dispatches" \
+            -f ref=main -f "inputs[appuntamento]=$APPUNTAMENTO" -f "inputs[giro]=$((GIRO + 1))"
