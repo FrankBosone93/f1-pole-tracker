@@ -83,8 +83,8 @@
            passaggio da sola (.snapping). */
         .tab-bar.snapping .tab-bar-glass { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
         .tab-bar-blob { position: absolute; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 999px;
-            background: rgba(255, 255, 255, .13); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
-            transition: left .4s cubic-bezier(.34, 1.3, .64, 1), width .4s cubic-bezier(.34, 1.3, .64, 1); }
+            background-color: rgba(255, 255, 255, .13); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+            transition: left .4s cubic-bezier(.34, 1.3, .64, 1), width .4s cubic-bezier(.34, 1.3, .64, 1), transform .2s, background-color .2s; }
         .tab-bar button { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 88px;
             padding: 7px 14px 6px; border-radius: 999px; color: rgba(235, 235, 245, .62); font-size: 10.5px; font-weight: 600; letter-spacing: .01em;
             cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .25s; }
@@ -115,6 +115,16 @@
            (14, 8 e 9 px invece di 19, tutte diverse). */
         #tabBarDesktopSlot .tab-bar button svg { flex: none; width: 17px; height: 17px; }
         @media (hover: hover) { .tab-bar button[aria-pressed="false"]:hover { color: rgba(235, 235, 245, .9); } }
+        /* Goccia trascinabile da una sezione all'altra (dal 2026-12-27, vedi
+           tabDrag): afferrata si allarga e si schiarisce appena, segue il dito
+           senza ritardo, e si colora la sezione su cui si fermerebbe. In
+           verticale il dito continua a scorrere la pagina. */
+        .tab-bar-glass { touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+        .tab-bar button[aria-pressed="true"] { cursor: grab; }
+        .tab-bar-glass.dragging, .tab-bar-glass.dragging button { cursor: grabbing; }
+        .tab-bar-glass.dragging button { transform: none; color: rgba(235, 235, 245, .62); }
+        .tab-bar-glass.dragging button.near { color: #FF3B30; }
+        .tab-bar-glass.dragging .tab-bar-blob { transform: scale(1.05); background-color: rgba(255, 255, 255, .2); transition: transform .2s, background-color .2s; }
         /* Tasti della stagione sotto il riquadro "Prossimo GP" (computer):
            quattro in riga se c'è posto (da ~360px, cioè da schermi di circa
            1100px), altrimenti due per riga invece di tagliare le scritte. */
@@ -3811,6 +3821,8 @@
                 if (on) activeBtn = btn;
             });
             const blob = bar.querySelector('.tab-bar-blob');
+            // Goccia in mano: la rimette a posto il rilascio.
+            if (bar.querySelector('.dragging')) return;
             if (blob && activeBtn && activeBtn.offsetWidth) {
                 // La prima volta (all'apertura, o quando la barra compare
                 // ruotando il telefono) la goccia è già al suo posto, senza
@@ -3823,6 +3835,108 @@
             }
         }
         window.addEventListener('resize', updateTabBar);
+        // La goccia si può anche trascinare da una sezione all'altra (dal
+        // 2026-12-27), come nei selettori di iOS: si afferra quella attiva,
+        // segue il dito o il mouse e al rilascio apre la sezione più vicina,
+        // o quella accanto con un colpetto veloce. Il tocco su una sezione
+        // funziona come prima. Dita con gli eventi touch, mouse con i pointer
+        // event: stesso motivo e stesso metodo della tendina delle notifiche.
+        (() => {
+            const glass = document.querySelector('#tabBar .tab-bar-glass');
+            if (!glass) return;
+            const blob = glass.querySelector('.tab-bar-blob');
+            const START_PX = 6;
+            let tabDrag = null, justDragged = false;
+            const grab = (target, x, y) => {
+                justDragged = false;
+                const btn = target.closest('button[data-mode]');
+                tabDrag = btn && btn.dataset.mode === siteMode ? { x, y, t: performance.now(), active: false } : null;
+            };
+            // true se la goccia è in mano (gesto da non passare alla pagina).
+            const drag = (x, y, touch) => {
+                const d = tabDrag;
+                if (!d) return false;
+                const dx = x - d.x, dy = y - d.y;
+                if (!d.active) {
+                    // Dito in verticale: è uno scorrimento della pagina.
+                    if (touch && Math.abs(dy) > START_PX && Math.abs(dy) >= Math.abs(dx)) { tabDrag = null; return false; }
+                    if (Math.abs(dx) < START_PX || (touch && Math.abs(dx) < Math.abs(dy))) return false;
+                    d.active = true;
+                    // Si parte dal punto della presa, non da dove arriva la
+                    // prima mossa: con un gesto veloce è già lontana, e la
+                    // goccia resterebbe indietro rispetto al dito.
+                    d.trail = [{ t: d.t, x: d.x }];
+                    d.x += Math.sign(dx) * START_PX;
+                    d.stops = [...glass.querySelectorAll('button[data-mode]')].map(btn => ({ btn, width: btn.offsetWidth, center: btn.offsetLeft + btn.offsetWidth / 2 }));
+                    d.from = d.near = d.stops.findIndex(s => s.btn.dataset.mode === siteMode);
+                    // Barra rimpicciolita dallo scorrimento: il dito fa più
+                    // strada della goccia, misurata a grandezza piena.
+                    d.scale = glass.getBoundingClientRect().width / glass.offsetWidth;
+                    glass.classList.add('dragging');
+                }
+                const { stops } = d;
+                const center = Math.min(stops[stops.length - 1].center, Math.max(stops[0].center, stops[d.from].center + (x - d.x) / d.scale));
+                // Tra una sezione e l'altra la larghezza passa gradualmente
+                // da quella dell'una a quella dell'altra.
+                let i = 0;
+                while (i < stops.length - 2 && stops[i + 1].center <= center) i++;
+                const part = (center - stops[i].center) / (stops[i + 1].center - stops[i].center);
+                const width = stops[i].width + (stops[i + 1].width - stops[i].width) * part;
+                blob.style.left = `${center - width / 2}px`;
+                blob.style.width = `${width}px`;
+                d.near = part < .5 ? i : i + 1;
+                stops.forEach((s, n) => s.btn.classList.toggle('near', n === d.near));
+                const now = performance.now();
+                d.trail = [...d.trail.filter(p => now - p.t < 100), { t: now, x }];
+                return true;
+            };
+            const drop = cancelled => {
+                const d = tabDrag;
+                tabDrag = null;
+                if (!d?.active) return false;
+                glass.classList.remove('dragging');
+                d.stops.forEach(s => s.btn.classList.remove('near'));
+                // Il clic che segue il rilascio non deve riaprire la sezione
+                // da cui si è partiti.
+                justDragged = true;
+                setTimeout(() => { justDragged = false; }, 60);
+                let to = cancelled ? d.from : d.near;
+                const now = performance.now(), first = d.trail.find(p => now - p.t < 100), last = d.trail[d.trail.length - 1];
+                const speed = first ? (last.x - first.x) / Math.max(1, now - first.t) : 0;
+                if (!cancelled && to === d.from && Math.abs(last.x - d.x) > 20 && Math.abs(speed) > .4) {
+                    to = Math.min(d.stops.length - 1, Math.max(0, to + Math.sign(speed)));
+                }
+                const mode = d.stops[to].btn.dataset.mode;
+                if (mode !== siteMode) setSiteMode(mode); else updateTabBar();
+                return true;
+            };
+            glass.addEventListener('touchstart', ev => {
+                if (ev.touches.length !== 1) { drop(true); return; }
+                grab(ev.target, ev.touches[0].clientX, ev.touches[0].clientY);
+            }, { passive: true });
+            glass.addEventListener('touchmove', ev => {
+                const t = ev.touches[0];
+                if (t && drag(t.clientX, t.clientY, true) && ev.cancelable) ev.preventDefault();
+            }, { passive: false });
+            glass.addEventListener('touchend', ev => { if (drop(false) && ev.cancelable) ev.preventDefault(); });
+            glass.addEventListener('touchcancel', () => drop(true));
+            glass.addEventListener('pointerdown', ev => {
+                if (ev.pointerType === 'mouse' && ev.button === 0) grab(ev.target, ev.clientX, ev.clientY);
+            });
+            // Su tutta la pagina: con un movimento veloce il mouse può essere
+            // fuori dalla barra già alla prima mossa.
+            document.addEventListener('pointermove', ev => {
+                if (!tabDrag || ev.pointerType !== 'mouse') return;
+                // Tasto lasciato fuori dalla finestra del browser.
+                if (!ev.buttons) { drop(true); return; }
+                if (drag(ev.clientX, ev.clientY, false) && !glass.hasPointerCapture(ev.pointerId)) glass.setPointerCapture(ev.pointerId);
+            });
+            document.addEventListener('pointerup', ev => { if (ev.pointerType === 'mouse') drop(false); });
+            document.addEventListener('pointercancel', ev => { if (ev.pointerType === 'mouse') drop(true); });
+            glass.addEventListener('click', ev => {
+                if (justDragged) { justDragged = false; ev.stopPropagation(); }
+            }, true);
+        })();
         // Scorrendo giù la barra si rimpicciolisce, risalendo torna grande,
         // come nelle app di sistema: segue lo scorrimento pixel per pixel
         // (TAB_SHRINK_PX di pagina per il passaggio completo), senza scatti.
