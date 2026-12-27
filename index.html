@@ -334,6 +334,11 @@
             .sessions-weather > div { font-size: clamp(10.4px, calc(4.8cqw - 3.3px), 13px); }
         }
         .season-icon { width: 20px; height: 20px; flex: none; }
+        /* Icone a linea delle due righe sotto il titolo, stato dei dati e
+           Novità (dal 2026-12-27, prima gli emoji 🟢, 🔴 e 📝). */
+        .header-icon { display: inline-block; width: 12px; height: 12px; margin-right: 4px; vertical-align: -2px; }
+        .header-icon.is-ok { color: #30D158; }
+        .header-icon.is-error { color: #FF3B30; }
         @media (max-width: 767px) { #seasonButtons button { flex-direction: column; gap: 3px; padding: 9px 0 8px; } }
         #seasonButtonsDesktopSlot .season-icon { width: 16px; height: 16px; }
         #detailsSortBtn { border-color: transparent; background: #1C1C1E; padding: 6px 12px; border-radius: 999px; }
@@ -450,7 +455,7 @@
                  una riga discreta che apre l'elenco; pallino rosso se c'è un
                  changelog non ancora visto su questo dispositivo. -->
             <p id="changelogLink" class="hidden text-[10px] mt-0.5">
-                <button type="button" onclick="openChangelog()" class="text-gray-500 hover:text-gray-300 hover:underline cursor-pointer">📝 Novità<span id="changelogDate"></span> · Clicca per i dettagli.</button><span id="changelogDot" class="w-1.5 h-1.5 rounded-full bg-[#E10600] ml-1 align-middle" style="display:none"></span>
+                <button type="button" onclick="openChangelog()" class="text-gray-500 hover:text-gray-300 hover:underline cursor-pointer"><svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H8a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Novità<span id="changelogDate"></span> · Clicca per i dettagli.</button><span id="changelogDot" class="w-1.5 h-1.5 rounded-full bg-[#E10600] ml-1 align-middle" style="display:none"></span>
             </p>
 
             <!-- Widget "Prossimo GP" versione MOBILE (riquadro con bordo,
@@ -2631,6 +2636,18 @@
             { key: 'stats', label: 'Statistiche' },
         ];
 
+        // Spunta verde o punto esclamativo rosso, ognuno nel suo cerchio: lo
+        // stato si capisce dalla forma anche senza distinguere i due colori.
+        const DATA_STATUS_ICONS = {
+            ok: '<svg class="header-icon is-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M7.9 12.4l2.8 2.8 5.4-5.8"/></svg>',
+            error: '<svg class="header-icon is-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 7.4v5.4M12 16.4v.01"/></svg>',
+        };
+        function setDataStatus(status, text) {
+            if (!dataSourceBadge) return;
+            dataSourceBadge.innerHTML = DATA_STATUS_ICONS[status];
+            dataSourceBadge.append(text);
+        }
+
         async function updateApiHealthBadge() {
             if (!dataSourceBadge) return;
             // Un secondo tentativo dopo un errore di rete momentaneo: senza,
@@ -2663,20 +2680,20 @@
                 // weekend il badge restava fermo alla domenica precedente
                 // anche con prove libere e qualifiche già aggiornate.
                 // L'eventuale errore di una qualsiasi automazione resta
-                // segnalato dal pallino rosso qui sotto.
+                // segnalato dall'icona rossa qui sotto.
                 const runs = results.map(r => new Date(r.lastRun).getTime()).filter(t => !isNaN(t));
                 if (runs.length) {
                     const d = new Date(Math.max(...runs));
                     const dateStr = `${d.getDate()} ${ITALIAN_MONTHS[d.getMonth()].toLowerCase()}`;
                     const timeStr = d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
-                    dataSourceBadge.innerText = `🟢 Dati aggiornati al ${dateStr} alle ${timeStr}`;
+                    setDataStatus('ok', `Dati aggiornati al ${dateStr} alle ${timeStr}`);
                 } else {
-                    dataSourceBadge.innerText = '🟢 Dati aggiornati';
+                    setDataStatus('ok', 'Dati aggiornati');
                 }
                 dataSourceBadge.title = '';
             } else {
                 const names = failing.map(f => f.label).join(', ');
-                dataSourceBadge.innerText = `🔴 ${names}: aggiornamento non riuscito.`;
+                setDataStatus('error', `${names}: aggiornamento non riuscito.`);
                 dataSourceBadge.title = failing.map(f => `${f.label}: ${f.error || 'errore sconosciuto'}`).join(' | ');
             }
         }
@@ -2721,7 +2738,7 @@
             } catch(err) {
                 // Probabile apertura del file in locale (file://) oppure data.json assente.
                 console.error('Impossibile caricare data.json:', err);
-                if(dataSourceBadge) dataSourceBadge.innerText = '🔴 Errore: data.json non raggiungibile';
+                setDataStatus('error', 'Errore: data.json non raggiungibile');
                 detailsList.innerHTML = `
                     <div class="bg-[#1C1C1E] border border-red-800 rounded-xl p-4 text-sm text-gray-300">
                         <p class="font-bold text-red-500 mb-1">⚠️ Impossibile caricare i dati</p>
