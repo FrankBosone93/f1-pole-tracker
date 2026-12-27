@@ -4037,9 +4037,11 @@ void main() {
                 gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
             };
             return {
-                // null: ancora in preparazione; false: qui non funziona.
+                // null: ancora in preparazione; false: qui non funziona. Senza
+                // compilazione in parallelo la domanda ferma la pagina: si aspetta
+                // almeno che sia caricata.
                 ready() {
-                    if (state === null && (!parallel || programs.every(({ p }) => gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR)))) {
+                    if (state === null && (parallel ? programs.every(({ p }) => gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR)) : document.readyState === 'complete')) {
                         state = programs.every(({ p }) => gl.getProgramParameter(p, gl.LINK_STATUS));
                         if (state) programs.forEach(({ p, at }) => {
                             for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) {
@@ -4216,29 +4218,34 @@ void main() {
             const PAST = 4;             // quanto sporge dalla barra la lente sollevata, e quanto può uscire ai lati
             const ICON_GROW = .16;      // ingrandimento di icona e nome sotto la lente
             const BAR_GROW = .0513;     // la barra premuta cresce del 5%
-            const LIFTED_MS = 217;      // anche con un tocco veloce la lente resta su almeno così
+            const LIFTED = .217;        // secondi: anche con un tocco veloce la lente resta su almeno così
             const pageCanvas = document.createElement('canvas'), iconCanvas = document.createElement('canvas');
             // Tela in memoria normale: quella accelerata impiega 5-6 ms solo per
             // passare la fotografia alla lente.
             const pen = () => pageCanvas.getContext('2d', { willReadFrequently: true });
-            let canvas = null, renderer = null, broken = !window.CSS?.supports?.('scale', '1'), run = null, iconKey = '';
+            let canvas = null, renderer = null, broken = !window.CSS?.supports?.('scale', '1'), run = null, iconKey = '', births = [], warming = 0;
 
-            // true quando la lente è pronta. Se il telefono ha azzerato la scheda
-            // grafica (app rimasta in secondo piano) si rifà da capo.
+            // true quando la lente è pronta, null finché la scheda grafica la sta
+            // preparando, false se non si può avere. Se iOS ha azzerato la scheda
+            // grafica (app rimasta in secondo piano) si rifà da capo, ma non più
+            // di tre volte in mezzo minuto.
             const prepare = () => {
                 if (broken) return false;
                 if (!renderer || renderer.lost()) {
+                    const now = performance.now();
+                    births = births.filter(t => now - t < 30000);
+                    if (births.length > 2) return false;
+                    births.push(now);
                     canvas?.remove();
                     canvas = document.createElement('canvas');
                     canvas.className = 'tab-lens';
                     canvas.setAttribute('aria-hidden', 'true');
+                    canvas.addEventListener('webglcontextlost', () => warmUp());
                     document.body.append(canvas);
                     iconKey = '';
                     renderer = createLensRenderer(canvas, buttons.length);
                 }
-                const ready = renderer ? renderer.ready() : false;
-                broken = ready === false;
-                return ready === true;
+                return renderer ? renderer.ready() : false;
             };
 
             // Una molla, passo esatto: w = velocità, z = smorzamento (1 = si
@@ -4258,7 +4265,7 @@ void main() {
             const between = (a, v, b) => Math.min(b, Math.max(a, v));
 
             const step = (r, dt) => {
-                const up = r.held || r.now - r.since < LIFTED_MS;
+                const up = r.ready && (r.held || r.clock < r.stay);
                 const goal = between(r.tabs[0].center - PAST * r.unit, r.tabs[r.to].center + r.shift, r.tabs[r.tabs.length - 1].center + PAST * r.unit);
                 const n = Math.ceil(dt / .004), h = dt / n;
                 for (let i = 0; i < n; i++) {
@@ -4351,7 +4358,7 @@ void main() {
                 blob.style.transform = `translateX(${x - r.base.center}px) scale(${width / r.base.width * sx}, ${height / r.height * sy})`;
                 blob.style.opacity = rest;
                 const near = part < .5 ? i : i + 1;
-                buttons.forEach((b, n) => b.classList.toggle('near', lift < .1 && n === near));
+                buttons.forEach((b, n) => b.classList.toggle('near', (!r.ready || lift < .1) && n === near));
                 const g = 1 + BAR_GROW * r.grow.x;
                 glass.style.scale = g;
                 glass.style.translate = `0 ${m.height * (g - 1) / 2}px`;
@@ -4359,7 +4366,7 @@ void main() {
                 glass.style.setProperty('--tab-glow', glow.toFixed(3));
                 glass.style.setProperty('--tab-finger', `${((r.finger.x - m.x) / m.scale + glass.offsetWidth / 2).toFixed(1)}px`);
                 const alpha = between(0, lift / .1, 1);
-                if (alpha < .01) {
+                if (!r.ready || alpha < .01) {
                     canvas.style.visibility = 'hidden';
                     return;
                 }
@@ -4401,9 +4408,13 @@ void main() {
                 const dt = between(0, (now - r.now) / 1000, .034);
                 r.now = now;
                 try {
+                    // Pagina appena aperta o scheda grafica azzerata: intanto si
+                    // muove la goccia, e la lente si solleva appena è pronta.
+                    const ready = prepare() === true;
+                    if (ready !== r.ready) Object.assign(r, { ready, photo: null, stay: r.clock + LIFTED });
                     const done = dt > 0 && step(r, dt);
                     show(r);
-                    if (done || renderer.lost()) finish();
+                    if (done) finish();
                 } catch (err) {
                     // Meglio la goccia di sempre che una lente rimasta a metà.
                     console.error('Lente della barra:', err);
@@ -4418,42 +4429,49 @@ void main() {
             // Telefono ruotato o finestra allargata: la barra cambia forma. Se
             // cambia solo l'altezza è la barra degli indirizzi di Safari.
             window.addEventListener('resize', () => { if (run && window.innerWidth !== run.viewport) finish(); else refresh(300); });
-            // Tutto pronto prima del primo tocco, a pagina già aperta. La prima
-            // fotografia e i caratteri mai usati costano 10-20 ms, un fotogramma
-            // perso proprio alla presa: si fa adesso una prova, che nessuno vede.
+            // Tutto pronto prima del primo tocco: la scheda grafica ci mette da un
+            // quarto di secondo a più di mezzo, ma per conto suo, senza fermare la
+            // pagina. Quindi si comincia appena la pagina si è vista, senza
+            // aspettare che abbia finito di caricarsi (su iPhone sono secondi, e
+            // il primo tocco restava senza lente). Poi una prova che nessuno vede.
             const warmUp = () => {
-                if (run || broken || calm.some(q => q.matches) || !glass.offsetWidth) return;
-                if (!prepare()) { setTimeout(warmUp, 100); return; }
-                photograph({ shown: 0 }, measure({ shown: 0 }));
+                clearTimeout(warming);
+                if (document.hidden || calm.some(q => q.matches) || !glass.offsetWidth) return;
+                const ready = run ? null : prepare();
+                if (ready === null) warming = setTimeout(warmUp, 50);
+                if (!ready) return;
+                if (!iconKey) photograph({ shown: 0 }, measure({ shown: 0 }));
                 renderer.draw({ uAlpha: [0] });
-                setTimeout(() => {
-                    if (!run) paintPage(pen(), { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight }, [bar, canvas]).visit(document.body);
-                }, 50);
             };
-            window.addEventListener('load', () => setTimeout(warmUp, 1500));
-            document.addEventListener('visibilitychange', () => {
-                if (document.hidden) finish(); else if (renderer?.lost()) setTimeout(warmUp, 400);
-            });
+            requestAnimationFrame(() => setTimeout(warmUp));
+            // I caratteri mai usati su una tela costano 10-20 ms, un fotogramma
+            // perso proprio alla presa: si provano a pagina ferma.
+            window.addEventListener('load', () => setTimeout(() => {
+                if (run || !renderer?.ready()) return;
+                paintPage(pen(), { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight }, [bar, canvas]).visit(document.body);
+            }, 1500));
+            document.addEventListener('visibilitychange', () => { if (document.hidden) finish(); else warmUp(); });
 
             return {
                 refresh,
                 // Dito o mouse su una sezione: la lente si solleva, e se non è
                 // quella aperta ci vola sopra. false = lente non disponibile.
                 press(btn, x) {
-                    if (calm.some(q => q.matches) || !btn.offsetWidth) return false;
-                    if (!prepare()) { setTimeout(warmUp, 100); return false; }
+                    const ready = !calm.some(q => q.matches) && btn.offsetWidth ? prepare() : false;
+                    if (ready === false) return false;
                     if (!run) {
                         const tabs = buttons.map(b => ({ center: b.offsetLeft + b.offsetWidth / 2, width: b.offsetWidth }));
                         const base = tabs[Math.max(0, buttons.findIndex(b => b.dataset.mode === siteMode))];
                         const at = v => ({ x: v, v: 0 });
-                        run = { tabs, base, height: blob.offsetHeight, unit: blob.offsetHeight / 54, swell: glass.clientTop + blob.offsetTop + PAST * blob.offsetHeight / 54, now: performance.now(), clock: 0, trail: [[0, 0]], speed: 0, shown: 0, scale: 1, stale: true, until: 0, viewport: window.innerWidth,
+                        run = { ready: !!ready, tabs, base, height: blob.offsetHeight, unit: blob.offsetHeight / 54, swell: glass.clientTop + blob.offsetTop + PAST * blob.offsetHeight / 54, now: performance.now(), clock: 0, trail: [[0, 0]], speed: 0, shown: 0, scale: 1, stale: true, until: 0, viewport: window.innerWidth,
                             x: at(base.center), lift: at(0), rest: at(1), grow: at(0), glow: at(0), stretch: at(0), finger: at(x) };
                         glass.classList.add('lens');
                         buttons.forEach(b => b.classList.toggle('near', b.dataset.mode === siteMode));
                         run.frame = requestAnimationFrame(tick);
                     }
                     const to = buttons.indexOf(btn);
-                    Object.assign(run, { to, shift: 0, held: true, at: x, since: performance.now(), flying: Math.abs(run.tabs[to].center - run.x.x) > 1 });
+                    Object.assign(run, { to, shift: 0, held: true, at: x, stay: run.clock + LIFTED, flying: Math.abs(run.tabs[to].center - run.x.x) > 1 });
+                    if (!ready) warmUp();
                     return true;
                 },
                 // Il dito e quanta strada ha fatto dal punto della presa.
