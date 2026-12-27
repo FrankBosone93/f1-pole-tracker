@@ -361,6 +361,7 @@ Il sito non chiama mai direttamente le API esterne (OpenF1, Jolpica, Open-Meteo)
 Un file per automazione (mai uno condiviso) evita che due workflow schedulati a ridosso l'uno dell'altro (es. `update-poles.yml` e `update-telemetry.yml`) rischino di scontrarsi al push su git.
 
 Il sito scarica i 6 file all'avvio e li combina in un solo indicatore sotto il titolo:
+- Anello grigio che gira finché la pagina carica i dati e controlla questi file.
 - Spunta verde nel cerchio se tutti `ok:true` → "Dati aggiornati al [giorno] alle [ora]" (l'orario mostrato è il più recente tra gli 8 `lastRun`, cioè l'ultimo aggiornamento riuscito. Fino al 1 novembre 2026 era il più vecchio, ma così nel weekend il badge restava fermo alla domenica precedente, perché classifica, penalità, storico e passo gara girano solo domenica sera e lunedì).
 - Punto esclamativo rosso nel cerchio se anche solo una è `ok:false` → mostra quale, col messaggio d'errore nel tooltip.
 

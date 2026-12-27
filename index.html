@@ -335,8 +335,11 @@
         }
         .season-icon { width: 20px; height: 20px; flex: none; }
         /* Icone a linea delle due righe sotto il titolo, stato dei dati e
-           Novità (dal 2026-12-27, prima gli emoji 🟢, 🔴 e 📝). */
+           Novità (dal 2026-12-27, prima gli emoji ⏳, 🟢, 🔴 e 📝). L'anello
+           che gira resta fermo con "Riduci movimento" (regola generale). */
         .header-icon { display: inline-block; width: 12px; height: 12px; margin-right: 4px; vertical-align: -2px; }
+        .header-icon.is-loading { animation: header-spin 1s linear infinite; }
+        @keyframes header-spin { to { transform: rotate(360deg); } }
         .header-icon.is-ok { color: #30D158; }
         .header-icon.is-error { color: #FF3B30; }
         @media (max-width: 767px) { #seasonButtons button { flex-direction: column; gap: 3px; padding: 9px 0 8px; } }
@@ -450,7 +453,7 @@
                 <button id="inboxButton" type="button" onclick="onInboxButton()" title="Notifiche" aria-label="Notifiche" class="absolute right-0 top-0 md:relative p-1.5 rounded-lg text-gray-500 hover:text-gray-300 transition-colors cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span id="inboxDot" class="hidden absolute bottom-[7px] right-[7px] w-2 h-2 rounded-full bg-[#E10600] ring-2 ring-[#000000]" aria-hidden="true"></span></button>
             </div>
             <p id="siteSubtitle" class="text-gray-400 text-sm md:text-base">Qualifiche & Passo Gara 2021-2026</p>
-            <p id="dataSourceBadge" class="text-[10px] text-gray-600 mt-1">Caricamento dati...</p>
+            <p id="dataSourceBadge" class="text-[10px] text-gray-600 mt-1"><svg class="header-icon is-loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8a9.2 9.2 0 1 1-9.2 9.2"/></svg>Caricamento dati...</p>
             <!-- Novità del sito (changelog.json, versione per gli utenti):
                  una riga discreta che apre l'elenco; pallino rosso se c'è un
                  changelog non ancora visto su questo dispositivo. -->
@@ -2734,7 +2737,9 @@
             ]);
             try {
                 baseData = await readJson('data.json');
-                if(dataSourceBadge) dataSourceBadge.innerText = '⏳ Verifica stato API...';
+                // Cambia solo la scritta: l'anello già nella pagina continua a
+                // girare senza ripartire da capo.
+                if (dataSourceBadge) dataSourceBadge.lastChild.data = 'Verifica stato API...';
             } catch(err) {
                 // Probabile apertura del file in locale (file://) oppure data.json assente.
                 console.error('Impossibile caricare data.json:', err);
@@ -2759,7 +2764,7 @@
             }
 
             // Badge di stato (8 file): non si aspetta, la pagina compare
-            // prima e il badge si completa da solo ("⏳ Verifica stato API..."
+            // prima e il badge si completa da solo ("Verifica stato API..."
             // fino ad allora). Un suo errore non ferma il sito.
             updateApiHealthBadge().catch(err => console.warn('Badge di stato non aggiornato:', err));
             const [standings, calendar, telemetry, news, historyIndex, forecast] = await othersPromise;
