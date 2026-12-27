@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=d4a2382fa7">
+    <link rel="stylesheet" href="styles.css?v=1756784e3d">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -116,15 +116,25 @@
         #tabBarDesktopSlot .tab-bar button svg { flex: none; width: 17px; height: 17px; }
         @media (hover: hover) { .tab-bar button[aria-pressed="false"]:hover { color: rgba(235, 235, 245, .9); } }
         /* Goccia trascinabile da una sezione all'altra (dal 2026-12-27, vedi
-           tabDrag): afferrata si allarga e si schiarisce appena, segue il dito
-           senza ritardo, e si colora la sezione su cui si fermerebbe. In
-           verticale il dito continua a scorrere la pagina. */
+           tabDrag). In verticale il dito continua a scorrere la pagina. Le
+           regole .dragging servono solo dove manca la lente (più sotto):
+           afferrata, la goccia si allarga e si schiarisce appena, segue il
+           dito senza ritardo, e si colora la sezione su cui si fermerebbe. */
         .tab-bar-glass { touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
         .tab-bar button[aria-pressed="true"] { cursor: grab; }
         .tab-bar-glass.dragging, .tab-bar-glass.dragging button { cursor: grabbing; }
         .tab-bar-glass.dragging button { transform: none; color: rgba(235, 235, 245, .62); }
         .tab-bar-glass.dragging button.near { color: #FF3B30; }
         .tab-bar-glass.dragging .tab-bar-blob { transform: scale(1.05); background-color: rgba(255, 255, 255, .2); transition: transform .2s, background-color .2s; }
+        /* Con la lente (vedi tabLens): la goccia segue le sue molle, i nomi
+           rossi li disegna la tela, e la barra premuta si schiarisce un poco,
+           di più sotto il dito. */
+        .tab-lens { position: fixed; z-index: 41; visibility: hidden; pointer-events: none; }
+        .tab-bar-glass.lens button { transform: none; transition: none; color: rgba(235, 235, 245, .62); }
+        .tab-bar-glass.lens button.near { color: #FF3B30; }
+        .tab-bar-glass.lens .tab-bar-blob { transform: none; background-color: rgba(255, 255, 255, .13); transition: none; }
+        .tab-bar-glass.lens::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; opacity: var(--tab-glow, 0);
+            background: radial-gradient(circle at var(--tab-finger, 50%) 50%, rgba(255, 255, 255, .045), transparent 47px), rgba(255, 255, 255, .055); }
         /* Tasti della stagione sotto il riquadro "Prossimo GP" (computer):
            quattro in riga se c'è posto (da ~360px, cioè da schermi di circa
            1100px), altrimenti due per riga invece di tagliare le scritte. */
@@ -3821,8 +3831,8 @@
                 if (on) activeBtn = btn;
             });
             const blob = bar.querySelector('.tab-bar-blob');
-            // Goccia in mano: la rimette a posto il rilascio.
-            if (bar.querySelector('.dragging')) return;
+            // Goccia in mano o lente sollevata: la rimette a posto il rilascio.
+            if (bar.querySelector('.dragging, .lens')) return;
             if (blob && activeBtn && activeBtn.offsetWidth) {
                 // La prima volta (all'apertura, o quando la barra compare
                 // ruotando il telefono) la goccia è già al suo posto, senza
@@ -3835,22 +3845,651 @@
             }
         }
         window.addEventListener('resize', updateTabBar);
+        // Il disegno della lente, in WebGL. Lo sfondo (uPage) e i nomi rossi
+        // (uIcons) arrivano già disegnati su due tele; qui si ricostruisce il
+        // vetro della barra e si piega tutto come fa la lente di iOS.
+        // `p` è la posizione dentro la lente nelle misure di iOS, `d` la
+        // distanza dal bordo (positiva dentro).
+        const LENS_GLSL = {
+            vertex: 'attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }',
+            // Prima passata della sfocatura: rimpicciolisce la pagina sotto la barra.
+            shrink: `precision highp float;
+uniform sampler2D uFrom; uniform vec4 uArea; uniform vec2 uSmall;
+void main() {
+    vec3 c = vec3(0.);
+    for (int i = 0; i < 6; i++) for (int j = 0; j < 6; j++)
+        c += texture2D(uFrom, uArea.xy + uArea.zw * (gl_FragCoord.xy - .5 + (vec2(float(i), float(j)) + .5) / 6.) / uSmall).rgb;
+    gl_FragColor = vec4(c / 36., 1.);
+}`,
+            // Seconda: la sfocatura vera e propria, solo con quello che sta
+            // sotto la barra (come backdrop-filter: blur).
+            blur: `precision highp float;
+uniform sampler2D uFrom; uniform vec2 uSmall, uSigma;
+void main() {
+    vec3 c = vec3(0.); float tot = 0.;
+    for (int i = -13; i <= 13; i++) for (int j = -15; j <= 15; j++) {
+        vec2 o = vec2(float(i), float(j)) / uSmall, uv = gl_FragCoord.xy / uSmall + o;
+        if (uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1.) continue;
+        o /= uSigma;
+        float w = exp(-.5 * dot(o, o));
+        c += w * texture2D(uFrom, uv).rgb; tot += w;
+    }
+    gl_FragColor = vec4(c / tot, 1.);
+}`,
+            lens: `precision highp float;
+uniform sampler2D uPage, uBlur, uIcons;
+uniform vec2 uSize, uStretch, uFinger, uIconSize;
+uniform vec4 uBar, uFrame, uLens, uTab[TABS];
+uniform float uDpr, uUnit, uScale, uLift, uRest, uGlow, uIconScale, uAlpha;
+vec2 H;
+
+float pill(vec2 p, vec2 h) { return length(vec2(max(abs(p.x) - h.x + h.y, 0.), p.y)) - h.y; }
+// Bordo della lente: una pillola con il raccordo graduale di iOS (gli
+// angoli "continui") tra i lati dritti e le punte tonde.
+vec2 corner(float x) {
+    float u = abs(x) - H.x + H.y, k = min(.57 * H.y, H.x - H.y + .01);
+    if (u >= k) return vec2(u, 1.);
+    float v = max(u + k, 0.);
+    return vec2(v * v / (4. * k), v / (2. * k));
+}
+float edge(vec2 p) { return length(vec2(corner(p.x).x, p.y)) - H.y; }
+vec2 outward(vec2 p) {
+    vec2 c = corner(p.x), q = vec2(sign(p.x) * c.x * c.y, p.y);
+    return q / max(length(q), 1e-4);
+}
+// Una rifrazione: sposta verso il centro (o verso fuori, se negativa) di
+// quanto serve, con il profilo di un bordo tondo largo "deep".
+vec2 bend(vec2 p, float amount, float deep) {
+    float x = clamp(1. + edge(p) / deep, 0., 1.);
+    return p - outward(p) * amount * uLift * (1. - sqrt(1. - x * x));
+}
+vec2 onCanvas(vec2 p) { return uLens.xy + p * uStretch * uUnit; }
+
+// Pagina e vetro della barra, come si vedrebbero senza la lente.
+vec3 scene(vec2 q) {
+    vec2 r = q - uBar.xy;
+    vec3 page = texture2D(uPage, q / uSize).rgb;
+    page *= 1. - .5 * (1. - smoothstep(-28.5, 28.5, pill(r - vec2(0., 10. * uScale), uBar.zw) / uScale));
+    float deep = -pill(r, uBar.zw) / uScale;
+    if (deep < -1.) return page;
+    vec3 g = texture2D(uBlur, (q - uFrame.xy) / uFrame.zw).rgb;
+    // saturate(180%) senza tagliare i colori oltre il massimo, come WebKit.
+    g = mix(vec3(dot(g, vec3(.213, .715, .072))), g, 1.8) * .45 + vec3(44., 44., 48.) / 255. * .55;
+    float up = -r.y / uBar.w, sharp = uScale * uDpr;
+    float line = clamp((deep - 1.) * sharp + .5, 0., 1.) * clamp((1. + abs(up) - deep) * sharp + .5, 0., 1.);
+    g = mix(g, vec3(1.), line * (up > 0. ? .22 : .06));
+    g = mix(g, vec3(1.), .14 * clamp((1. - deep) * sharp + .5, 0., 1.));
+    g = mix(g, vec3(1.), uGlow * (.055 + .045 * (1. - smoothstep(0., 1., length(q - uFinger) / (47. * uUnit)))));
+    return mix(page, g, clamp(deep * sharp + .5, 0., 1.));
+}
+// Icone e nomi rossi, ognuno ingrandito attorno al proprio centro.
+vec4 icons(vec2 q) {
+    vec4 t = uTab[0];
+    for (int i = 1; i < TABS; i++) if (abs(q.x - uTab[i].x) < abs(q.x - t.x)) t = uTab[i];
+    return texture2D(uIcons, (t.zw + (q - t.xy) / uIconScale) / uIconSize);
+}
+vec3 look(vec2 p) {
+    float d = -edge(p), inside = clamp(d * uUnit * uDpr + .5, 0., 1.);
+    vec3 out_ = vec3(0.);
+    if (inside < 1.) {
+        // Appena fuori: la pagina com'è, con la linea scura che segna il bordo.
+        vec2 n = outward(p);
+        out_ = max(scene(onCanvas(p)) - .31 * (.6 + .4 * n.x * n.x) * uLift * smoothstep(-1.2, -.6, d), 0.);
+        if (inside <= 0.) return out_;
+    }
+    vec2 under = bend(bend(p, 10.5, 7.), -9., 36.);
+    vec3 c = scene(onCanvas(under));
+    c *= 1. - .06 * uLift * smoothstep(-4., 4., edge(under - vec2(0., 9.3)));
+    c = mix(c, vec3(1.), .13 * uRest);
+    vec4 k = icons(onCanvas(bend(bend(p, 14., 11.2), 17.5, 11.2)));
+    return mix(out_, k.rgb + c * (1. - k.a), inside);
+}
+void main() {
+    vec2 f = vec2(gl_FragCoord.x, uSize.y * uDpr - gl_FragCoord.y) / uDpr;
+    H = uLens.zw / uUnit;
+    vec2 p = (f - uLens.xy) / (uStretch * uUnit);
+    float d = -edge(p);
+    if (d < -15.) { gl_FragColor = vec4(0.); return; }
+    float cover = smoothstep(-1.2, -.6, d);
+    vec3 c = vec3(0.);
+    if (cover > 0.) {
+        vec2 n = outward(p);
+        // Aberrazione cromatica: verso il bordo il rosso e il blu vengono da
+        // punti opposti, in una direzione che gira insieme al bordo (la
+        // normale specchiata, con i 15 gradi di iOS).
+        vec2 slide = .19 * clamp(14. - d, 0., 14.) * clamp(d * uUnit * uDpr + .5, 0., 1.) * uLift * vec2(n.y * .966 - n.x * .259, n.x * .966 + n.y * .259);
+        if (dot(slide, slide) < .002) c = look(p);
+        else {
+            vec3 tot = vec3(0.);
+            for (int i = -8; i <= 8; i++) {
+                float s = float(i) * .42;
+                vec3 w = max(1. - abs(s - vec3(1., 0., -1.)) / vec3(2.6, 1.75, 2.6), 0.);
+                c += w * look(p + slide * s); tot += w;
+            }
+            c /= tot;
+        }
+        // Filo di luce sopra e sotto, con il suo alone.
+        float tilt = degrees(acos(min(abs(n.y), 1.)));
+        c += uLift * (.12 * max(1. - tilt / 80., 0.) * smoothstep(-.25, .5, d) * (1. - smoothstep(.6, 1.4, d))
+            + .047 * max(1. - tilt / 52., 0.) * smoothstep(-.3, .3, d) * pow(clamp(1. - d / 8., 0., 1.), 2.2));
+    }
+    float shade = .047 * uLift * (1. - smoothstep(-4., 4., edge(p - vec2(0., 9.3))));
+    gl_FragColor = vec4(min(c, 1.) * cover, cover + (1. - cover) * shade) * uAlpha;
+}`,
+        };
+        // I programmi si compilano da soli mentre la pagina va avanti (la prima
+        // volta servono 200-500 ms): finché non sono pronti, ready() è null.
+        function createLensRenderer(canvas, tabs) {
+            const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
+            if (!gl || gl.isContextLost()) return null;
+            const parallel = gl.getExtension('KHR_parallel_shader_compile');
+            const SMALL = [64, 16];
+            const shader = (type, source) => {
+                const s = gl.createShader(type);
+                gl.shaderSource(s, source);
+                gl.compileShader(s);
+                return s;
+            };
+            const program = source => {
+                const p = gl.createProgram(), at = {};
+                gl.attachShader(p, shader(gl.VERTEX_SHADER, LENS_GLSL.vertex));
+                gl.attachShader(p, shader(gl.FRAGMENT_SHADER, source));
+                gl.bindAttribLocation(p, 0, 'a');
+                gl.linkProgram(p);
+                return { p, at, set: (name, ...v) => {
+                    if (Array.isArray(v[0])) gl.uniform4fv(at[name], v[0]); else gl[`uniform${v.length}f`](at[name], ...v);
+                } };
+            };
+            const programs = [LENS_GLSL.shrink, LENS_GLSL.blur, LENS_GLSL.lens.replace(/TABS/g, tabs)].map(program), [shrink, blur, lens] = programs;
+            let state = null;
+            const texture = small => {
+                const t = gl.createTexture();
+                gl.bindTexture(gl.TEXTURE_2D, t);
+                for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+                if (small) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, ...SMALL, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+                return t;
+            };
+            const page = texture(), icons = texture(), steps = [texture(true), texture(true)];
+            const targets = steps.map(t => {
+                const f = gl.createFramebuffer();
+                gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+                gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+                return f;
+            });
+            gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+            gl.enableVertexAttribArray(0);
+            gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+            const pass = (prog, target, size, textures) => {
+                gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+                gl.viewport(0, 0, ...size);
+                gl.useProgram(prog.p);
+                textures.forEach(([name, t], i) => {
+                    gl.activeTexture(gl.TEXTURE0 + i);
+                    gl.bindTexture(gl.TEXTURE_2D, t);
+                    gl.uniform1i(prog.at[name], i);
+                });
+            };
+            const load = (t, source) => {
+                gl.activeTexture(gl.TEXTURE0);
+                gl.bindTexture(gl.TEXTURE_2D, t);
+                gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+            };
+            return {
+                // null: ancora in preparazione; false: qui non funziona.
+                ready() {
+                    if (state === null && (!parallel || programs.every(({ p }) => gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR)))) {
+                        state = programs.every(({ p }) => gl.getProgramParameter(p, gl.LINK_STATUS));
+                        if (state) programs.forEach(({ p, at }) => {
+                            for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) {
+                                const { name } = gl.getActiveUniform(p, i);
+                                at[name.replace('[0]', '')] = gl.getUniformLocation(p, name);
+                            }
+                        });
+                    }
+                    return state;
+                },
+                // frame: [x, y, largo, alto] della barra ferma dentro la tela;
+                // sigma: raggio della sfocatura, sempre in px CSS.
+                setPage(source, [w, h], [x, y, fw, fh], sigma) {
+                    load(page, source);
+                    pass(shrink, targets[0], SMALL, [['uFrom', page]]);
+                    shrink.set('uArea', x / w, y / h, fw / w, fh / h);
+                    shrink.set('uSmall', ...SMALL);
+                    gl.drawArrays(gl.TRIANGLES, 0, 3);
+                    pass(blur, targets[1], SMALL, [['uFrom', steps[0]]]);
+                    blur.set('uSmall', ...SMALL);
+                    blur.set('uSigma', sigma / fw, sigma / fh);
+                    gl.drawArrays(gl.TRIANGLES, 0, 3);
+                },
+                setIcons(source) { load(icons, source); },
+                draw(values) {
+                    pass(lens, null, [canvas.width, canvas.height], [['uPage', page], ['uBlur', steps[1]], ['uIcons', icons]]);
+                    for (const name in values) lens.set(name, ...values[name]);
+                    gl.drawArrays(gl.TRIANGLES, 0, 3);
+                },
+                lost: () => gl.isContextLost(),
+            };
+        }
+        // Disegna su una tela quello che la pagina mostra dentro `box` (px dello
+        // schermo): fondi, bordi, testi, icone e grafici. Una pagina web non
+        // può fotografare se stessa, e per la lente basta questo: serve solo
+        // la striscia sotto e attorno alla barra.
+        function paintPage(ctx, box, skip) {
+            const shapeOf = el => {
+                const n = name => parseFloat(el.getAttribute(name)) || 0, tag = el.tagName.toLowerCase();
+                if (tag === 'path') return new Path2D(el.getAttribute('d') || '');
+                const p = new Path2D();
+                if (tag === 'circle') p.arc(n('cx'), n('cy'), n('r'), 0, 7);
+                else if (tag === 'rect') p.rect(n('x'), n('y'), n('width'), n('height'));
+                else if (tag === 'line') { p.moveTo(n('x1'), n('y1')); p.lineTo(n('x2'), n('y2')); }
+                else {
+                    const v = (el.getAttribute('points') || '').trim().split(/[\s,]+/).map(Number);
+                    for (let i = 0; i + 1 < v.length; i += 2) p.lineTo(v[i], v[i + 1]);
+                    if (tag === 'polygon') p.closePath();
+                }
+                return p;
+            };
+            const drawIcon = (svg, r, color) => {
+                const v = svg.viewBox.baseVal, scale = v && v.width ? Math.min(r.width / v.width, r.height / v.height) : 1;
+                ctx.save();
+                ctx.translate(r.left + (v && v.width ? (r.width - v.width * scale) / 2 - v.x * scale : 0), r.top + (v && v.width ? (r.height - v.height * scale) / 2 - v.y * scale : 0));
+                ctx.scale(scale, scale);
+                svg.querySelectorAll('path, circle, rect, line, polyline, polygon').forEach(el => {
+                    const cs = getComputedStyle(el), shape = shapeOf(el);
+                    ctx.globalAlpha = parseFloat(cs.opacity);
+                    if (cs.fill !== 'none') { ctx.fillStyle = color || cs.fill; ctx.fill(shape); }
+                    if (cs.stroke !== 'none') {
+                        ctx.strokeStyle = color || cs.stroke;
+                        ctx.lineWidth = parseFloat(cs.strokeWidth) || 1;
+                        ctx.lineCap = cs.strokeLinecap;
+                        ctx.lineJoin = cs.strokeLinejoin;
+                        ctx.stroke(shape);
+                    }
+                });
+                ctx.restore();
+            };
+            const range = document.createRange();
+            const drawText = (node, cs, color, k = 1) => {
+                const write = (text, r) => {
+                    if (!r.width || r.right < box.left || r.left > box.right || r.bottom < box.top || r.top > box.bottom) return;
+                    if (cs.textTransform === 'uppercase') text = text.toUpperCase();
+                    const m = ctx.measureText(text), up = m.fontBoundingBoxAscent, down = m.fontBoundingBoxDescent;
+                    if (!m.width) return;
+                    ctx.save();
+                    ctx.translate(r.left, r.top + (r.height - (up + down) * k) / 2 + up * k);
+                    ctx.scale(r.width / m.width, k);
+                    ctx.fillText(text, 0, 0);
+                    ctx.restore();
+                };
+                ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+                ctx.fillStyle = color || cs.color;
+                // Senza gli spazi attorno: farebbero parte della misura.
+                range.setStart(node, node.data.search(/\S/));
+                range.setEnd(node, node.data.trimEnd().length);
+                const lines = range.getClientRects();
+                if (lines.length === 1) { write(node.data.replace(/\s+/g, ' ').trim(), lines[0]); return; }
+                // Su più righe: una parola alla volta, ognuna al suo posto.
+                for (const word of node.data.matchAll(/\S+/g)) {
+                    range.setStart(node, word.index);
+                    range.setEnd(node, word.index + word[0].length);
+                    write(word[0], range.getBoundingClientRect());
+                }
+            };
+            const outline = (r, radius) => {
+                const q = Math.min(radius, r.width / 2, r.height / 2);
+                ctx.beginPath();
+                ctx.moveTo(r.left + q, r.top);
+                ctx.arcTo(r.right, r.top, r.right, r.bottom, q);
+                ctx.arcTo(r.right, r.bottom, r.left, r.bottom, q);
+                ctx.arcTo(r.left, r.bottom, r.left, r.top, q);
+                ctx.arcTo(r.left, r.top, r.right, r.top, q);
+                ctx.closePath();
+            };
+            const visit = el => {
+                if (skip.includes(el)) return;
+                const r = el.getBoundingClientRect();
+                if (r.width && r.height && (r.right < box.left || r.left > box.right || r.bottom < box.top || r.top > box.bottom)) return;
+                const cs = getComputedStyle(el);
+                if (cs.display === 'none' || cs.visibility !== 'visible' || cs.opacity === '0') return;
+                ctx.save();
+                ctx.globalAlpha *= parseFloat(cs.opacity);
+                const radius = parseFloat(cs.borderTopLeftRadius) || 0;
+                if (r.width && r.height) {
+                    if (!/, 0\)$|transparent/.test(cs.backgroundColor)) {
+                        outline(r, radius);
+                        ctx.fillStyle = cs.backgroundColor;
+                        ctx.fill();
+                    }
+                    const sides = ['Top', 'Right', 'Bottom', 'Left'].map(s => cs[`border${s}Style`] === 'none' ? 0 : parseFloat(cs[`border${s}Width`]));
+                    if (sides[0] && sides.every(w => w === sides[0])) {
+                        const w = sides[0];
+                        outline({ left: r.left + w / 2, top: r.top + w / 2, right: r.right - w / 2, bottom: r.bottom - w / 2, width: r.width - w, height: r.height - w }, radius);
+                        ctx.lineWidth = w;
+                        ctx.strokeStyle = cs.borderTopColor;
+                        ctx.stroke();
+                    } else {
+                        const [t, , b] = sides;
+                        if (t) { ctx.fillStyle = cs.borderTopColor; ctx.fillRect(r.left, r.top, r.width, t); }
+                        if (b) { ctx.fillStyle = cs.borderBottomColor; ctx.fillRect(r.left, r.bottom - b, r.width, b); }
+                    }
+                }
+                const tag = el.tagName.toLowerCase();
+                if (tag === 'svg') drawIcon(el, r);
+                else if (tag === 'canvas') { if (el.width && el.height) ctx.drawImage(el, r.left, r.top, r.width, r.height); }
+                // Solo immagini del sito: una esterna renderebbe la tela
+                // illeggibile per la lente.
+                else if (tag === 'img') { if (el.complete && el.naturalWidth && new URL(el.currentSrc || el.src, location).origin === location.origin) ctx.drawImage(el, r.left, r.top, r.width, r.height); }
+                else {
+                    if (cs.overflowX !== 'visible' && r.width && r.height) { outline(r, radius); ctx.clip(); }
+                    for (const n of el.childNodes) {
+                        if (n.nodeType === 1) visit(n);
+                        else if (n.nodeType === 3 && /\S/.test(n.data)) drawText(n, cs);
+                    }
+                }
+                ctx.restore();
+            };
+            return { visit, drawIcon, drawText };
+        }
+
+        // --- LENTE DELLA BARRA DELLE SEZIONI --------------------------------
+        // Dal 2026-12-27 la goccia, appena la si tocca, diventa la lente del
+        // Liquid Glass di iOS 27: si solleva, segue il dito (o vola sulla
+        // sezione toccata), piega e colora ai bordi quello che ha sotto, si
+        // allunga in corsa e torna goccia quando si posa. Il vetro del sistema
+        // non è a disposizione di una pagina web, e Safari non sa rifrangere
+        // con i CSS quello che sta dietro un elemento: la lente è ricostruita
+        // da zero in WebGL, con misure e molle rilevate sulla barra vera di iOS
+        // 27.2 (lunghezze in punti di quella barra, dove la goccia è alta 54).
+        // Da ferma non c'è niente di tutto questo: resta la goccia di sempre.
+        // Senza WebGL, o con "Riduci movimento" o "Riduci trasparenza",
+        // press() risponde false e la goccia si muove come prima, senza lente.
+        const tabLens = (() => {
+            const bar = document.getElementById('tabBar');
+            const glass = bar?.querySelector('.tab-bar-glass');
+            if (!glass) return { press: () => false };
+            const blob = glass.querySelector('.tab-bar-blob');
+            const buttons = [...glass.querySelectorAll('button[data-mode]')];
+            const calm = ['(prefers-reduced-motion: reduce)', '(prefers-reduced-transparency: reduce)'].map(q => window.matchMedia(q));
+            const MARGIN = 28;          // px della tela attorno alla barra
+            const PAST = 4;             // quanto sporge dalla barra la lente sollevata, e quanto può uscire ai lati
+            const ICON_GROW = .16;      // ingrandimento di icona e nome sotto la lente
+            const BAR_GROW = .0513;     // la barra premuta cresce del 5%
+            const LIFTED_MS = 217;      // anche con un tocco veloce la lente resta su almeno così
+            const pageCanvas = document.createElement('canvas'), iconCanvas = document.createElement('canvas');
+            // Tela in memoria normale: quella accelerata impiega 5-6 ms solo per
+            // passare la fotografia alla lente.
+            const pen = () => pageCanvas.getContext('2d', { willReadFrequently: true });
+            let canvas = null, renderer = null, broken = !window.CSS?.supports?.('scale', '1'), run = null, iconKey = '';
+
+            // true quando la lente è pronta. Se il telefono ha azzerato la scheda
+            // grafica (app rimasta in secondo piano) si rifà da capo.
+            const prepare = () => {
+                if (broken) return false;
+                if (!renderer || renderer.lost()) {
+                    canvas?.remove();
+                    canvas = document.createElement('canvas');
+                    canvas.className = 'tab-lens';
+                    canvas.setAttribute('aria-hidden', 'true');
+                    document.body.append(canvas);
+                    iconKey = '';
+                    renderer = createLensRenderer(canvas, buttons.length);
+                }
+                const ready = renderer ? renderer.ready() : false;
+                broken = ready === false;
+                return ready === true;
+            };
+
+            // Una molla, passo esatto: w = velocità, z = smorzamento (1 = si
+            // ferma senza rimbalzo).
+            const spring = (s, to, w, z, dt) => {
+                const d = s.x - to, e = Math.exp(-z * w * dt);
+                if (z >= 1) {
+                    const b = s.v + w * d;
+                    s.x = to + (d + b * dt) * e;
+                    s.v = (b - w * (d + b * dt)) * e;
+                } else {
+                    const f = w * Math.sqrt(1 - z * z), b = (s.v + z * w * d) / f, c = Math.cos(f * dt), k = Math.sin(f * dt);
+                    s.x = to + e * (d * c + b * k);
+                    s.v = e * ((b * f - z * w * d) * c - (d * f + z * w * b) * k);
+                }
+            };
+            const between = (a, v, b) => Math.min(b, Math.max(a, v));
+
+            const step = (r, dt) => {
+                const up = r.held || r.now - r.since < LIFTED_MS;
+                const goal = between(r.tabs[0].center - PAST * r.unit, r.tabs[r.to].center + r.shift, r.tabs[r.tabs.length - 1].center + PAST * r.unit);
+                const n = Math.ceil(dt / .004), h = dt / n;
+                for (let i = 0; i < n; i++) {
+                    if (r.flying) spring(r.x, goal, 15.7, .85, h); else spring(r.x, goal, 25, 1, h);
+                    // Si allunga quando accelera e si stringe quando frena: conta
+                    // la velocità di poco prima, filtrata.
+                    r.clock += h;
+                    r.trail.push([r.clock, Math.abs(r.x.v) / r.unit]);
+                    while (r.trail.length > 1 && r.trail[1][0] <= r.clock - .0635) r.trail.shift();
+                    const change = (r.trail[0][1] - r.speed) * (1 - Math.exp(-h / .056));
+                    r.speed += change;
+                    r.stretch.v += .0063 * change;
+                    spring(r.stretch, 0, 9.16, .67, h);
+                }
+                spring(r.lift, up ? 1 : 0, 25, 1, dt);
+                spring(r.rest, up ? 0 : 1, up ? 25 : 15.7, 1, dt);
+                if (r.held) spring(r.grow, 1, 20.1, .63, dt); else spring(r.grow, 0, 17.6, .6, dt);
+                spring(r.glow, r.held ? 1 : 0, r.held ? 62 : 12.57, 1, dt);
+                spring(r.finger, r.at, 25, 1, dt);
+                return !up && Math.abs(goal - r.x.x) < .1 && Math.abs(r.x.v) < 2 && r.lift.x < .004 && r.rest.x > .992
+                    && Math.abs(r.stretch.x) < .003 && Math.abs(r.stretch.v) < .03 && Math.abs(r.grow.x) < .01 && r.glow.x < .01;
+            };
+
+            // Dove sta la barra, tolta la crescita della pressione.
+            const measure = r => {
+                const b = glass.getBoundingClientRect(), g = 1 + BAR_GROW * r.shown;
+                const width = b.width / g, height = b.height / g;
+                return { width, height, x: b.left + b.width / 2, y: b.top + b.height / 2, scale: width / glass.offsetWidth };
+            };
+
+            // Icone e nomi rossi: una volta sola, a barra grande. Più fitti dello
+            // schermo, perché sotto la lente si ingrandiscono.
+            const drawIcons = (r, m) => {
+                const { offsetWidth: w, offsetHeight: h } = glass, fine = Math.min(window.devicePixelRatio || 1, 3) * 1.25;
+                const key = [w, h, fine].join();
+                if (key === iconKey) return;
+                iconKey = key;
+                iconCanvas.width = Math.round(w * fine);
+                iconCanvas.height = Math.round(h * fine);
+                const c = iconCanvas.getContext('2d'), now = m.scale * (1 + BAR_GROW * r.shown), k = iconCanvas.width / w / now;
+                c.setTransform(k, 0, 0, k, -(m.x - w / 2 * now) * k, -(m.y - h / 2 * now) * k);
+                const brush = paintPage(c, { left: -1e4, top: -1e4, right: 1e4, bottom: 1e4 }, []);
+                buttons.forEach(b => {
+                    const icon = b.querySelector('svg'), name = b.querySelector('span');
+                    brush.drawIcon(icon, icon.getBoundingClientRect(), '#FF3B30');
+                    brush.drawText(name.firstChild, getComputedStyle(name), '#FF3B30', now);
+                });
+                renderer.setIcons(iconCanvas);
+            };
+
+            // Fotografa la pagina sotto la barra. La tela è grande quanto la
+            // barra intera anche quando lo scorrimento l'ha rimpicciolita (verso
+            // il basso): all'apertura di una sezione torna grande con la lente
+            // ancora in volo.
+            const photograph = (r, m) => {
+                const dpr = Math.min(window.devicePixelRatio || 1, 3), rough = Math.min(dpr, 2), snap = v => Math.round(v * dpr) / dpr;
+                const w = glass.offsetWidth + 2 * MARGIN, h = glass.offsetHeight + 2 * MARGIN;
+                const left = snap(m.x - w / 2), top = snap(m.y + m.height / 2 + MARGIN - h);
+                const frame = [m.x - m.width / 2 - left, m.y - m.height / 2 - top, m.width, m.height];
+                // La pagina basta a 2 punti per px: si vede solo sfocata, o
+                // piegata lungo il bordo.
+                for (const [c, d] of [[canvas, dpr], [pageCanvas, rough]]) {
+                    const size = [w, h].map(v => Math.round(v * d));
+                    if (c.width !== size[0] || c.height !== size[1]) [c.width, c.height] = size;
+                }
+                Object.assign(canvas.style, { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${h}px` });
+                const ctx = pen();
+                ctx.setTransform(rough, 0, 0, rough, -left * rough, -top * rough);
+                ctx.fillStyle = '#000';
+                ctx.fillRect(left, top, w, h);
+                paintPage(ctx, { left, top, right: left + w, bottom: top + h }, [bar, canvas]).visit(document.body);
+                renderer.setPage(pageCanvas, [w, h], frame, 22 * m.scale);
+                drawIcons(r, m);
+                r.photo = { dpr, left, top, w, h, frame };
+            };
+
+            const show = r => {
+                const lift = between(0, r.lift.x, 1), glow = between(0, r.glow.x, 1), rest = between(0, r.rest.x, 1);
+                const { tabs } = r, x = r.x.x;
+                let i = 0;
+                while (i < tabs.length - 2 && tabs[i + 1].center <= x) i++;
+                const part = between(0, (x - tabs[i].center) / (tabs[i + 1].center - tabs[i].center), 1);
+                const width = tabs[i].width + (tabs[i + 1].width - tabs[i].width) * part + 2 * r.swell * lift;
+                const height = r.height + 2 * r.swell * lift;
+                const q = between(-.3, r.stretch.x, .3), sx = 1 + .6 * q, sy = q > 0 ? 1 - q : 1 - q / (1 + (q / .15) ** 4) ** .25;
+                const m = measure(r);
+                r.scale = m.scale;
+                // Sotto la tela la goccia vera fa gli stessi movimenti: quando la
+                // lente si posa sfuma e resta lei, senza scatti.
+                blob.style.transform = `translateX(${x - r.base.center}px) scale(${width / r.base.width * sx}, ${height / r.height * sy})`;
+                blob.style.opacity = rest;
+                const near = part < .5 ? i : i + 1;
+                buttons.forEach((b, n) => b.classList.toggle('near', lift < .1 && n === near));
+                const g = 1 + BAR_GROW * r.grow.x;
+                glass.style.scale = g;
+                glass.style.translate = `0 ${m.height * (g - 1) / 2}px`;
+                r.shown = r.grow.x;
+                glass.style.setProperty('--tab-glow', glow.toFixed(3));
+                glass.style.setProperty('--tab-finger', `${((r.finger.x - m.x) / m.scale + glass.offsetWidth / 2).toFixed(1)}px`);
+                const alpha = between(0, lift / .1, 1);
+                if (alpha < .01) {
+                    canvas.style.visibility = 'hidden';
+                    return;
+                }
+                // Mentre una sezione si apre la foto si rifà di continuo, un
+                // fotogramma sì e uno no.
+                r.odd = !r.odd;
+                if (r.stale || !r.photo || (r.odd && r.now < r.until)) { r.stale = false; photograph(r, m); }
+                const { left, top, w, h, frame, dpr } = r.photo, cx = m.x - left, cy = m.y - top, s = m.scale;
+                const place = v => cx + (v + glass.clientLeft - glass.offsetWidth / 2) * s * g;
+                renderer.draw({
+                    uSize: [w, h], uDpr: [dpr], uStretch: [sx, sy], uScale: [s * g], uUnit: [r.unit * s * g], uAlpha: [alpha],
+                    uBar: [cx, cy, m.width / 2 * g, m.height / 2 * g], uFrame: [frame],
+                    uLens: [place(x), cy, width / 2 * s * g, height / 2 * s * g],
+                    uTab: [tabs.flatMap(t => [place(t.center), cy, t.center + glass.clientLeft, glass.offsetHeight / 2])], uIconSize: [glass.offsetWidth, glass.offsetHeight],
+                    uFinger: [r.finger.x - left, cy], uLift: [lift], uRest: [rest], uGlow: [glow], uIconScale: [s * g * (1 + ICON_GROW * lift)],
+                });
+                canvas.style.visibility = 'visible';
+            };
+
+            const finish = () => {
+                if (!run) return;
+                cancelAnimationFrame(run.frame);
+                run = null;
+                canvas.style.visibility = 'hidden';
+                blob.style.transition = 'none';
+                blob.style.transform = blob.style.opacity = glass.style.scale = glass.style.translate = '';
+                ['--tab-glow', '--tab-finger'].forEach(name => glass.style.removeProperty(name));
+                buttons.forEach(b => b.classList.remove('near'));
+                glass.classList.remove('lens');
+                updateTabBar();
+                void blob.offsetWidth;
+                blob.style.transition = '';
+            };
+            const tick = now => {
+                const r = run;
+                r.frame = requestAnimationFrame(tick);
+                // Un fotogramma lungo (la sezione che si apre) la fa riprendere
+                // da dov'era, non saltare avanti.
+                const dt = between(0, (now - r.now) / 1000, .034);
+                r.now = now;
+                try {
+                    const done = dt > 0 && step(r, dt);
+                    show(r);
+                    if (done || renderer.lost()) finish();
+                } catch (err) {
+                    // Meglio la goccia di sempre che una lente rimasta a metà.
+                    console.error('Lente della barra:', err);
+                    broken = true;
+                    finish();
+                }
+            };
+            // La pagina sotto è cambiata (scorrimento), o sta per cambiare per
+            // `ms` millisecondi (sezione che si apre).
+            const refresh = (ms = 0) => { if (run) Object.assign(run, { stale: true, until: Math.max(run.until, performance.now() + ms) }); };
+            window.addEventListener('scroll', () => refresh(), { passive: true });
+            // Telefono ruotato o finestra allargata: la barra cambia forma. Se
+            // cambia solo l'altezza è la barra degli indirizzi di Safari.
+            window.addEventListener('resize', () => { if (run && window.innerWidth !== run.viewport) finish(); else refresh(300); });
+            // Tutto pronto prima del primo tocco, a pagina già aperta. La prima
+            // fotografia e i caratteri mai usati costano 10-20 ms, un fotogramma
+            // perso proprio alla presa: si fa adesso una prova, che nessuno vede.
+            const warmUp = () => {
+                if (run || broken || calm.some(q => q.matches) || !glass.offsetWidth) return;
+                if (!prepare()) { setTimeout(warmUp, 100); return; }
+                photograph({ shown: 0 }, measure({ shown: 0 }));
+                renderer.draw({ uAlpha: [0] });
+                setTimeout(() => {
+                    if (!run) paintPage(pen(), { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight }, [bar, canvas]).visit(document.body);
+                }, 50);
+            };
+            window.addEventListener('load', () => setTimeout(warmUp, 1500));
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) finish(); else if (renderer?.lost()) setTimeout(warmUp, 400);
+            });
+
+            return {
+                refresh,
+                // Dito o mouse su una sezione: la lente si solleva, e se non è
+                // quella aperta ci vola sopra. false = lente non disponibile.
+                press(btn, x) {
+                    if (calm.some(q => q.matches) || !btn.offsetWidth) return false;
+                    if (!prepare()) { setTimeout(warmUp, 100); return false; }
+                    if (!run) {
+                        const tabs = buttons.map(b => ({ center: b.offsetLeft + b.offsetWidth / 2, width: b.offsetWidth }));
+                        const base = tabs[Math.max(0, buttons.findIndex(b => b.dataset.mode === siteMode))];
+                        const at = v => ({ x: v, v: 0 });
+                        run = { tabs, base, height: blob.offsetHeight, unit: blob.offsetHeight / 54, swell: glass.clientTop + blob.offsetTop + PAST * blob.offsetHeight / 54, now: performance.now(), clock: 0, trail: [[0, 0]], speed: 0, shown: 0, scale: 1, stale: true, until: 0, viewport: window.innerWidth,
+                            x: at(base.center), lift: at(0), rest: at(1), grow: at(0), glow: at(0), stretch: at(0), finger: at(x) };
+                        glass.classList.add('lens');
+                        buttons.forEach(b => b.classList.toggle('near', b.dataset.mode === siteMode));
+                        run.frame = requestAnimationFrame(tick);
+                    }
+                    const to = buttons.indexOf(btn);
+                    Object.assign(run, { to, shift: 0, held: true, at: x, since: performance.now(), flying: Math.abs(run.tabs[to].center - run.x.x) > 1 });
+                    return true;
+                },
+                // Il dito e quanta strada ha fatto dal punto della presa.
+                move(x, dx) {
+                    if (!run) return;
+                    run.at = x;
+                    run.shift = dx / run.scale;
+                    if (Math.abs(dx) > 3) run.flying = false;
+                },
+                release(to) {
+                    if (!run) return;
+                    Object.assign(run, { to, shift: 0, held: false });
+                },
+            };
+        })();
         // La goccia si può anche trascinare da una sezione all'altra (dal
-        // 2026-12-27), come nei selettori di iOS: si afferra quella attiva,
-        // segue il dito o il mouse e al rilascio apre la sezione più vicina,
-        // o quella accanto con un colpetto veloce. Il tocco su una sezione
-        // funziona come prima. Dita con gli eventi touch, mouse con i pointer
-        // event: stesso motivo e stesso metodo della tendina delle notifiche.
+        // 2026-12-27), come nelle barre di iOS: segue il dito o il mouse e al
+        // rilascio apre la sezione più vicina, o quella accanto con un colpetto
+        // veloce. Con la lente (tabLens) si parte da qualunque sezione, perché
+        // ci vola sopra appena la si tocca, e anche il tocco semplice passa da
+        // qui; senza, si afferra solo la goccia e per il resto c'è il clic.
+        // Dita con gli eventi touch, mouse con i pointer event: stesso motivo
+        // e stesso metodo della tendina delle notifiche.
         (() => {
             const glass = document.querySelector('#tabBar .tab-bar-glass');
             if (!glass) return;
             const blob = glass.querySelector('.tab-bar-blob');
+            const sections = [...glass.querySelectorAll('button[data-mode]')];
+            const current = () => sections.findIndex(btn => btn.dataset.mode === siteMode);
             const START_PX = 6;
             let tabDrag = null, justDragged = false;
             const grab = (target, x, y) => {
                 justDragged = false;
-                const btn = target.closest('button[data-mode]');
-                tabDrag = btn && btn.dataset.mode === siteMode ? { x, y, t: performance.now(), active: false } : null;
+                const from = sections.indexOf(target.closest('button[data-mode]'));
+                const lens = from >= 0 && tabLens.press(sections[from], x);
+                tabDrag = lens || (from >= 0 && from === current()) ? { x, y, t: performance.now(), from, near: from, lens, active: false } : null;
             };
             // true se la goccia è in mano (gesto da non passare alla pagina).
             const drag = (x, y, touch) => {
@@ -3859,16 +4498,18 @@
                 const dx = x - d.x, dy = y - d.y;
                 if (!d.active) {
                     // Dito in verticale: è uno scorrimento della pagina.
-                    if (touch && Math.abs(dy) > START_PX && Math.abs(dy) >= Math.abs(dx)) { tabDrag = null; return false; }
+                    if (touch && Math.abs(dy) > START_PX && Math.abs(dy) >= Math.abs(dx)) { drop(true); return false; }
+                    // Mouse uscito dalla barra senza trascinare: ci ha ripensato.
+                    if (!touch && Math.abs(dy) > 40 && Math.abs(dx) < START_PX) { drop(true); return false; }
+                    if (d.lens) tabLens.move(x, dx);
                     if (Math.abs(dx) < START_PX || (touch && Math.abs(dx) < Math.abs(dy))) return false;
                     d.active = true;
                     // Si parte dal punto della presa, non da dove arriva la
                     // prima mossa: con un gesto veloce è già lontana, e la
                     // goccia resterebbe indietro rispetto al dito.
                     d.trail = [{ t: d.t, x: d.x }];
-                    d.x += Math.sign(dx) * START_PX;
-                    d.stops = [...glass.querySelectorAll('button[data-mode]')].map(btn => ({ btn, width: btn.offsetWidth, center: btn.offsetLeft + btn.offsetWidth / 2 }));
-                    d.from = d.near = d.stops.findIndex(s => s.btn.dataset.mode === siteMode);
+                    if (!d.lens) d.x += Math.sign(dx) * START_PX;
+                    d.stops = sections.map(btn => ({ width: btn.offsetWidth, center: btn.offsetLeft + btn.offsetWidth / 2 }));
                     // Barra rimpicciolita dallo scorrimento: il dito fa più
                     // strada della goccia, misurata a grandezza piena.
                     d.scale = glass.getBoundingClientRect().width / glass.offsetWidth;
@@ -3876,16 +4517,19 @@
                 }
                 const { stops } = d;
                 const center = Math.min(stops[stops.length - 1].center, Math.max(stops[0].center, stops[d.from].center + (x - d.x) / d.scale));
-                // Tra una sezione e l'altra la larghezza passa gradualmente
-                // da quella dell'una a quella dell'altra.
                 let i = 0;
                 while (i < stops.length - 2 && stops[i + 1].center <= center) i++;
                 const part = (center - stops[i].center) / (stops[i + 1].center - stops[i].center);
-                const width = stops[i].width + (stops[i + 1].width - stops[i].width) * part;
-                blob.style.left = `${center - width / 2}px`;
-                blob.style.width = `${width}px`;
                 d.near = part < .5 ? i : i + 1;
-                stops.forEach((s, n) => s.btn.classList.toggle('near', n === d.near));
+                if (d.lens) tabLens.move(x, x - d.x);
+                else {
+                    // Tra una sezione e l'altra la larghezza passa gradualmente
+                    // da quella dell'una a quella dell'altra.
+                    const width = stops[i].width + (stops[i + 1].width - stops[i].width) * part;
+                    blob.style.left = `${center - width / 2}px`;
+                    blob.style.width = `${width}px`;
+                    sections.forEach((btn, n) => btn.classList.toggle('near', n === d.near));
+                }
                 const now = performance.now();
                 d.trail = [...d.trail.filter(p => now - p.t < 100), { t: now, x }];
                 return true;
@@ -3893,21 +4537,25 @@
             const drop = cancelled => {
                 const d = tabDrag;
                 tabDrag = null;
-                if (!d?.active) return false;
+                if (!d || !(d.active || d.lens)) return false;
                 glass.classList.remove('dragging');
-                d.stops.forEach(s => s.btn.classList.remove('near'));
+                if (!d.lens) sections.forEach(btn => btn.classList.remove('near'));
                 // Il clic che segue il rilascio non deve riaprire la sezione
                 // da cui si è partiti.
                 justDragged = true;
                 setTimeout(() => { justDragged = false; }, 60);
-                let to = cancelled ? d.from : d.near;
-                const now = performance.now(), first = d.trail.find(p => now - p.t < 100), last = d.trail[d.trail.length - 1];
-                const speed = first ? (last.x - first.x) / Math.max(1, now - first.t) : 0;
-                if (!cancelled && to === d.from && Math.abs(last.x - d.x) > 20 && Math.abs(speed) > .4) {
-                    to = Math.min(d.stops.length - 1, Math.max(0, to + Math.sign(speed)));
+                let to = cancelled ? current() : d.near;
+                if (!cancelled && d.active && to === d.from) {
+                    const now = performance.now(), first = d.trail.find(p => now - p.t < 100), last = d.trail[d.trail.length - 1];
+                    const speed = first ? (last.x - first.x) / Math.max(1, now - first.t) : 0;
+                    if (Math.abs(last.x - d.x) > 20 && Math.abs(speed) > .4) to = Math.min(sections.length - 1, Math.max(0, to + Math.sign(speed)));
                 }
-                const mode = d.stops[to].btn.dataset.mode;
-                if (mode !== siteMode) setSiteMode(mode); else updateTabBar();
+                if (d.lens) tabLens.release(to);
+                // Il tocco semplice vale come il clic, anche sulla sezione già
+                // aperta; tornare al punto di partenza no.
+                const { mode } = sections[to].dataset;
+                if (mode !== siteMode || !(d.active || cancelled)) setSiteMode(mode); else updateTabBar();
+                tabLens.refresh(280);
                 return true;
             };
             glass.addEventListener('touchstart', ev => {
@@ -3921,7 +4569,7 @@
             glass.addEventListener('touchend', ev => { if (drop(false) && ev.cancelable) ev.preventDefault(); });
             glass.addEventListener('touchcancel', () => drop(true));
             glass.addEventListener('pointerdown', ev => {
-                if (ev.pointerType === 'mouse' && ev.button === 0) grab(ev.target, ev.clientX, ev.clientY);
+                if (ev.pointerType === 'mouse' && ev.button === 0 && !ev.ctrlKey) grab(ev.target, ev.clientX, ev.clientY);
             });
             // Su tutta la pagina: con un movimento veloce il mouse può essere
             // fuori dalla barra già alla prima mossa.
