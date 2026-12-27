@@ -99,17 +99,19 @@ jobs:
     uses: ./.github/workflows/notify-gp.yml
     secrets: inherit
 
-  # Con un timer parte a tempo scaduto, dopo un aggiornamento subito.
+  # Con un timer parte a tempo scaduto, dopo un aggiornamento subito. Se il
+  # giro è fallito prima di decidere (macchina mai partita, errore) riprova dopo
+  # 5 minuti con la stessa memoria, così la catena non si interrompe.
   rilancia:
     name: Prossimo giro
     needs: [piano, notifica]
-    if: ${{ !cancelled() && needs.piano.outputs.stato != '' }}
+    if: ${{ !cancelled() && (needs.piano.outputs.stato != '' || needs.piano.result != 'success' && inputs.stato != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # deployment: false = il timer vale lo stesso, ma l'attesa non compare tra
     # le pubblicazioni (Deployments) del repository.
     environment:
-      name: ${{ needs.piano.outputs.timer }}
+      name: ${{ needs.piano.outputs.stato == '' && 'attesa-5-minuti' || needs.piano.outputs.timer }}
       deployment: false
     permissions:
       actions: write   # per rilanciare questo stesso workflow
@@ -121,7 +123,17 @@ jobs:
           SCADE: ${{ needs.piano.outputs.scade }}
           PROVA: ${{ inputs.prova }}
           STATO: ${{ needs.piano.outputs.stato }}
+          STATO_PRIMA: ${{ inputs.stato }}
         run: |
+          if [ -z "$STATO" ]; then
+            errori=$(jq -r '.errori // 0' <<< "$STATO_PRIMA")
+            if [ "$errori" -ge 6 ]; then
+              echo "::error::Sette giri falliti di fila: l'orologio si ferma e riparte con uno dei suoi orari."
+              exit 1
+            fi
+            echo "::warning::Giro fallito: l'orologio riprova (tentativo $((errori + 1)) di 6)."
+            STATO=$(jq -c --argjson giro "$GITHUB_RUN_ID" --argjson n "$((errori + 1))" '.da = $giro | .errori = $n' <<< "$STATO_PRIMA")
+          fi
           # Un ambiente cancellato GitHub lo ricrea senza attesa: l'orologio si
           # rilancerebbe a raffica.
           if [ -n "$TIMER" ] && [ "$(date +%s)" -lt "$((SCADE - 60))" ]; then
