@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>F1 Pole Position Tracker Completo (2021-2026)</title>
+    <title>F1 Pole Tracker</title>
 
     <!-- PWA: installabile su home screen (iOS/Android) come app a schermo
          intero, con icona e nome propri - vedi manifest.json e sw.js. -->
@@ -2753,14 +2753,6 @@
             }
 
             poleData = [...baseData];
-
-            // Anni nel titolo della scheda del browser presi dai dati (prima
-            // "2026" scritto a mano): l'ultimo anno si aggiorna da solo.
-            const years = poleData.map(d => d.year).filter(Number.isFinite);
-            if (years.length) {
-                const span = `${Math.min(...years)}-${Math.max(...years)}`;
-                document.title = `F1 Pole Position Tracker Completo (${span})`;
-            }
 
             // Badge di stato (8 file): non si aspetta, la pagina compare
             // prima e il badge si completa da solo ("Verifica stato API..."
