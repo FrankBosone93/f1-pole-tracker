@@ -15,10 +15,10 @@
 // fissi degli altri workflow restano come riserva.
 //
 // All'appuntamento controlla su OpenF1 che la sessione sia davvero finita e
-// che i risultati siano usciti, altrimenti ricontrolla ogni 5 minuti
-// (Interlagos 2026: qualifica finita 87 minuti dopo l'orario previsto). Dopo
-// un lancio guarda i file del sito: se manca ancora qualcosa rilancia, sempre
-// più di rado.
+// che i risultati siano usciti, altrimenti ricontrolla ogni 5 minuti: con le
+// bandiere rosse o la pioggia si può finire molto dopo (Interlagos 2026,
+// qualifica: 87 minuti oltre l'orario previsto). Dopo un lancio guarda i file
+// del sito: se manca ancora qualcosa rilancia, sempre più di rado.
 //
 // Uso (workflow): node scripts/session-clock.js
 //   STATO = memoria dell'orologio tra un giro e l'altro (JSON, la scrive lui)
@@ -51,9 +51,6 @@ const MARGIN_MINUTES = 3;
 const AFTER_END_MINUTES = 31;
 // Una sessione conta come finita dopo questi minuti dal segnale di OpenF1.
 const SETTLE_MINUTES = 10;
-// Finché OpenF1 non dà il via libera si ricontrolla ogni 5 minuti; dopo due
-// ore si lancia comunque (per qualifica e gara c'è il ripiego di Jolpica).
-const CHECK_MINUTES = 5, FORCE_AFTER_MINUTES = 120;
 // Minuti tra un lancio e il successivo finché manca qualcosa (poi l'ultimo).
 const RETRY_MINUTES = [8, 8, 10, 15, 30, 30, 60];
 // Più lontano di così l'orologio si ferma: riparte con uno dei suoi orari.
@@ -155,7 +152,9 @@ async function sessionState(a) {
         // Programma cambiato: l'aggiornamento riscrive gli orari in calendar.json.
         if (!s) return { ready: true, why: 'non è più nel programma, aggiorno il calendario' };
         if (Date.parse(s.date_end) > Date.now()) return { ready: true, why: `spostata (nuova fine ${s.date_end}), aggiorno il calendario` };
-        // In qualifica il segnale di fine c'è dopo ogni fase: vale quello della terza.
+        // Fine vera: "SESSION FINISHED". Una bandiera rossa è un altro segnale
+        // ("SESSION ABORTED"), quindi durante un'interruzione si aspetta. In
+        // qualifica la fine c'è dopo ogni fase: vale quella della terza.
         const end = (await get(`race_control?session_key=${s.session_key}`))
             .filter(m => m.message === 'SESSION FINISHED' && (!name.includes('Qualifying') || m.qualifying_phase === 3))
             .map(m => Date.parse(m.date)).sort((x, y) => x - y).pop();
@@ -168,10 +167,15 @@ async function sessionState(a) {
     }
 }
 
-// Dopo il controllo: si lancia l'aggiornamento o si ricontrolla più tardi.
+// Dopo il controllo: si lancia l'aggiornamento o si ricontrolla. Finché OpenF1
+// non dà il via libera si ricontrolla ogni 5 minuti per tre ore, poi ogni 30;
+// intanto dopo due ore, e poi una volta l'ora, si lancia comunque (per
+// qualifica e gara c'è il ripiego di Jolpica).
 function decide(session, ready, now, memo) {
-    if (!ready && now - session.at < FORCE_AFTER_MINUTES * MINUTE) return waitFor(session, now + CHECK_MINUTES * MINUTE, now, 0);
-    return { action: 'update', session, memo: { id: session.id, n: memo?.id === session.id ? memo.n + 1 : 1, at: now } };
+    const last = memo?.id === session.id ? memo : null; // ultimo lancio per questa sessione
+    const forceAt = last ? last.at + HOUR : session.at + 2 * HOUR;
+    if (!ready && now < forceAt) return waitFor(session, now + (now - session.at < 3 * HOUR ? 5 : 30) * MINUTE, now, 0);
+    return { action: 'update', session, memo: { id: session.id, n: (last?.n || 0) + 1, at: now } };
 }
 
 // --- Un solo orologio alla volta --------------------------------------------------
