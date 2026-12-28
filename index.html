@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=c9999b684d">
+    <link rel="stylesheet" href="styles.css?v=7ec50fbe2c">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -6093,6 +6093,7 @@ void main() {
         }
 
         // Stessa finestra dei pannelli: in alto, compare e sparisce sfumando.
+        // Se non ci sta (telefono in orizzontale) scorre dentro lo schermo.
         // Se ne sostituisce una già aperta compare senza dissolvenza (lo
         // sfondo c'era già).
         function showPushDialog(title, html) {
@@ -6102,7 +6103,7 @@ void main() {
             el.id = 'pushDialog';
             el.className = 'fixed inset-0 z-50 bg-black/70 flex items-start justify-center px-4 pb-4 pt-[8vh]';
             el.innerHTML = `
-                <div class="bg-[#1C1C1E] border border-gray-700 rounded-xl p-4 w-full max-w-md text-sm text-gray-300 space-y-3">
+                <div class="bg-[#1C1C1E] border border-gray-700 rounded-xl p-4 w-full max-w-md max-h-full overflow-y-auto overscroll-contain text-sm text-gray-300 space-y-3">
                     <div class="font-semibold text-white">${title}</div>
                     ${html}
                     <div class="text-right"><button type="button" data-close class="bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-lg py-1.5 px-4">Chiudi</button></div>
@@ -6127,7 +6128,13 @@ void main() {
             if (!pushSupported) {
                 showPushDialog('Notifiche', isIOS && !standalone
                     ? `<p>Su iPhone le notifiche funzionano solo con il sito aggiunto alla schermata Home:</p>
-                       <p>apri il sito in <b>Safari</b> → tocca <b>Condividi</b> → <b>Aggiungi alla schermata Home</b>, poi apri l'app dalla Home e tocca di nuovo la <b>campanella</b> in alto.</p>
+                       <ol class="list-decimal pl-5 space-y-1.5">
+                           <li>Apri il sito in <b>Safari</b></li>
+                           <li>Tocca <b>Condividi</b></li>
+                           <li>Scegli <b>Aggiungi alla schermata Home</b></li>
+                           <li>Controlla che <b>Apri come app web</b> sia attivo e tocca <b>Aggiungi</b></li>
+                           <li>Apri l'app dalla Home e tocca di nuovo la <b>campanella</b> in alto</li>
+                       </ol>
                        <p class="text-xs text-gray-500">Serve iOS 16.4 o successivo.</p>`
                     // Per esempio il browser interno di Instagram o Telegram.
                     : isAndroid ? `<p>Questo browser non supporta le notifiche: apri il sito in <b>Chrome</b> e tocca di nuovo la <b>campanella</b> in alto.</p>`
