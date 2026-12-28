@@ -74,15 +74,19 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SERVICE_TOKEN: ${{ secrets.PUSH_SERVICE_TOKEN }}
           WEBPUSH_SUBSCRIPTIONS: ${{ secrets.WEBPUSH_SUBSCRIPTIONS }}
         run: node scripts/notify-pole.js
 
       - name: Controlla i dati dell'ultimo GP e invia la notifica
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          # Notifiche alla web app sulla schermata Home (Web Push): chiave
-          # privata VAPID e iscrizioni copiate dal tasto 🔔 Notifiche del sito.
+          # Notifiche alla web app (Web Push): chiave privata VAPID e token per
+          # leggere le iscrizioni dal servizio su Cloudflare
+          # (scripts/lib/push-service.js). WEBPUSH_SUBSCRIPTIONS è il vecchio
+          # elenco, usato solo se il token manca.
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SERVICE_TOKEN: ${{ secrets.PUSH_SERVICE_TOKEN }}
           WEBPUSH_SUBSCRIPTIONS: ${{ secrets.WEBPUSH_SUBSCRIPTIONS }}
         run: node scripts/notify-gp.js
 
@@ -96,6 +100,7 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SERVICE_TOKEN: ${{ secrets.PUSH_SERVICE_TOKEN }}
           WEBPUSH_SUBSCRIPTIONS: ${{ secrets.WEBPUSH_SUBSCRIPTIONS }}
         run: node scripts/notify-season.js
 
@@ -107,6 +112,7 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SERVICE_TOKEN: ${{ secrets.PUSH_SERVICE_TOKEN }}
           WEBPUSH_SUBSCRIPTIONS: ${{ secrets.WEBPUSH_SUBSCRIPTIONS }}
         run: node scripts/notify-tests.js
 

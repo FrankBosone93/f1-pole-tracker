@@ -49,8 +49,18 @@ function encrypt(plaintext, keys, { asPrivate, salt } = {}) {
     return Buffer.concat([header, asPublic, body]);
 }
 
-// Token VAPID (JWT ES256) per il servizio push dell'iscrizione.
+// Token VAPID (JWT ES256) per il servizio push dell'iscrizione. Uno per
+// servizio in tutto il giro di invii: Apple chiede di non rinnovarlo più di
+// una volta l'ora.
+const authorizations = new Map();
+
 function vapidAuthorization(endpoint, privateKeyB64u) {
+    const { origin } = new URL(endpoint);
+    if (!authorizations.has(origin)) authorizations.set(origin, signVapid(origin, privateKeyB64u));
+    return authorizations.get(origin);
+}
+
+function signVapid(origin, privateKeyB64u) {
     const pub = fromB64u(VAPID_PUBLIC_KEY);
     const key = crypto.createPrivateKey({
         format: 'jwk',
@@ -58,7 +68,7 @@ function vapidAuthorization(endpoint, privateKeyB64u) {
     });
     const enc = obj => Buffer.from(JSON.stringify(obj)).toString('base64url');
     const unsigned = `${enc({ typ: 'JWT', alg: 'ES256' })}.${enc({
-        aud: new URL(endpoint).origin,
+        aud: origin,
         exp: Math.floor(Date.now() / 1000) + 12 * 3600,
         sub: VAPID_SUBJECT,
     })}`;
@@ -80,6 +90,7 @@ async function sendWebPush(subscription, payload, privateKeyB64u) {
             Urgency: 'normal',
         },
         body: encrypt(JSON.stringify(payload), subscription.keys),
+        signal: AbortSignal.timeout(20000),
     });
     return { status: res.status, text: res.ok ? '' : await res.text().catch(() => '') };
 }

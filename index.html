@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=32c0d6335f">
+    <link rel="stylesheet" href="styles.css?v=c9999b684d">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -1102,25 +1102,15 @@
         // tolto). Dispositivo senza notifiche attive (browser che non le
         // supporta, iPhone fuori dalla schermata Home, permesso non dato o
         // negato, nessuna iscrizione): il percorso di attivazione,
-        // enableWebPush. Con l'iscrizione: la tendina delle notifiche
-        // ricevute. Il sito non può sapere se il codice è già stato aggiunto
-        // agli iscritti (segreto su GitHub): per questo la tendina vuota
-        // offre di mostrare di nuovo il codice.
-        // Il permesso si controlla prima di qualsiasi attesa: iOS accetta la
-        // richiesta solo come risposta diretta al tocco.
+        // enableWebPush. Con l'iscrizione: la tendina delle notifiche ricevute.
         async function onInboxButton() {
             // Senza notifiche attive il pallino fa da invito a iscriversi
             // (dal 2026-12-12): il tocco che apre l'attivazione lo spegne
             // come l'apertura della tendina, e torna solo con una notifica
-            // nuova. markInboxSeen è sincrono: il permesso si chiede ancora
-            // dentro il tocco (iOS).
+            // nuova.
             const invite = () => { markInboxSeen(); return enableWebPush(); };
-            const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-            if (!supported || Notification.permission !== 'granted') return invite();
-            try {
-                const reg = await navigator.serviceWorker.getRegistration();
-                if (!reg || !await reg.pushManager.getSubscription()) return invite();
-            } catch (err) { return invite(); }
+            if (!pushSupported || Notification.permission !== 'granted') return invite();
+            try { if (!await currentPushSubscription()) return invite(); } catch (err) { return invite(); }
             openInbox();
         }
 
@@ -1156,6 +1146,7 @@
                         </div>
                     </div>
                     <div data-list class="inbox-list overflow-y-auto overscroll-contain"></div>
+                    <button type="button" data-off class="mt-1 -mb-2 py-3 text-xs text-gray-500 hover:text-gray-300 cursor-pointer">Disattiva le notifiche su questo dispositivo</button>
                 </div>`;
             document.body.appendChild(el);
             lockPageScroll();
@@ -1264,6 +1255,11 @@
                     el.querySelector('[data-list]').innerHTML = INBOX_EMPTY_HTML;
                     el.querySelector('[data-clear]').classList.add('hidden');
                     return;
+                }
+                if (ev.target.closest('[data-off]')) {
+                    if (!confirm('Disattivare le notifiche su questo dispositivo?')) return;
+                    await disableWebPush().then(() => showToast('Notifiche disattivate'), () => showToast('Disattivazione non riuscita, riprova'));
+                    return close();
                 }
                 // Tocco su una notifica (dal 2026-12-12, su richiesta; dall'11
                 // al 12 non faceva nulla): porta dove porta la notifica sul
@@ -6022,13 +6018,79 @@ void main() {
         });
 
         // --- NOTIFICHE PUSH DELLA WEB APP -----------------------------------
-        // Il sito è statico: non può salvare da solo l'iscrizione del
-        // telefono. "Notifiche" chiede il permesso, crea l'iscrizione e ne
-        // mostra il codice da copiare, che va salvato nel segreto
-        // WEBPUSH_SUBSCRIPTIONS del repository; da lì l'automazione del
-        // lunedì (scripts/notify-gp.js) invia la notifica anche qui, oltre
-        // che su ntfy. Stessa chiave pubblica di scripts/lib/webpush.js.
+        // Dal 2026-12-28 chi attiva le notifiche si iscrive da solo:
+        // l'iscrizione creata dal browser va al servizio su Cloudflare
+        // (push-service/worker.mjs), che la salva e manda il benvenuto; da lì
+        // la leggono le automazioni. Prima il sito mostrava un codice da
+        // copiare, che andava aggiunto a mano a un segreto di GitHub. Stessa
+        // chiave pubblica di scripts/lib/webpush.js e stesso indirizzo di
+        // scripts/lib/push-service.js.
         const VAPID_PUBLIC_KEY = 'BG3V2TNhsjePVjINPgQXt_xqW18B-FQYYmX1wOqAMi-NJRvayErTAd36gB_PgL2IDjhPrvV5zVLM_jFVAAV09tA';
+        const PUSH_SERVICE_URL = 'https://notifiche.poletracker.workers.dev';
+        const pushSupported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+
+        // Questo dispositivo: l'indirizzo push salvato dal servizio, quando
+        // l'ha confermato l'ultima volta e off = disattivate da qui.
+        const PUSH_DEVICE_KEY = 'pushDevice';
+        function pushDevice() { try { return JSON.parse(localStorage.getItem(PUSH_DEVICE_KEY)) || {}; } catch (e) { return {}; } }
+        function savePushDevice(device) { try { localStorage.setItem(PUSH_DEVICE_KEY, JSON.stringify(device)); } catch (e) {} }
+
+        function callPushService(path, body) {
+            return fetch(PUSH_SERVICE_URL + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) });
+        }
+
+        async function currentPushSubscription() {
+            const reg = await navigator.serviceWorker.getRegistration();
+            return await reg?.pushManager.getSubscription() || null;
+        }
+
+        // Iscrizione del browser (quella che c'è, o una nuova) e poi del
+        // servizio. activate = l'ha appena chiesta l'utente: riceve la
+        // notifica di benvenuto.
+        async function registerPush(activate = false) {
+            const noWorker = new Promise((_, reject) => setTimeout(reject, 10000, new Error('service worker non pronto')));
+            const { pushManager } = await Promise.race([navigator.serviceWorker.ready, noWorker]);
+            const key = Uint8Array.from(atob(VAPID_PUBLIC_KEY.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+            let name = '';
+            try { name = localStorage.getItem('pushName') || ''; } catch (e) {}
+            for (let attempt = 1; ; attempt++) {
+                const subscription = await pushManager.getSubscription() || await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+                const res = await callPushService('/subscribe', { subscription, name, previous: pushDevice().endpoint, activate });
+                if (res.ok) { savePushDevice({ endpoint: subscription.endpoint, at: Date.now() }); return; }
+                // 410 = scaduta: se ne chiede un'altra al browser, una volta.
+                if (res.status !== 410 || attempt > 1) throw new Error(`HTTP ${res.status}`);
+                await subscription.unsubscribe();
+            }
+        }
+
+        // All'apertura del sito e al ritorno in primo piano, una volta al
+        // giorno: se il browser ha cambiato o perso l'iscrizione di questo
+        // dispositivo (iOS può farlo) si rinnova da sola. Prima si scopriva
+        // solo dai log, e andava riattivata a mano.
+        let pushBusy = false;
+        async function syncPush() {
+            if (!pushSupported || Notification.permission !== 'granted' || pushBusy) return;
+            const device = pushDevice();
+            if (device.off) return;
+            pushBusy = true;
+            try {
+                const endpoint = (await currentPushSubscription())?.endpoint;
+                const confirmed = endpoint === device.endpoint && Date.now() - device.at < 24 * 3600 * 1000;
+                if ((endpoint || device.endpoint) && !confirmed) await registerPush();
+            } catch (err) { console.warn('Iscrizione alle notifiche non controllata:', err); }
+            pushBusy = false;
+        }
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) syncPush(); });
+
+        // Dalla tendina della campanella. Se il servizio non risponde, la
+        // cancella al primo invio andato a vuoto.
+        async function disableWebPush() {
+            const subscription = await currentPushSubscription();
+            if (!subscription) return;
+            savePushDevice({ endpoint: subscription.endpoint, off: true });
+            callPushService('/unsubscribe', { endpoint: subscription.endpoint }).catch(() => {});
+            await subscription.unsubscribe();
+        }
 
         // Stessa finestra dei pannelli: in alto, compare e sparisce sfumando.
         // Se ne sostituisce una già aperta compare senza dissolvenza (lo
@@ -6060,22 +6122,21 @@ void main() {
 
         async function enableWebPush() {
             const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isAndroid = /Android/i.test(navigator.userAgent);
             const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-            if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+            if (!pushSupported) {
                 showPushDialog('Notifiche', isIOS && !standalone
                     ? `<p>Su iPhone le notifiche funzionano solo con il sito aggiunto alla schermata Home:</p>
                        <p>apri il sito in <b>Safari</b> → tocca <b>Condividi</b> → <b>Aggiungi alla schermata Home</b>, poi apri l'app dalla Home e tocca di nuovo la <b>campanella</b> in alto.</p>
                        <p class="text-xs text-gray-500">Serve iOS 16.4 o successivo.</p>`
+                    // Per esempio il browser interno di Instagram o Telegram.
+                    : isAndroid ? `<p>Questo browser non supporta le notifiche: apri il sito in <b>Chrome</b> e tocca di nuovo la <b>campanella</b> in alto.</p>`
                     : `<p>Questo browser non supporta le notifiche push.</p>`);
                 return;
             }
-            // Richiesta del permesso subito, dentro il tocco: iOS la accetta
-            // solo come risposta diretta a un gesto dell'utente.
-            const permission = await Notification.requestPermission();
-            if (permission !== 'granted') {
+            const explainDenied = () => {
                 // Percorso per riattivarle diverso per sistema (e, su Android,
                 // tra app installata e sito aperto in Chrome).
-                const isAndroid = /Android/i.test(navigator.userAgent);
                 const how = isIOS
                     ? `<b>Impostazioni</b> → <b>Notifiche</b> → <b>F1 Pole Tracker</b> → attiva <b>Consenti notifiche</b>`
                     : isAndroid && standalone
@@ -6084,45 +6145,53 @@ void main() {
                             ? `in Chrome tocca l'icona a sinistra dell'indirizzo → <b>Autorizzazioni</b> → <b>Notifiche</b> → <b>Consenti</b>`
                             : `clicca l'icona a sinistra dell'indirizzo del sito → <b>Notifiche</b> → <b>Consenti</b>`;
                 showPushDialog('Notifiche non consentite', `<p>Per attivarle: ${how}, poi tocca di nuovo la campanella in alto.</p>`);
-                return;
-            }
-            try {
-                const reg = await navigator.serviceWorker.ready;
-                const key = Uint8Array.from(atob(VAPID_PUBLIC_KEY.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-                const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-                // Nome di chi si iscrive dentro il codice, così chi lo riceve
-                // sa di chi è (ricordato sul dispositivo per la volta dopo).
-                let savedName = '';
-                try { savedName = localStorage.getItem('pushName') || ''; } catch (e) {}
-                const codeFor = name => JSON.stringify(name ? { name, ...sub.toJSON() } : sub);
-                let code = codeFor(savedName);
-                const dlg = showPushDialog('Ultimo passaggio', `
-                    <p>Notifiche consentite. Scrivi il tuo nome, poi copia il codice e invialo per completare l'attivazione:</p>
-                    <input type="text" data-name maxlength="40" placeholder="Il tuo nome (es. Marco)" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2 text-sm text-white">
-                    <textarea readonly rows="5" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2 text-[11px] font-mono text-gray-300 break-all"></textarea>
-                    <div class="flex gap-2">
-                        <button type="button" data-copy class="flex-1 bg-gray-700 hover:bg-gray-600 text-white rounded-lg py-1.5">Copia</button>
-                        ${navigator.share ? '<button type="button" data-share class="flex-1 bg-gray-700 hover:bg-gray-600 text-white rounded-lg py-1.5">Condividi</button>' : ''}
-                    </div>`);
-                const nameInput = dlg.querySelector('[data-name]');
-                const codeBox = dlg.querySelector('textarea');
-                nameInput.value = savedName;
-                codeBox.value = code;
-                nameInput.addEventListener('input', () => {
-                    const name = nameInput.value.trim();
-                    code = codeFor(name);
-                    codeBox.value = code;
-                    try { localStorage.setItem('pushName', name); } catch (e) {}
-                });
-                dlg.querySelector('[data-copy]').onclick = async () => {
-                    try { await navigator.clipboard.writeText(code); showToast('Codice copiato'); }
-                    catch (e) { const ta = dlg.querySelector('textarea'); ta.select(); document.execCommand('copy'); showToast('Codice copiato'); }
-                };
-                const shareBtn = dlg.querySelector('[data-share]');
-                if (shareBtn) shareBtn.onclick = () => navigator.share({ text: code }).catch(() => {});
-            } catch (err) {
-                showPushDialog('Notifiche', `<p>Attivazione non riuscita: ${escapeHtml(String(err && err.message || err))}</p>`);
-            }
+            };
+            if (Notification.permission === 'denied') return explainDenied();
+            // Il nome si ricorda su questo dispositivo per la volta dopo.
+            let savedName = '';
+            try { savedName = localStorage.getItem('pushName') || ''; } catch (e) {}
+            const dlg = showPushDialog('Attiva le notifiche', `
+                <form class="space-y-3">
+                    <p>Ricevi una notifica dopo la pole del sabato, al termine del GP e quando ci sono novità sul sito.</p>
+                    <input type="text" maxlength="40" autocomplete="given-name" enterkeyhint="go" placeholder="Il tuo nome (facoltativo)" aria-label="Il tuo nome (facoltativo)" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2.5 text-base text-white">
+                    <button type="submit" class="w-full bg-[#E10600] hover:opacity-90 disabled:opacity-60 text-white font-semibold rounded-lg py-2.5 transition-opacity cursor-pointer">Attiva</button>
+                    <p data-error role="alert" class="hidden text-[13px] text-red-400"></p>
+                    <p class="text-xs text-gray-500">Conserviamo solo il codice che serve per inviarle a questo dispositivo e il nome, se lo scrivi. Puoi disattivarle quando vuoi dalla campanella, e li cancelliamo.</p>
+                </form>`);
+            const form = dlg.querySelector('form');
+            const [input, button, error] = [form.querySelector('input'), form.querySelector('button'), form.querySelector('[data-error]')];
+            input.value = savedName;
+            form.onsubmit = async ev => {
+                ev.preventDefault();
+                if (button.disabled) return;
+                try { localStorage.setItem('pushName', input.value.trim()); } catch (e) {}
+                button.disabled = true;
+                button.innerText = 'Attivazione…';
+                error.classList.add('hidden');
+                pushBusy = true;
+                try {
+                    // Subito, dentro il tocco: iOS accetta la richiesta del
+                    // permesso solo come risposta diretta a un gesto.
+                    const permission = await Notification.requestPermission();
+                    if (permission === 'denied') return explainDenied();
+                    if (permission === 'granted') {
+                        await registerPush(true);
+                        if (dlg.isConnected) showPushDialog('Notifiche attive', `<p>Ti sta arrivando quella di benvenuto. Da ora la campanella apre l'elenco delle notifiche.</p>`);
+                        else showToast('Notifiche attive');
+                    }
+                } catch (err) {
+                    // Senza iscrizione la campanella riapre questa finestra, e
+                    // non l'elenco come se le notifiche fossero attive.
+                    await currentPushSubscription().then(sub => sub?.unsubscribe()).catch(() => {});
+                    error.innerText = `Attivazione non riuscita (${err?.message || err}). Controlla la connessione e riprova.`;
+                    error.classList.remove('hidden');
+                    if (!dlg.isConnected) showToast('Attivazione delle notifiche non riuscita');
+                } finally {
+                    pushBusy = false;
+                    button.disabled = false;
+                    button.innerText = 'Attiva';
+                }
+            };
         }
 
         // --- NOVITÀ (changelog.json) ------------------------------------------
@@ -6255,6 +6324,8 @@ void main() {
                 navigator.serviceWorker.register('sw.js').catch(err => {
                     console.warn('Registrazione service worker fallita:', err);
                 });
+                // Con calma, dopo i dati del sito.
+                setTimeout(syncPush, 3000);
             });
             // Tocco di una notifica con la web app già aperta, nei browser in
             // cui sw.js non può cambiare l'indirizzo della pagina: lo manda

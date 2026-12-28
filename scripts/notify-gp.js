@@ -37,8 +37,9 @@
 // Uso:
 //   node scripts/notify-gp.js              (controlla e, se serve, invia)
 //   node scripts/notify-gp.js --dry-run    (mostra il messaggio senza inviarlo)
-//   node scripts/notify-gp.js --test-push  (notifica di prova solo alla web
-//                                           app, senza toccare lo stato)
+//   node scripts/notify-gp.js --test-push  (notifica di prova solo all'iPhone
+//                                           del proprietario, senza toccare lo
+//                                           stato)
 
 const fs = require('fs');
 const path = require('path');
@@ -186,7 +187,7 @@ function buildReport() {
 
 async function main() {
     if (TEST_PUSH) {
-        const r = await sendWebPushAll({ title: '🔔 Notifica di prova', message: 'Le notifiche della web app funzionano.', click: SITE_URL });
+        const r = await sendWebPushAll({ title: '🔔 Notifica di prova', message: 'Le notifiche della web app funzionano.', click: SITE_URL }, { ownerOnly: true });
         if (!r.delivered) throw new Error('nessuna notifica di prova consegnata');
         return;
     }

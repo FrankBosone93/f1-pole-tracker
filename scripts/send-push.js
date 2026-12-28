@@ -2,55 +2,61 @@
 //
 // Invio manuale di una notifica alla web app (Web Push), usato dal Mac di
 // sviluppo per la notifica delle Novità (nuovo changelog) e per le prove.
-// Legge iscrizioni e chiave privata dalla cartella private/ (esclusa da git,
-// vedi private/LEGGIMI.txt).
+// Chiave privata e token del servizio delle iscrizioni stanno nella cartella
+// private/ (esclusa da git, vedi private/LEGGIMI.txt).
 //
 // Uso:
-//   node scripts/send-push.js --to Francesco --title "..." --body "..." [--url "#novita"]
-//   node scripts/send-push.js --all --title "..." --body "..." --url "#novita"
-//   node scripts/send-push.js --all --title "📝 Novità su F1 Pole Tracker" --apple-title "📝 Novità" ...
+//   node scripts/send-push.js --owner --title "..." --body "..." [--url "#novita"]
+//   node scripts/send-push.js --id 4,7 --title "..." --body "..."
+//   node scripts/send-push.js --all --title "📝 Novità su F1 Pole Tracker" --apple-title "📝 Novità" --body "..." --url "#novita"
+//
+// --owner = solo l'iPhone del proprietario; --id = iscritti con quei numeri
+// (node push-service/manage.js list); --all = tutti. Senza uno di questi non
+// invia nulla. I nomi li scrive chi si iscrive, quindi non si usano per
+// scegliere a chi mandare. --url relativo al sito.
 //
 // --apple-title (facoltativo): titolo per iPhone, iPad e Mac (iscrizioni su
 // web.push.apple.com). Apple scrive già sotto la notifica "da F1 Pole", quindi
 // dal 2026-11-11 le Novità lì si chiamano solo "📝 Novità"; gli altri
 // dispositivi (Android, Chrome) ricevono --title.
-//
-// --to accetta uno o più nomi separati da virgola (campo "name" delle
-// iscrizioni); senza --to né --all non invia nulla. --url relativo al sito.
 
 const fs = require('fs');
 const path = require('path');
+const { sendWebPushAll, webPushSubscriptions } = require('./lib/notify-channels');
 const { logNotification } = require('./lib/notify-log');
-const { sendWebPush } = require('./lib/webpush');
 
-const ROOT = path.join(__dirname, '..');
 const SITE_URL = 'https://frankbosone93.github.io/f1-pole-tracker/';
 
 function arg(name) {
     const i = process.argv.indexOf(`--${name}`);
     return i > -1 ? process.argv[i + 1] : null;
 }
+const flag = name => process.argv.includes(`--${name}`);
+
+// Le stesse variabili d'ambiente delle automazioni, dai file di private/.
+function loadPrivate() {
+    for (const [name, file] of [['VAPID_PRIVATE_KEY', 'vapid-private-key.txt'], ['PUSH_SERVICE_TOKEN', 'push-service-token.txt'], ['WEBPUSH_SUBSCRIPTIONS', 'webpush-subscriptions.json']]) {
+        const full = path.join(__dirname, '..', 'private', file);
+        if (fs.existsSync(full)) process.env[name] = fs.readFileSync(full, 'utf-8').trim();
+    }
+}
 
 async function main() {
-    const title = arg('title'), appleTitle = arg('apple-title'), body = arg('body') || '';
-    const to = arg('to'), all = process.argv.includes('--all');
-    if (!title || (!to && !all)) throw new Error('servono --title e uno tra --to <nomi> e --all');
-    const subs = JSON.parse(fs.readFileSync(path.join(ROOT, 'private', 'webpush-subscriptions.json'), 'utf-8'));
-    const key = fs.readFileSync(path.join(ROOT, 'private', 'vapid-private-key.txt'), 'utf-8').trim();
-    const names = to ? to.split(',').map(s => s.trim()) : null;
-    const targets = all ? subs : subs.filter(s => names.includes(s.name));
-    if (!targets.length) throw new Error(`nessuna iscrizione con nome ${to}`);
+    const title = arg('title'), appleTitle = arg('apple-title'), message = arg('body') || '';
+    const ids = (arg('id') || '').split(',').map(Number).filter(Boolean);
+    if (!title || [flag('all'), flag('owner'), ids.length > 0].filter(Boolean).length !== 1) throw new Error('servono --title e uno solo tra --owner, --id <numeri> e --all');
+    loadPrivate();
+    let subs = await webPushSubscriptions();
+    if (!flag('all')) subs = subs.filter(s => flag('owner') ? s.owner : ids.includes(s.id));
+    if (!subs.length) throw new Error('nessuna iscrizione trovata (elenco: node push-service/manage.js list)');
     const url = new URL(arg('url') || '', SITE_URL).href;
-    for (const s of targets) {
-        const isApple = new URL(s.endpoint).hostname.endsWith('push.apple.com');
-        const r = await sendWebPush(s, { title: isApple && appleTitle ? appleTitle : title, body, url }, key);
-        console.log(`${s.name || s.endpoint.slice(0, 40)}: HTTP ${r.status}${r.text ? ' ' + r.text : ''}`);
-    }
+    const { delivered } = await sendWebPushAll({ title, appleTitle, message, click: url }, { subs });
+    if (!delivered) throw new Error('nessuna notifica consegnata');
     // Mandata a tutti: entra nell'elenco della campanella del sito
     // (notifications.json, lib/notify-log.js), da committare e pubblicare.
-    // Le notifiche a singoli iscritti (--to) no.
+    // Le notifiche a singoli iscritti (--owner, --id) no.
     // --no-log: già nell'elenco (es. voce aggiunta prima per un invio programmato).
-    if (all && !process.argv.includes('--no-log')) logNotification({ title, body, url });
+    if (flag('all') && !flag('no-log')) logNotification({ title, body: message, url });
 }
 
 main().catch(err => { console.error('❌', err.message); process.exit(1); });

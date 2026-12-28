@@ -1,8 +1,8 @@
 // scripts/lib/credit-alert.js
 //
-// Avviso al solo proprietario (prima iscrizione web push, il suo iPhone)
-// quando l'API di Anthropic rifiuta il racconto per credito esaurito (dal
-// 2026-12-11, su richiesta). Senza credito build-stats.js non fallisce: il
+// Avviso al solo proprietario (il suo iPhone) quando l'API di Anthropic
+// rifiuta il racconto per credito esaurito (dal 2026-12-11, su richiesta).
+// Senza credito build-stats.js non fallisce: il
 // racconto mancante è un dato "in attesa" e GitHub non manda nessuna mail,
 // quindi senza questo avviso ce ne si accorgeva solo dalle schede senza
 // racconto o dalla notifica del GP in ritardo (aspetta il racconto fino alla
@@ -33,11 +33,11 @@ async function alertCreditExhausted({ dryRun = false } = {}) {
         click: SITE_URL,
     };
     console.log(`--- avviso al proprietario: ${alert.title}\n${alert.message}`);
-    if (dryRun || !process.env.VAPID_PRIVATE_KEY || !process.env.WEBPUSH_SUBSCRIPTIONS) {
+    const { sendWebPushAll, webPushConfigured } = require('./notify-channels');
+    if (dryRun || !webPushConfigured()) {
         console.log('(avviso non inviato: prova o chiavi delle notifiche non impostate)');
         return;
     }
-    const { sendWebPushAll } = require('./notify-channels');
     const { delivered } = await sendWebPushAll(alert, { ownerOnly: true });
     if (!delivered) { console.warn('⚠️  Avviso del credito esaurito non consegnato: si riprova al prossimo giro.'); return; }
     fs.writeFileSync(STATE_PATH, `${JSON.stringify({ alertedAt: new Date().toISOString() }, null, 2)}\n`);
