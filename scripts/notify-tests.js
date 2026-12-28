@@ -1,19 +1,21 @@
 // scripts/notify-tests.js
 //
 // Notifica dei test invernali (dal 2026-12-28): una sola, a test finiti, con il
-// giro più veloce e la scuderia che ha girato di più (testo scelto dal
+// giro più veloce e la scuderia che ha girato di più (testo deciso dal
 // proprietario del sito):
-//   Test F1
-//   <pilota> il più veloce: <tempo>
-//   <scuderia>, più giri: <giri>.
+//   ⏱️ Test Bahrain: 1° <pilota>
+//   <tempo>
+//   <scuderia>: <giri> giri.
+// Con più test nella stessa stagione parla dell'ultimo, quello del riepilogo
+// che si apre al tocco: i tempi di circuiti diversi non si confrontano.
 // Nelle singole giornate niente notifiche: i tempi dei test sono indicativi, e
 // i risultati si vedono sul sito ogni sera. Il tocco apre il riepilogo
 // (#s=test).
 //
 // Condizioni:
-//   - tutte le giornate in calendar.json hanno i risultati (lib/winter-tests.js
-//     li salva solo a giornata finita). Se 20 ore dopo la fine ne manca ancora
-//     qualcuna, un avviso al solo proprietario;
+//   - tutte le giornate del test hanno i risultati in calendar.json
+//     (lib/winter-tests.js li salva solo a giornata finita). Se 20 ore dopo la
+//     fine ne manca ancora qualcuna, un avviso al solo proprietario;
 //   - sono passati meno di due giorni dalla fine: più tardi non è più una notizia;
 //   - non è già partita: stato in status/notified-tests.json (una per stagione).
 // Aspetta che il sito online abbia quei risultati (lib/live-site.js).
@@ -29,6 +31,7 @@ const fs = require('fs');
 const path = require('path');
 const { sendAll, sendWebPushAll } = require('./lib/notify-channels');
 const { waitForLive } = require('./lib/live-site');
+const { shortCircuit } = require('./lib/title-clinches');
 const { surname } = require('./lib/gp-title');
 const { testDays, dayEnd } = require('./lib/winter-tests');
 
@@ -45,8 +48,8 @@ const readJson = rel => {
 };
 const saveState = state => fs.writeFileSync(STATE_PATH, JSON.stringify(state, null, 2) + '\n', 'utf-8');
 
-function buildMessage(days) {
-    const rows = days.flatMap(d => d.rows || []);
+function buildMessage(test) {
+    const rows = testDays([test]).flatMap(d => d.rows || []);
     const seconds = r => { const [m, s] = r.time.split(':'); return m * 60 + Number(s); };
     const best = rows.filter(r => r.time !== '-').sort((a, b) => seconds(a) - seconds(b))[0];
     if (!best) return null;
@@ -55,8 +58,8 @@ function buildMessage(days) {
     const most = Math.max(...laps.values());
     const teams = [...laps].filter(([, n]) => n === most).map(([team]) => team).join(' e ');
     return {
-        title: 'Test F1',
-        message: `${surname(best.driver)} il più veloce: ${best.time}\n${teams}, più giri: ${most}.`,
+        title: `⏱️ Test ${shortCircuit(test.circuit)}: 1° ${surname(best.driver)}`,
+        message: `${best.time}\n${teams}: ${most} giri.`,
         click: `${SITE_URL}#s=test`,
     };
 }
@@ -65,10 +68,11 @@ async function main() {
     const calendar = readJson('calendar.json');
     if (!calendar) throw new Error('calendar.json non trovato');
     const season = Number(calendar.season);
-    const days = testDays(calendar.tests);
-    if (!days.length) { console.log('Nessun test invernale in calendario: niente da notificare.'); return; }
+    const test = (calendar.tests || []).at(-1);
+    if (!test) { console.log('Nessun test invernale in calendario: niente da notificare.'); return; }
+    const days = testDays([test]);
 
-    const report = buildMessage(days);
+    const report = buildMessage(test);
     if (report) console.log(`--- ${report.title}\n${report.message}\n(apre ${report.click})`);
 
     const state = readJson('status/notified-tests.json') || {};

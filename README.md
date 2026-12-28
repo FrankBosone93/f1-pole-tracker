@@ -259,14 +259,14 @@ Tocca per il racconto della stagione.
 Dal 2026-12-28 `scripts/notify-tests.js`, ultimo passaggio di `notify-gp.yml`, manda una sola notifica a test finiti, stessi canali (ntfy e web app). Nelle singole giornate niente: i tempi dei test sono indicativi e ogni sera i risultati sono già sul sito. Con i dati degli ultimi test del 2026 (18-20 febbraio) sarebbe stata:
 
 ```
-Test F1
-Leclerc il più veloce: 1:31.992
-Mercedes, più giri: 432.
+⏱️ Test Bahrain: 1° Leclerc
+1:31.992
+Mercedes: 432 giri.
 ```
 
 - Il tocco apre il riepilogo dei test (link `#s=test`): nel riquadro in alto o, passata quella settimana, nel Calendario.
 - **Quando:** appena ci sono i risultati di tutte le giornate, di solito una mezz'ora dopo la fine dell'ultima, e al massimo due giorni dopo. Se 20 ore dopo la fine ne manca ancora una, un solo avviso al proprietario (**🔧 "Test invernali 2027: risultati non arrivati"**).
-- **Una sola per stagione:** stato in `status/notified-tests.json`. Un errore di questo passaggio non blocca le altre notifiche.
+- **Una sola per stagione:** stato in `status/notified-tests.json`. Se i test sono più d'uno parla dell'ultimo, lo stesso del riepilogo. Un errore di questo passaggio non blocca le altre notifiche.
 - Prova senza inviare: `node scripts/notify-tests.js --dry-run`.
 
 ### Notifiche nella web app (schermata Home)
