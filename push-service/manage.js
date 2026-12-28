@@ -7,8 +7,6 @@
 //                                               il database e l'indirizzo <nome>.workers.dev; dopo,
 //                                               senza nome (un nome diverso cambia l'indirizzo)
 //   node push-service/manage.js list            iscritti, con nome, dispositivo e data
-//   node push-service/manage.js import <file>   aggiunge le iscrizioni di un file JSON, senza
-//                                               benvenuto; la prima è quella del proprietario
 //   node push-service/manage.js owner <id>      sposta su quell'iscritto gli avvisi tecnici
 //   node push-service/manage.js remove <id>     cancella un iscritto
 //
@@ -123,17 +121,6 @@ async function list() {
     console.log(`${results.filter(r => r.active).length} iscrizioni attive.`);
 }
 
-async function importFile(file) {
-    const subs = JSON.parse(fs.readFileSync(file, 'utf-8'));
-    const sql = await openDatabase();
-    let added = 0;
-    for (const [i, s] of subs.entries()) {
-        const { meta } = await sql('INSERT OR IGNORE INTO subscriptions (endpoint, p256dh, auth, name, owner) VALUES (?, ?, ?, ?, ?)', [s.endpoint, s.keys.p256dh, s.keys.auth, s.name || '', i === 0 ? 1 : 0]);
-        added += meta.changes ? 1 : 0;
-    }
-    console.log(`${added} iscrizioni aggiunte su ${subs.length}.`);
-}
-
 async function change(id, sql) {
     const run = await openDatabase();
     const { results: [row] } = await run('SELECT id FROM subscriptions WHERE id = ?', [Number(id)]);
@@ -146,7 +133,6 @@ const [command, value] = process.argv.slice(2);
 const COMMANDS = {
     deploy: () => deploy(value),
     list,
-    import: () => importFile(value),
     owner: () => change(value, 'UPDATE subscriptions SET owner = (id = ?)'),
     remove: () => change(value, 'DELETE FROM subscriptions WHERE id = ?'),
 };

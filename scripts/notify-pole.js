@@ -7,8 +7,8 @@
 // Abu Dhabi (Yas Marina)"), solo il cognome del pilota, niente più orario
 // della gara.
 // Gira nel workflow notify-gp.yml, che parte dopo ogni aggiornamento dei dati
-// (calendario, pole, telemetria...); stessi canali della notifica dopo il GP
-// (lib/notify-channels.js).
+// (calendario, pole, telemetria...); invio con lib/notify-channels.js, come la
+// notifica dopo il GP.
 //
 // Regole:
 //   - solo per una pole della stagione in corso la cui gara NON è ancora
@@ -124,8 +124,8 @@ async function main() {
     }
 
     const { configured, delivered } = await sendAll(report);
-    if (!configured) { console.warn('⚠️  Nessun canale di notifica configurato: notifica non inviata.'); return; }
-    if (!delivered) throw new Error('notifica non consegnata su nessun canale');
+    if (!configured) { console.warn('⚠️  Nessun iscritto o chiavi non impostate: notifica non inviata.'); return; }
+    if (!delivered) throw new Error('notifica non consegnata a nessun iscritto');
     fs.writeFileSync(STATE_PATH, JSON.stringify({ pole: report.key, sent: true, at: new Date().toISOString() }, null, 2) + '\n', 'utf-8');
     console.log('✅ Notifica della pole inviata.');
 }

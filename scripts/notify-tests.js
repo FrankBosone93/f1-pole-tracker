@@ -19,8 +19,8 @@
 //     notificata, con il suo ultimo giorno.
 // Aspetta che il sito online abbia quei risultati (lib/live-site.js).
 //
-// Gira in notify-gp.yml, con gli stessi canali delle altre notifiche
-// (lib/notify-channels.js).
+// Gira in notify-gp.yml; invio con lib/notify-channels.js, come le altre
+// notifiche.
 //
 // Uso:
 //   node scripts/notify-tests.js            (controlla e, se serve, invia)
@@ -95,8 +95,8 @@ async function main() {
         console.warn('⚠️  Il sito online non ha ancora i risultati dei test: la notifica parte comunque.');
     }
     const { configured, delivered } = await sendAll(report);
-    if (!configured) { console.warn('⚠️  Nessun canale di notifica configurato: notifica non inviata.'); return; }
-    if (!delivered) throw new Error('notifica non consegnata su nessun canale');
+    if (!configured) { console.warn('⚠️  Nessun iscritto o chiavi non impostate: notifica non inviata.'); return; }
+    if (!delivered) throw new Error('notifica non consegnata a nessun iscritto');
     saveState({ test: test.date, at: new Date().toISOString() });
     console.log(`✅ ${name}: notifica inviata.`);
 }

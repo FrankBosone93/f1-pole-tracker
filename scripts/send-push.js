@@ -22,7 +22,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { sendWebPushAll, webPushSubscriptions } = require('./lib/notify-channels');
+const { sendWebPushAll, webPushSubscriptions, webPushConfigured } = require('./lib/notify-channels');
 const { logNotification } = require('./lib/notify-log');
 
 const SITE_URL = 'https://frankbosone93.github.io/f1-pole-tracker/';
@@ -35,7 +35,7 @@ const flag = name => process.argv.includes(`--${name}`);
 
 // Le stesse variabili d'ambiente delle automazioni, dai file di private/.
 function loadPrivate() {
-    for (const [name, file] of [['VAPID_PRIVATE_KEY', 'vapid-private-key.txt'], ['PUSH_SERVICE_TOKEN', 'push-service-token.txt'], ['WEBPUSH_SUBSCRIPTIONS', 'webpush-subscriptions.json']]) {
+    for (const [name, file] of [['VAPID_PRIVATE_KEY', 'vapid-private-key.txt'], ['PUSH_SERVICE_TOKEN', 'push-service-token.txt']]) {
         const full = path.join(__dirname, '..', 'private', file);
         if (fs.existsSync(full)) process.env[name] = fs.readFileSync(full, 'utf-8').trim();
     }
@@ -46,6 +46,7 @@ async function main() {
     const ids = (arg('id') || '').split(',').map(Number).filter(Boolean);
     if (!title || [flag('all'), flag('owner'), ids.length > 0].filter(Boolean).length !== 1) throw new Error('servono --title e uno solo tra --owner, --id <numeri> e --all');
     loadPrivate();
+    if (!webPushConfigured()) throw new Error('chiave o token mancanti in private/ (vedi private/LEGGIMI.txt)');
     let subs = await webPushSubscriptions();
     if (!flag('all')) subs = subs.filter(s => flag('owner') ? s.owner : ids.includes(s.id));
     if (!subs.length) throw new Error('nessuna iscrizione trovata (elenco: node push-service/manage.js list)');

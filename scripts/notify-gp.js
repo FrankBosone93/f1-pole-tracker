@@ -21,8 +21,8 @@
 // quando i dati si completano (prima arrivavano due notifiche), e senza i
 // risultati di gara non parte nulla per gli iscritti: si aspetta. Dal
 // 2026-11-10, passata la stessa scadenza senza risultati, parte un solo
-// avviso al proprietario del sito (prima iscrizione della web app), così un
-// GP senza risultati non resta senza notifica senza che nessuno lo sappia.
+// avviso al proprietario del sito, così un GP senza risultati non resta senza
+// notifica senza che nessuno lo sappia.
 //
 // Il tocco apre il racconto del GP nelle Statistiche: dal 2026-11-10 la
 // notifica aspetta che il sito online abbia le statistiche di questo GP
@@ -31,8 +31,7 @@
 // novembre 16 secondi prima che fossero salvate, e chi la toccava subito
 // vedeva il racconto vecchio o quello del GP precedente.
 //
-// Due canali in parallelo, stesso messaggio: ntfy e web app sulla schermata
-// Home (vedi lib/notify-channels.js, condiviso con notify-pole.js).
+// Invio alla web app con lib/notify-channels.js, come le altre notifiche.
 //
 // Uso:
 //   node scripts/notify-gp.js              (controlla e, se serve, invia)
@@ -234,11 +233,11 @@ async function main() {
         console.warn('⚠️  Il sito online non ha ancora le statistiche di questo GP con il racconto: la notifica parte comunque.');
     }
 
-    // Nessun canale configurato non è un errore: lo stato non cambia, così si
-    // invierà appena ce n'è uno.
-    const { configured, delivered } = await sendAll({ ...report, priority: report.complete ? 3 : 4 });
-    if (!configured) { console.warn('⚠️  Nessun canale di notifica configurato: notifica non inviata.'); return; }
-    if (!delivered) throw new Error('notifica non consegnata su nessun canale');
+    // Nessun iscritto o chiavi non impostate non è un errore: lo stato non
+    // cambia, così si invierà appena ci sono.
+    const { configured, delivered } = await sendAll(report);
+    if (!configured) { console.warn('⚠️  Nessun iscritto o chiavi non impostate: notifica non inviata.'); return; }
+    if (!delivered) throw new Error('notifica non consegnata a nessun iscritto');
     fs.writeFileSync(STATE_PATH, JSON.stringify({
         gp: report.key,
         result: report.complete ? 'ok' : 'warned',

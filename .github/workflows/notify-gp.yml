@@ -72,22 +72,17 @@ jobs:
         id: pole
         continue-on-error: true
         env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           PUSH_SERVICE_TOKEN: ${{ secrets.PUSH_SERVICE_TOKEN }}
-          WEBPUSH_SUBSCRIPTIONS: ${{ secrets.WEBPUSH_SUBSCRIPTIONS }}
         run: node scripts/notify-pole.js
 
       - name: Controlla i dati dell'ultimo GP e invia la notifica
         env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           # Notifiche alla web app (Web Push): chiave privata VAPID e token per
           # leggere le iscrizioni dal servizio su Cloudflare
-          # (scripts/lib/push-service.js). WEBPUSH_SUBSCRIPTIONS è il vecchio
-          # elenco, usato solo se il token manca.
+          # (scripts/lib/push-service.js).
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           PUSH_SERVICE_TOKEN: ${{ secrets.PUSH_SERVICE_TOKEN }}
-          WEBPUSH_SUBSCRIPTIONS: ${{ secrets.WEBPUSH_SUBSCRIPTIONS }}
         run: node scripts/notify-gp.js
 
       # Notifica di fine stagione (scripts/notify-season.js): una volta sola,
@@ -98,10 +93,8 @@ jobs:
         id: season
         continue-on-error: true
         env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           PUSH_SERVICE_TOKEN: ${{ secrets.PUSH_SERVICE_TOKEN }}
-          WEBPUSH_SUBSCRIPTIONS: ${{ secrets.WEBPUSH_SUBSCRIPTIONS }}
         run: node scripts/notify-season.js
 
       # Notifica dei test invernali (scripts/notify-tests.js): una per sessione
@@ -110,10 +103,8 @@ jobs:
         id: tests
         continue-on-error: true
         env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           PUSH_SERVICE_TOKEN: ${{ secrets.PUSH_SERVICE_TOKEN }}
-          WEBPUSH_SUBSCRIPTIONS: ${{ secrets.WEBPUSH_SUBSCRIPTIONS }}
         run: node scripts/notify-tests.js
 
       # Lo stato (ultimo GP notificato) va in git, così la notifica non si

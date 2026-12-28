@@ -29,7 +29,7 @@
 // aggiornamento di dati e statistiche, e lunedì e martedì alle 8:13 UTC, che
 // GitHub però fa partire anche con ore di ritardo).
 //
-// Stessi canali delle notifiche dei GP (lib/notify-channels.js).
+// Invio con lib/notify-channels.js, come le notifiche dei GP.
 //
 // Uso:
 //   node scripts/notify-season.js            (controlla e, se serve, invia)
@@ -153,11 +153,11 @@ async function main() {
         console.warn('⚠️  Il sito online non ha ancora il racconto finale della stagione: la notifica parte comunque.');
     }
 
-    // Nessun canale configurato non è un errore: lo stato non cambia, così si
-    // invierà appena ce n'è uno.
+    // Nessun iscritto o chiavi non impostate non è un errore: lo stato non
+    // cambia, così si invierà appena ci sono.
     const { configured, delivered } = await sendAll(report);
-    if (!configured) { console.warn('⚠️  Nessun canale di notifica configurato: notifica non inviata.'); return; }
-    if (!delivered) throw new Error('notifica non consegnata su nessun canale');
+    if (!configured) { console.warn('⚠️  Nessun iscritto o chiavi non impostate: notifica non inviata.'); return; }
+    if (!delivered) throw new Error('notifica non consegnata a nessun iscritto');
     fs.writeFileSync(STATE_PATH, JSON.stringify({ season: report.season, at: new Date().toISOString() }, null, 2) + '\n', 'utf-8');
     console.log('✅ Notifica di fine stagione inviata.');
 }
