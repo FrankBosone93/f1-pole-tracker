@@ -88,8 +88,8 @@ async function subscribe(env, body, site) {
     // push non la riconosce non resta salvata, quindi non si può riempire il
     // database di iscrizioni inventate.
     const status = await sendPush(env, sub, {
-        title: '🏁 Benvenuto in F1 Pole Tracker',
-        body: `${name ? `${name}, da ora` : 'Da ora'} riceverai una notifica dopo la pole del sabato e al termine del GP.\nTocca per accedere ad F1 Pole Tracker.`,
+        title: `🏁 Ti diamo il benvenuto${name ? `, ${name}` : ''}`,
+        body: 'Riceverai una notifica dopo la pole del sabato, al termine del GP e quando ci sono novità sul sito.\nTocca per aprire F1 Pole Tracker.',
         url: site,
     });
     // 4xx = iscrizione non valida o scaduta: il sito ne chiede una nuova al
