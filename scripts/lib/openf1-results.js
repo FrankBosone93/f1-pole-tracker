@@ -146,4 +146,4 @@ async function openf1QualyResults(session, driverNames) {
     });
 }
 
-module.exports = { openf1PracticeResults, openf1RaceResults, openf1QualyResults };
+module.exports = { openf1PracticeResults, openf1RaceResults, openf1QualyResults, fmtLap };

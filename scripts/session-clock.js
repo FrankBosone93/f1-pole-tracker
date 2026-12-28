@@ -19,6 +19,8 @@
 // bandiere rosse o la pioggia si può finire molto dopo (Interlagos 2026,
 // qualifica: 87 minuti oltre l'orario previsto). Dopo un lancio guarda i file
 // del sito: se manca ancora qualcosa rilancia, sempre più di rado.
+// Anche dopo ogni giornata dei test invernali, per cui i segnali di fine sono
+// altri (lib/winter-tests.js).
 //
 // Uso (workflow): node scripts/session-clock.js
 //   STATO = memoria dell'orologio tra un giro e l'altro (JSON, la scrive lui)
@@ -33,6 +35,7 @@ const path = require('path');
 const { fetchJson, sleep } = require('./lib/http');
 const { openf1Json, openf1Sessions, CIRCUIT_MAP } = require('./lib/openf1');
 const { warnDeadline } = require('./lib/gp-data');
+const { testDays, dayEnd, testDayState } = require('./lib/winter-tests');
 
 const MINUTE = 60000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
 
@@ -67,7 +70,9 @@ const SESSIONS = {
     qualy: { name: 'Qualifying', minutes: 60, label: 'Qualifica' },
     race: { name: 'Race', minutes: 120, label: 'Gara' },
 };
-const label = a => (a.key === 'season' ? `Fine stagione ${a.year}` : `${SESSIONS[a.key].label}, ${a.circuit}`);
+const label = a => (a.key === 'season' ? `Fine stagione ${a.year}`
+    : a.key === 'test' ? `Test invernali, giorno ${a.day}`
+        : `${SESSIONS[a.key].label}, ${a.circuit}`);
 
 // --- Appuntamenti ---------------------------------------------------------------
 
@@ -75,7 +80,7 @@ const label = a => (a.key === 'season' ? `Fine stagione ${a.year}` : `${SESSIONS
 // circuit, at, until, done }: at = quando scatta, until = fin quando si
 // riprova, done = sul sito c'è già tutto (e la notifica, se prevista, è
 // partita). In ingresso il contenuto dei file del sito (readFiles).
-function appointments({ calendar, telemetry, notifiedPole, notified, notifiedSeason }) {
+function appointments({ calendar, telemetry, notifiedPole, notified, notifiedSeason, notifiedTests }) {
     const list = [];
     const add = (year, race) => {
         const gp = `${year}|${race.circuit}`;
@@ -105,6 +110,17 @@ function appointments({ calendar, telemetry, notifiedPole, notified, notifiedSea
     const races = calendar.races || [];
     races.forEach(r => add(season, r));
     if (calendar.nextSeason?.race) add(Number(calendar.nextSeason.season), calendar.nextSeason.race);
+
+    // Test invernali: i risultati di ogni giornata e, dopo l'ultima, la notifica
+    // (notify-tests.js), che dopo un giorno non parte più.
+    testDays(calendar.tests).forEach(({ test, key, day, rows }, i, all) => {
+        const last = i === all.length - 1;
+        const at = dayEnd(day) + AFTER_END_MINUTES * MINUTE;
+        list.push({
+            id: `${season}|test|${day.date}`, key: 'test', year: season, circuit: test.circuit, day: Number(key.slice(3)), date: day.date,
+            at, until: at + (last ? 26 : 4) * HOUR, done: !!rows?.length && (!last || notifiedTests?.season === season),
+        });
+    });
 
     // Notifica di fine stagione: dalle 8:00 UTC del giorno dopo l'ultima gara
     // (notify-season.js, che aspetta il racconto al massimo un giorno).
@@ -143,15 +159,16 @@ function plan(list, now, memo = null) {
 // La sessione è finita e OpenF1 ha i risultati? { ready, why }.
 async function sessionState(a) {
     if (a.key === 'season') return { ready: true, why: 'la stagione è finita' };
-    const { name } = SESSIONS[a.key];
+    const name = SESSIONS[a.key]?.name;
     const get = endpoint => openf1Json(`https://api.openf1.org/v1/${endpoint}`)
         .catch(err => { if (err.status === 404) return []; throw err; }); // 404 = nessun dato
     try {
-        const s = (await openf1Sessions(a.year)).find(x => x.session_name === name && !x.is_cancelled
-            && (CIRCUIT_MAP[x.circuit_short_name] || x.circuit_short_name) === a.circuit);
+        const s = (await openf1Sessions(a.year)).find(x => (a.key === 'test' ? x.date_start.startsWith(a.date) : x.session_name === name)
+            && !x.is_cancelled && (CIRCUIT_MAP[x.circuit_short_name] || x.circuit_short_name) === a.circuit);
         // Programma cambiato: l'aggiornamento riscrive gli orari in calendar.json.
         if (!s) return { ready: true, why: 'non è più nel programma, aggiorno il calendario' };
         if (Date.parse(s.date_end) > Date.now()) return { ready: true, why: `spostata (nuova fine ${s.date_end}), aggiorno il calendario` };
+        if (a.key === 'test') return await testDayState(s);
         // Fine vera: "SESSION FINISHED". Una bandiera rossa è un altro segnale
         // ("SESSION ABORTED"), quindi durante un'interruzione si aspetta. In
         // qualifica la fine c'è dopo ogni fase: vale quella della terza.
@@ -224,6 +241,7 @@ function readFiles() {
         notifiedPole: readJson('status/notified-pole.json'),
         notified: readJson('status/notified.json'),
         notifiedSeason: readJson('status/notified-season.json'),
+        notifiedTests: readJson('status/notified-tests.json'),
     };
 }
 

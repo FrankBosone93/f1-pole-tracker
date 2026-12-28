@@ -11,7 +11,8 @@
 // e gara (Jolpica non ha le prove libere). f1api.dev, la fonte di prima, è
 // stata eliminata il 2026-10-26 (orari sbagliati, risultati in ritardo di
 // giorni, penalità mancanti). Le Sprint (dal 2026-11-08) vengono solo da
-// OpenF1, vedi SPRINT_SESSIONS.
+// OpenF1, vedi SPRINT_SESSIONS. Con i test invernali (dal 2026-12-28, per le
+// stagioni dal 2027): lib/winter-tests.js.
 //
 // Uso manuale: node scripts/update-calendar.js
 
@@ -25,6 +26,7 @@ const { jolpicaRaces, jolpicaRaceRows, jolpicaQualyRows } = require('./lib/jolpi
 const { knownDriverNames } = require('./lib/driver-names');
 const { openf1PracticeResults, openf1RaceResults, openf1QualyResults } = require('./lib/openf1-results');
 const { checkSprintWithJolpica } = require('./lib/sprint-check');
+const { loadWinterTests } = require('./lib/winter-tests');
 
 // Sessioni della stagione da OpenF1 (per i risultati). Se OpenF1 non
 // risponde (es. sessione in corso): lista vuota, e i risultati arrivano da
@@ -78,7 +80,7 @@ const FORCE_RACE_REFRESH = process.argv.includes('--refresh-race');
 
 async function main() {
     const { season, source, races } = await loadSeasonCalendar(null, { learn: true });
-    console.log(`Stagione corrente: ${season} (${races.length} gare, calendario da ${source === 'openf1' ? 'OpenF1' : 'Jolpica'})`);
+    console.log(`Stagione corrente: ${season} (${races.length} gare, calendario ${{ openf1: 'da OpenF1', jolpica: 'da Jolpica', saved: 'già salvato' }[source]})`);
 
     // Calendario già presente: riusiamo i risultati già scaricati in run
     // precedenti invece di riscaricarli ogni volta (una volta disputata una
@@ -295,6 +297,8 @@ async function main() {
         console.log(`Round ${round} - ${mappedCircuit}: ${winner ? `${winner.driver} (${winner.team})` : 'da disputare'}`);
     }
 
+    const tests = await loadWinterTests({ season: Number(season), firstRaceDate: calendarRaces[0].date, saved: (sameSeason && existingCalendar.tests) || [], driverNames });
+
     // Primo GP della stagione dopo (dal 2026-12-08), solo quando quella in
     // corso non ha più gare da correre: il riquadro "Prossimo GP" lo mostra
     // subito invece di restare sull'ultimo GP fino a gennaio, quando la
@@ -322,11 +326,12 @@ async function main() {
         }
     }
 
-    const newCalendar = { season, updatedAt: new Date().toISOString(), races: calendarRaces, ...(nextSeason ? { nextSeason } : {}) };
+    const newCalendar = { season, updatedAt: new Date().toISOString(), races: calendarRaces, ...(tests.length ? { tests } : {}), ...(nextSeason ? { nextSeason } : {}) };
 
     const isSame = existingCalendar &&
         existingCalendar.season === newCalendar.season &&
         JSON.stringify(existingCalendar.races) === JSON.stringify(newCalendar.races) &&
+        JSON.stringify(existingCalendar.tests || []) === JSON.stringify(tests) &&
         JSON.stringify(existingCalendar.nextSeason || null) === JSON.stringify(newCalendar.nextSeason || null);
 
     if (isSame) {

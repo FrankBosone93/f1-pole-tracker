@@ -11,7 +11,8 @@ on:
   # (notify-pole.js), appena la pole del weekend è salvata, e dal 2026-11-08
   # quella di fine stagione (notify-season.js), che aspetta il racconto della
   # stagione scritto da update-stats.yml: per questo parte anche dopo le
-  # statistiche.
+  # statistiche. Dal 2026-12-28 anche quella dei test invernali
+  # (notify-tests.js), una sola, a test finiti.
   workflow_run:
     workflows:
       - "Aggiorna pole position F1"
@@ -98,13 +99,25 @@ jobs:
           WEBPUSH_SUBSCRIPTIONS: ${{ secrets.WEBPUSH_SUBSCRIPTIONS }}
         run: node scripts/notify-season.js
 
+      # Notifica dei test invernali (scripts/notify-tests.js): una sola, dopo
+      # l'ultima giornata. continue-on-error come per la pole.
+      - name: Notifica dei test invernali
+        id: tests
+        continue-on-error: true
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          WEBPUSH_SUBSCRIPTIONS: ${{ secrets.WEBPUSH_SUBSCRIPTIONS }}
+        run: node scripts/notify-tests.js
+
       # Lo stato (ultimo GP notificato) va in git, così la notifica non si
       # ripete ai run successivi.
       # always(): se la pole è stata notificata ma la notifica dopo il GP
       # fallisce, lo stato della pole va salvato comunque (niente doppioni).
-      # status/notified*.json = notified.json (GP), notified-pole.json e
-      # notified-season.json: tra virgolette, così git aggiunge solo i file
-      # che esistono (un nome esplicito mancante farebbe fallire git add).
+      # status/notified*.json = notified.json (GP), notified-pole.json,
+      # notified-season.json e notified-tests.json: tra virgolette, così git
+      # aggiunge solo i file che esistono (un nome esplicito mancante farebbe
+      # fallire git add).
       # notifications.json: elenco delle notifiche mostrato dalla campanella
       # del sito (lib/notify-log.js), sempre presente nel repository.
       - name: Commit dello stato delle notifiche (se cambiato)
@@ -121,6 +134,6 @@ jobs:
             push_with_retry
           fi
 
-      - name: Fallisci il run se la notifica della pole o di fine stagione è fallita
-        if: steps.pole.outcome == 'failure' || steps.season.outcome == 'failure'
+      - name: Fallisci il run se la notifica della pole, di fine stagione o dei test è fallita
+        if: steps.pole.outcome == 'failure' || steps.season.outcome == 'failure' || steps.tests.outcome == 'failure'
         run: exit 1

@@ -5,7 +5,8 @@
 // richiesta esplicita; niente prove libere, a differenza di calendar.json,
 // che per la stagione in corso le include) di una o più stagioni PASSATE
 // (OpenF1 dal 2023, Jolpica prima e come ripiego), e scrive un file
-// history/{anno}.json per ognuna.
+// history/{anno}.json per ognuna. Dal 2027 anche i test invernali
+// (lib/winter-tests.js).
 // Usato dal pannello "Stagioni precedenti" del sito, che li scarica uno alla
 // volta al primo click su quell'anno.
 //
@@ -37,12 +38,13 @@ const fs = require('fs');
 const path = require('path');
 const { matchCircuitById } = require('./lib/f1-mapping');
 const { openf1Sessions, CIRCUIT_MAP } = require('./lib/openf1');
-const { loadSeasonCalendar } = require('./lib/season-calendar');
+const { loadSeasonCalendar, savedCalendar } = require('./lib/season-calendar');
 const { jolpicaRaces, jolpicaRaceRows, jolpicaQualyRows } = require('./lib/jolpica');
 const DAY_MS = 86400000;
 const { openf1RaceResults, openf1QualyResults } = require('./lib/openf1-results');
 const { checkSprintWithJolpica } = require('./lib/sprint-check');
 const { knownDriverNames } = require('./lib/driver-names');
+const { loadWinterTests } = require('./lib/winter-tests');
 
 // Calendario da lib/season-calendar.js; risultati di qualifica e gara dal
 // 2023 da OpenF1 (classifica ufficiale con le penalità post-gara), ripiego
@@ -189,10 +191,12 @@ async function buildYear(year, { requireComplete = false } = {}) {
     if (!fs.existsSync(HISTORY_DIR)) fs.mkdirSync(HISTORY_DIR, { recursive: true });
 
     const raceSessions = await openf1RaceSessions(year);
+    // Test invernali: quelli di calendar.json, se è ancora di questa stagione.
+    const tests = await loadWinterTests({ season: Number(year), firstRaceDate: races[0].date, saved: savedCalendar(year)?.tests || [], driverNames: knownDriverNames() });
     const resultsByRound = new Map();
     function writePartial() {
         const sorted = races.map(r => resultsByRound.get(r.round)).filter(Boolean);
-        const output = { season: year, updatedAt: new Date().toISOString(), races: sorted };
+        const output = { season: year, updatedAt: new Date().toISOString(), races: sorted, ...(tests.length ? { tests } : {}) };
         fs.writeFileSync(partialPath, JSON.stringify(output, null, 2) + '\n', 'utf-8');
     }
 

@@ -8,7 +8,9 @@
 //     invernali e gare annullate esclusi; il round è la posizione in ordine di
 //     data (verificato identico a quello ufficiale su tutto il 2026);
 //   - ripiego Jolpica, quando OpenF1 non risponde (bloccata durante le
-//     sessioni live) e per le stagioni prima del 2023.
+//     sessioni live) e per le stagioni prima del 2023;
+//   - se OpenF1 è chiusa e Jolpica non risponde o non ha ancora la stagione,
+//     resta il calendario già salvato in calendar.json (vedi savedCalendar).
 //
 // Prima la fonte era f1api.dev (/api/current), eliminata il 2026-10-26: orari
 // sbagliati, risultati pubblicati con giorni di ritardo, round rinumerati.
@@ -18,6 +20,8 @@
 // auto-circuits.json: nome del sito = città, coordinate del circuito da
 // Jolpica, fuso orario da Open-Meteo. Vedi lib/auto-circuits.js.
 
+const fs = require('fs');
+const path = require('path');
 const { openf1Meetings, openf1Sessions, CIRCUIT_MAP } = require('./openf1');
 const { CIRCUIT_ID_MAP, matchCircuitById } = require('./f1-mapping');
 const { CIRCUIT_INFO } = require('./weather');
@@ -38,6 +42,19 @@ const emptySchedule = () => ({ fp1: null, fp2: null, fp3: null, sprintQualy: nul
 const isoParts = d => { const iso = new Date(d).toISOString(); return { date: iso.slice(0, 10), time: iso.slice(11, 19) + 'Z' }; };
 const DAY_MS = 86400000;
 
+// Il calendario già salvato, se è della stagione indicata. Durante i test
+// invernali OpenF1 è chiusa come in un weekend di gara, ma Jolpica può non
+// avere ancora la stagione nuova (28 dicembre 2026: nessuna gara del 2027): il
+// sito sarebbe tornato al calendario dell'anno prima.
+function savedCalendar(season) {
+    try {
+        const saved = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'calendar.json'), 'utf-8'));
+        return Number(saved.season) === Number(season) && saved.races?.length ? saved : null;
+    } catch (err) {
+        return null;
+    }
+}
+
 // Stagione "in corso": l'anno attuale se ha già un calendario, altrimenti
 // quello prima (a gennaio, finché il nuovo calendario non è pubblicato).
 async function currentSeason() {
@@ -47,6 +64,7 @@ async function currentSeason() {
         if (meetings.some(m => !/testing/i.test(m.meeting_name))) return year;
         return year - 1;
     } catch (err) {
+        if (savedCalendar(year)) return year;
         const races = await jolpicaRaces(`${year}`).catch(() => []);
         return races.length ? year : year - 1;
     }
@@ -155,22 +173,34 @@ function makeLearner(year) {
 async function loadSeasonCalendar(year = null, { learn = false } = {}) {
     const season = year || await currentSeason();
     const learner = learn ? makeLearner(season) : null;
-    let races = null, source = null;
+    let races = null, source = null, closed = false;
     if (season >= 2023) {
         try {
             races = await fromOpenF1(season, learner);
             source = 'openf1';
         } catch (err) {
+            closed = err.status === 401; // sessione in corso
             console.warn(`⚠️  Calendario OpenF1 ${season} non disponibile (${err.message}): uso Jolpica.`);
         }
     }
     if (!races) {
-        races = await fromJolpica(season, learner);
-        source = 'jolpica';
+        const saved = closed ? savedCalendar(season) : null;
+        try {
+            races = await fromJolpica(season, learner);
+            source = 'jolpica';
+        } catch (err) {
+            if (!saved) throw err;
+            console.warn(`⚠️  Calendario Jolpica ${season} non disponibile (${err.message}).`);
+        }
+        if (!races && saved) {
+            console.log(`Resta il calendario ${season} già salvato.`);
+            races = saved.races.map(({ round, circuit, raceName, date, schedule }) => ({ round, circuit, raceName, date, schedule }));
+            source = 'saved';
+        }
     }
     if (learner) learner.save();
     if (!races || !races.length) throw new Error(`Calendario ${season} vuoto su OpenF1 e Jolpica.`);
     return { season, source, races };
 }
 
-module.exports = { loadSeasonCalendar, currentSeason };
+module.exports = { loadSeasonCalendar, currentSeason, savedCalendar };

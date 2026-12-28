@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=1756784e3d">
+    <link rel="stylesheet" href="styles.css?v=32c0d6335f">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -395,6 +395,7 @@
         .list-group [role="button"][aria-expanded] { padding-top: .55rem; padding-bottom: .55rem; }
         .list-group > * + * { border-top: 1px solid #3A3A3C; }
         .segmented { background: #2C2C2E; border-radius: 12px; padding: 3px; }
+        .list-group .segmented { background: #1C1C1E; } /* nel Calendario: sullo sfondo dell'elenco non si vedeva */
         .segmented button { border-radius: 9px; font-size: 13px; color: #D1D1D6; }
         .segmented button[aria-pressed="true"] { background: #636366; color: #fff; }
         /* Anni delle qualifiche: un riquadro per anno, impilati sul telefono e
@@ -1530,7 +1531,8 @@
         //   y    = anno principale della telemetria (assente = 2026)
         //   vs   = anno di confronto della telemetria
         //   s    = "stagione" con #mode=stats: su telefono porta al racconto
-        //          della stagione (tocco della notifica di fine stagione)
+        //          della stagione (tocco della notifica di fine stagione);
+        //          "test" = riepilogo dei test invernali (tocco della loro notifica)
         //   n    = aggiunto da sw.js quando si tocca una notifica con la web
         //          app già aperta (vedi l'ascolto di hashchange in initApp)
         // L'hash non arriva mai al server (il sito è statico) e si aggiorna con
@@ -1681,6 +1683,7 @@
                 y: window.scrollY,
                 gp: gpMenu && gpMenu.value !== gpMenu.options[0].value ? gpMenu.value : null,
                 results: openResultPanels(),
+                testView,
                 panel: SEASON_PANELS.find(id => !document.getElementById(id).classList.contains('hidden')),
                 panelY: document.getElementById('panelDialogBox').scrollTop,
             };
@@ -1696,9 +1699,10 @@
                 return view && view.hash === location.hash && Date.now() - view.at < 60000 ? view : null;
             } catch (e) { return null; }
         }
-        async function restoreView({ y, gp, results, panel, panelY }) {
+        async function restoreView({ y, gp, results, testView = 'times', panel, panelY }) {
             if (gp) await selectStatsGp(gp);
             showResultPanels(results);
+            showTestView(testView);
             // L'altezza della pagina si assesta in qualche istante (grafici,
             // mappa del tracciato): si tiene il punto finché non si tocca nulla.
             const hold = new ResizeObserver(() => { if (lastInputAt) hold.disconnect(); else window.scrollTo(0, y); });
@@ -2844,7 +2848,7 @@
             else if (urlState.site === 'stats') {
                 await setSiteMode('stats');
                 if (urlState.focus === 'stagione') focusSeasonStory();
-            }
+            } else if (urlState.focus === 'test') focusTests();
 
             // Hash incollato/modificato a mano nella stessa scheda (replaceState
             // non lo fa scattare, quindi nessun ciclo con syncUrlState).
@@ -2889,7 +2893,11 @@
                     return;
                 }
                 if (siteMode !== 'quali') setSiteMode('quali');
-                if (!uniqueCircuits.includes(state.circuit)) { syncUrlState(); return; } // riscrive l'indirizzo con lo stato reale
+                if (!uniqueCircuits.includes(state.circuit)) { // riscrive l'indirizzo con lo stato reale
+                    syncUrlState();
+                    if (state.focus === 'test') focusTests();
+                    return;
+                }
                 select.value = state.circuit;
                 updateApp(state.circuit, state);
             });
@@ -3123,6 +3131,15 @@
             ['race', 'Gara'],
         ];
 
+        // Test invernali (dal 2026-12-28; "tests" in calendar.json, vedi
+        // scripts/lib/winter-tests.js): mostrati come un GP con una riga per
+        // giornata. round fa da chiave negli id della pagina.
+        const winterTests = data => (data?.tests || []).map((t, i, all) => ({
+            ...t, isTest: true, round: `test${i + 1}`, name: all.length > 1 ? `Test invernali ${i + 1}` : 'Test invernali',
+        }));
+        // Righe di un GP o di un test: [[chiave, etichetta], ...].
+        const sessionLabels = race => race.isTest ? Object.keys(race.schedule).map(key => [key, `Giorno ${key.slice(3)}`]) : SESSION_LABELS;
+
         // Converte data+ora UTC di una sessione (come nel calendario,
         // es. {date:"2026-03-06", time:"01:30:00Z"}) nell'orario italiano
         // locale. Intl gestisce da solo il cambio ora legale (CET/CEST) per
@@ -3228,6 +3245,94 @@
             </div>`;
         }
 
+        // Test invernali: i tempi di una giornata, con i giri di ogni pilota
+        // (byDay = false), o nel riepilogo il giro migliore di ognuno, con il
+        // giorno in cui l'ha fatto. Colonne strette quanto si può: nel Calendario,
+        // su un telefono da 393px, il nome più lungo entra per un pixel. Niente
+        // gomme: OpenF1 le sbaglia.
+        function testTimesHtml(rows, byDay) {
+            const body = rows.map((r, i) => `<tr class="border-t border-gray-800">
+                    <td class="py-1 pr-1 text-gray-500 text-right">${i + 1}</td>
+                    <td class="py-1 pl-1 text-gray-100 truncate" title="${escapeHtml(r.driver)}">${escapeHtml(r.driver)}</td>
+                    <td class="py-1 px-1 text-gray-500 truncate" title="${escapeHtml(r.team)}">${escapeHtml(r.team)}</td>
+                    <td class="num py-1 text-gray-300 text-right">${escapeHtml(r.time)}</td>
+                    <td class="py-1 pr-1.5 text-gray-500 text-right">${byDay ? `G${r.day}` : r.laps}</td>
+                </tr>`).join('');
+            return `<div class="mt-1 mb-2 rounded border border-gray-800 bg-black/20">
+                <div class="max-h-56 overflow-y-auto"><table class="res-table w-full table-fixed text-[11px]">
+                    <colgroup><col class="w-[24px]"><col><col class="w-[75px]"><col class="w-[54px]"><col class="${byDay ? 'w-[26px]' : 'w-[31px]'}"></colgroup>
+                    <thead class="text-[10px] text-gray-500"><tr><th></th><th scope="col" class="py-1 pl-1 font-normal text-left">Pilota</th>${byDay
+                        ? '<th scope="col" colspan="3" class="py-1 pr-1.5 font-normal text-right">Tempo e giorno</th>'
+                        : '<th></th><th scope="col" class="py-1 font-normal text-right">Tempo</th><th scope="col" class="py-1 pr-1.5 font-normal text-right">Giri</th>'}</tr></thead>
+                    <tbody>${body}</tbody></table></div>
+                <div class="px-2 py-1.5 text-[10px] leading-snug text-gray-500 border-t border-gray-800">Tempi indicativi: benzina, gomme e programmi cambiano da squadra a squadra.</div>
+            </div>`;
+        }
+
+        // I giri di ogni scuderia in tutte le giornate, e i chilometri se si
+        // conosce la lunghezza del tracciato.
+        function testLapsHtml(test) {
+            const laps = new Map();
+            Object.values(test.results).forEach(rows => (rows || []).forEach(r => laps.set(r.team, (laps.get(r.team) || 0) + r.laps)));
+            const teams = [...laps].sort((a, b) => b[1] - a[1]);
+            const rows = teams.map(([team, n]) => `
+                <span class="text-gray-100">${escapeHtml(team)}</span>
+                <span class="h-1.5 rounded-r" style="width:${(n / teams[0][1] * 100).toFixed(1)}%;background:${escapeHtml(test.colors[team] || '#8E8E93')}"></span>
+                <span class="num text-right font-semibold text-white">${n}</span>
+                <span class="num text-right text-gray-500">${test.trackKm ? `${Math.round(n * test.trackKm).toLocaleString('it-IT', { useGrouping: 'always' })} km` : ''}</span>`).join('');
+            return `<div class="mt-1 mb-2 rounded border border-gray-800 bg-black/20">
+                <div class="grid grid-cols-[auto_1fr_auto_auto] gap-x-2 gap-y-1.5 items-center p-2 text-[11px]">${rows}</div>
+                <div class="px-2 py-1.5 text-[10px] leading-snug text-gray-500 border-t border-gray-800">Una sola auto per squadra: i giri dicono quanto è affidabile.</div>
+            </div>`;
+        }
+
+        // Il giro migliore di ogni pilota, dal più veloce: [{ ...riga, day }].
+        function testBestLaps(test) {
+            const seconds = time => { const [m, s] = time.split(':'); return m * 60 + Number(s); };
+            const best = new Map();
+            Object.entries(test.results).forEach(([key, rows]) => (rows || []).forEach(r => {
+                if (r.time === '-') return;
+                if (!best.has(r.driver) || seconds(r.time) < seconds(best.get(r.driver).time)) best.set(r.driver, { ...r, day: key.slice(3) });
+            }));
+            return [...best.values()].sort((a, b) => seconds(a.time) - seconds(b.time));
+        }
+
+        // Ultima riga dei test, quando sono finiti: il più veloce e, toccandola,
+        // il riepilogo di tutte le giornate, "Tempi" o "Giri per squadra".
+        function testSummaryRow(test, idPrefix) {
+            const best = testBestLaps(test);
+            if (!best.length || !test.results[Object.keys(test.schedule).pop()]?.length) return '';
+            const panelId = `${idPrefix}-results-${test.round}-riepilogo`;
+            const tab = (view, label) => `<button type="button" data-view="${view}" onclick="showTestView('${view}')" aria-pressed="${testView === view}" class="flex-1 py-1.5 text-xs font-semibold transition-colors cursor-pointer">${label}</button>`;
+            const content = (view, html) => `<div data-view="${view}"${testView === view ? '' : ' hidden'}>${html}</div>`;
+            // Cognome con la particella: "de Vries".
+            const surname = best[0].driver.match(/(?:(?:de|di|da|van|von|der|den) )*\S+$/i)[0];
+            return `<div class="contents">
+                    <span class="w-1.5 h-1.5 rounded-full bg-gray-600"></span>
+                    <span class="text-white font-semibold truncate">Riepilogo</span>
+                    <span class="text-right whitespace-nowrap"><span role="button" tabindex="0" class="text-white underline decoration-dotted cursor-pointer" onclick="toggleSessionResults('${panelId}')">${escapeHtml(surname)} <span class="num">${best[0].time}</span></span></span>
+                    <div id="${panelId}" class="hidden col-span-3"><div class="test-summary">
+                        <div class="segmented flex my-1.5" role="group" aria-label="Riepilogo dei test">${tab('times', 'Tempi')}${tab('laps', 'Giri per squadra')}</div>
+                        ${content('times', testTimesHtml(best, true))}${content('laps', testLapsHtml(test))}
+                    </div></div>
+                </div>`;
+        }
+        // Vista scelta nel riepilogo, la stessa ovunque compaia (riquadro in alto,
+        // Calendario, Stagioni).
+        let testView = 'times';
+        function showTestView(view) {
+            if (view === testView) return;
+            testView = view;
+            document.querySelectorAll('.test-summary').forEach(el => {
+                const before = el.getBoundingClientRect().height;
+                el.querySelectorAll('button[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+                el.querySelectorAll('div[data-view]').forEach(d => { d.hidden = d.dataset.view !== view; });
+                if (!before) return; // riquadro chiuso, o quello dell'altro formato
+                animateHeightFrom(el, before);
+                fadeIn(el.querySelector(`div[data-view="${view}"]`));
+            });
+        }
+
         // Espande/richiude a tendina i risultati completi di una singola
         // sessione già disputata (prove libere, qualifiche o gara). Il
         // contenuto è già renderizzato (non serve richiesta di rete: i dati
@@ -3255,9 +3360,9 @@
         // "Prossimo GP" (che mostra sempre e solo quella gara) non lo passa
         // mai, quindi non è mai affetto.
         function renderSessionsBlock(race, idPrefix, { hidePractice = false } = {}) {
-            const labels = hidePractice
+            const labels = hidePractice && !race.isTest
                 ? SESSION_LABELS.filter(([key]) => key !== 'fp1' && key !== 'fp2' && key !== 'fp3')
-                : SESSION_LABELS;
+                : sessionLabels(race);
             // Meteo previsto: solo il GP della settimana, per le sessioni non
             // ancora finite.
             const forecast = forecastFor(race);
@@ -3274,7 +3379,11 @@
                 const session = race.schedule && race.schedule[key];
                 const formatted = formatSessionTime(session);
                 if (!formatted) return '';
-                const status = getSessionStatus(session, SESSION_DURATION_MIN[key]);
+                const results = race.results && race.results[key];
+                const hasResults = Array.isArray(results) && results.length > 0;
+                // Con i risultati è finita anche se l'orario manca (giornate di
+                // test con gli orari ancora provvisori).
+                const status = hasResults ? 'past' : getSessionStatus(session, session.minutes || SESSION_DURATION_MIN[key]);
                 const dotClass = status === 'live' ? 'bg-green-500 motion-safe:animate-pulse' : status === 'past' ? 'bg-gray-600' : 'bg-white';
                 // Etichetta e orario usano lo stesso colore in base allo
                 // stato: sessione non ancora disputata o in corso devono
@@ -3282,8 +3391,6 @@
                 const textClass = status === 'past' ? 'text-gray-500' : 'text-white';
                 const liveTag = status === 'live' ? '<span class="text-green-400 font-bold whitespace-nowrap">● LIVE</span>' : '';
 
-                const results = race.results && race.results[key];
-                const hasResults = Array.isArray(results) && results.length > 0;
                 const panelId = `${idPrefix}-results-${race.round}-${key}`;
 
                 // Sessione già disputata e con risultati disponibili: "Risultati"
@@ -3294,7 +3401,7 @@
                     : formatted;
 
                 const resultsPanel = hasResults
-                    ? `<div id="${panelId}" class="hidden col-span-3">${renderResultsTable(results, key)}</div>`
+                    ? `<div id="${panelId}" class="hidden col-span-3">${race.isTest ? testTimesHtml(results, false) : renderResultsTable(results, key)}</div>`
                     : '';
 
                 const weather = forecast && forecast[key] && (status === 'upcoming' || status === 'live') ? forecast[key] : null;
@@ -3328,7 +3435,7 @@
                     ${timeHtml}
                     ${resultsPanel}
                 </div>`;
-            }).join('') || '<span class="col-span-3 text-gray-500 italic">Orari non disponibili.</span>';
+            }).join('') + (race.isTest ? testSummaryRow(race, idPrefix) : '') || '<span class="col-span-3 text-gray-500 italic">Orari non disponibili.</span>';
 
             const grid = `<div class="grid grid-cols-[auto_auto_1fr] gap-x-2 gap-y-1.5 text-[13px] md:text-xs items-center">${rows}</div>`;
             return forecast ? `<div class="sessions-weather">${grid}</div>` : grid;
@@ -3354,8 +3461,9 @@
         // Elenco gare (round, circuito, date weekend, vincitore) condiviso
         // tra il pannello Calendario (stagione in corso) e il pannello Anni
         // precedenti (una stagione storica alla volta): stesso stile,
-        // stesso comportamento di espansione per ogni gara.
-        function renderRaceList(races, idPrefix) {
+        // stesso comportamento di espansione per ogni gara. In cima ci sono i
+        // test invernali (dal 2027), con il più veloce al posto del vincitore.
+        function renderRaceList(data, idPrefix) {
             // Solo per la stagione in corso ('cal'): le prove libere restano
             // visibili solo per il GP in evidenza (l'ultimo disputato/in
             // corso, la stessa gara del widget "Prossimo GP"), nascoste per
@@ -3363,16 +3471,18 @@
             // libere (già escluse a monte in history/{anno}.json), quindi
             // per quelle il confronto sotto è ininfluente.
             const featuredRound = idPrefix === 'cal' ? determineFeaturedRace()?.round : undefined;
-            return races.map(r => `
+            return [...winterTests(data), ...data.races].map(r => {
+                const first = r.isTest ? testBestLaps(r)[0] : r.winner;
+                return `
                 <div class="bg-gray-900 rounded overflow-hidden">
-                    <div role="button" tabindex="0" aria-expanded="false" id="raceHeader-${idPrefix}-${r.round}" class="flex justify-between items-center px-3 py-1.5 gap-2 cursor-pointer hover:bg-gray-800 transition-colors" onclick="toggleRaceSchedule('${idPrefix}', ${r.round})">
+                    <div role="button" tabindex="0" aria-expanded="false" id="raceHeader-${idPrefix}-${r.round}" class="flex justify-between items-center px-3 py-1.5 gap-2 cursor-pointer hover:bg-gray-800 transition-colors" onclick="toggleRaceSchedule('${idPrefix}', '${r.round}')">
                         <span class="race-where text-gray-400 shrink-0">
-                            <span class="block">${r.round}. ${escapeHtml(r.circuit).replace(/\(.*\)$/, m => m.replaceAll(' ', '&nbsp;'))}</span>
+                            <span class="block">${r.isTest ? r.name : `${r.round}. ${escapeHtml(r.circuit).replace(/\(.*\)$/, m => m.replaceAll(' ', '&nbsp;'))}`}</span>
                             <span class="block text-[11px] text-gray-500">${formatRaceDateRange(r.weekendStart, r.date)}</span>
                         </span>
                         <span class="flex items-center gap-1.5 min-w-0">
-                            <span class="text-right truncate ${r.winner ? 'font-semibold text-white' : 'text-gray-500'}">
-                                ${r.winner ? `${escapeHtml(r.winner.driver)}<span class="win-team">${escapeHtml(r.winner.team)}</span>` : 'Da disputare'}
+                            <span class="text-right truncate ${first ? 'font-semibold text-white' : 'text-gray-500'}">
+                                ${first ? `${escapeHtml(first.driver)}<span class="win-team">${escapeHtml(r.isTest ? first.time : first.team)}</span>` : 'Da disputare'}
                             </span>
                             <span id="raceChevron-${idPrefix}-${r.round}" class="shrink-0 text-gray-600 text-[10px] transition-transform duration-300">▾</span>
                         </span>
@@ -3381,7 +3491,8 @@
                         ${renderSessionsBlock(r, idPrefix, { hidePractice: featuredRound !== undefined && r.round !== featuredRound })}
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         function renderCalendar() {
@@ -3395,7 +3506,7 @@
             }
 
             document.getElementById('calendarPanelTitle').innerText = `Calendario & Risultati ${calendarData.season}`;
-            calendarList.innerHTML = renderRaceList(calendarData.races, 'cal');
+            calendarList.innerHTML = renderRaceList(calendarData, 'cal');
 
             const updatedDate = new Date(calendarData.updatedAt).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
             calendarMeta.innerText = `Aggiornato al ${updatedDate}`;
@@ -3604,7 +3715,7 @@
         }
 
         function historyContentHtml(year, data) {
-            if (historyYearTab === 'results') return `<div class="list-group">${renderRaceList(data.races, `hist${year}`)}</div>`;
+            if (historyYearTab === 'results') return `<div class="list-group">${renderRaceList(data, `hist${year}`)}</div>`;
             return `<div class="space-y-4 md:space-y-0 md:grid md:grid-cols-2 md:gap-6">
                     <div>
                         <h4 class="text-lg font-bold tracking-tight text-white mb-2">Classifica Piloti ${year}</h4>
@@ -3712,6 +3823,19 @@
             return past.length > 0 ? past[0] : null;
         }
 
+        // Nella settimana dei test invernali, da lunedì a domenica, il riquadro
+        // mostra i test al posto del GP. null negli altri giorni.
+        function featuredTests() {
+            const today = localDateStr();
+            // Lunedì (0)... domenica (6) della settimana di un giorno "AAAA-MM-GG".
+            const weekDay = (date, n) => {
+                const d = new Date(`${date}T12:00:00Z`);
+                d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7 + n);
+                return d.toISOString().slice(0, 10);
+            };
+            return winterTests(calendarData).find(t => weekDay(t.weekendStart, 0) <= today && today <= weekDay(t.date, 6)) || null;
+        }
+
         // Cosa mostra il riquadro, conto alla rovescia a parte: GP in
         // evidenza, stato di ogni sessione, meteo sì/no. Se non cambia, ogni
         // minuto basta aggiornare il testo del conto alla rovescia (dal
@@ -3719,13 +3843,17 @@
         // versioni, ogni minuto).
         let featuredWidgetKey = null;
         function featuredWidgetState() {
-            const race = determineFeaturedRace();
+            const race = featuredTests() || determineFeaturedRace();
             if (!race) return { race, countdown: null, key: 'nessuno' };
-            const raceStart = race.schedule && race.schedule.race && race.schedule.race.date && race.schedule.race.time
-                ? new Date(`${race.schedule.race.date}T${race.schedule.race.time}`)
-                : null;
-            const countdown = raceStart ? formatCountdown(raceStart) : null;
-            const statuses = SESSION_LABELS.map(([key]) => getSessionStatus(race.schedule && race.schedule[key], SESSION_DURATION_MIN[key])).join(',');
+            const labels = sessionLabels(race);
+            // Conto alla rovescia alla gara o, per i test, alla prima giornata.
+            const main = race.schedule && race.schedule[race.isTest ? labels[0][0] : 'race'];
+            const start = main && main.date && main.time ? new Date(`${main.date}T${main.time}`) : null;
+            const countdown = start ? formatCountdown(start) : null;
+            const statuses = labels.map(([key]) => {
+                const session = race.schedule && race.schedule[key];
+                return getSessionStatus(session, session?.minutes || SESSION_DURATION_MIN[key]);
+            }).join(',');
             return { race, countdown, key: [calendarData.season, race.round, race.circuit, !!countdown, !!forecastFor(race), statuses].join('|') };
         }
 
@@ -3754,8 +3882,8 @@
             // "20. Interlagos (San Paolo)"; col puntino dal 2026-11-12, prima
             // "- R20" come le schede GP delle Stats); stesso carattere di prima.
             const headerHtml = `<div class="flex items-end justify-between gap-3">
-                    <div class="min-w-0"><div class="text-[17px] leading-tight font-bold text-white">${escapeHtml(race.circuit)}</div>
-                    <div class="text-xs text-gray-400 mt-0.5">R${race.round} · ${formatRaceDateRange(race.weekendStart, race.date)}${race.season ? ' ' + race.season : ''}</div></div>
+                    <div class="min-w-0"><div class="text-[17px] leading-tight font-bold text-white">${escapeHtml(race.isTest ? race.name : race.circuit)}</div>
+                    <div class="text-xs text-gray-400 mt-0.5">${race.isTest ? escapeHtml(race.circuit) : `R${race.round}`} · ${formatRaceDateRange(race.weekendStart, race.date)}${race.season ? ' ' + race.season : ''}</div></div>
                     ${countdown ? `<div class="featured-countdown num text-[17px] leading-tight font-semibold text-white whitespace-nowrap">${countdown}</div>` : ''}
                 </div>`;
 
@@ -3785,6 +3913,19 @@
             }
 
             showResultPanels(openPanelIds);
+        }
+
+        // Link della notifica dei test invernali (#s=test): apre il loro
+        // riepilogo nel riquadro in alto o, passata quella settimana, nel
+        // Calendario.
+        function focusTests() {
+            const test = featuredTests() || winterTests(calendarData).pop();
+            if (!test) return;
+            window.scrollTo(0, 0);
+            if (featuredTests()) return showResultPanels(['widget-mobile', 'widget-desktop'].map(id => `${id}-results-${test.round}-riepilogo`));
+            if (document.getElementById('calendarPanel').classList.contains('hidden')) toggleCalendarPanel();
+            showResultPanels([`cal-results-${test.round}-riepilogo`]);
+            if (!slideIsOpen(document.getElementById(`raceSchedule-cal-${test.round}`))) toggleRaceSchedule('cal', test.round);
         }
 
         // Pannelli "Risultati" aperti nel riquadro "Prossimo GP". Uno che si
