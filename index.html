@@ -93,10 +93,8 @@
             background: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, .1) 16%, rgba(0, 0, 0, .7) 42%, rgba(0, 0, 0, .7) 58%, rgba(255, 255, 255, .1) 84%, rgba(255, 255, 255, .2));
             -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
             mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-        /* --tab-shrink (0 = grande, 1 = piccola) segue lo scorrimento, senza
-           transizione; solo a dito fermo a metà strada la barra completa il
-           passaggio da sola (.snapping). */
-        .tab-bar.snapping .tab-bar-glass { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+        /* --tab-shrink (0 = grande, 1 = piccola) segue lo scorrimento con una
+           molla breve (vedi tabShrink): nessuna transizione da aggiungere. */
         /* La goccia scurisce il vetro. --tab-rest (1 = ferma, 0 = lente
            sollevata) toglie l'effetto un po' alla volta: con opacity, su
            iPhone un vetro rischia di perdere la sfocatura. La versione
@@ -109,6 +107,11 @@
             padding: 4px 0 0; border-radius: 999px; color: #fff; font-size: 10px; line-height: 13px; font-weight: 500; white-space: nowrap;
             cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .25s, background-color .25s; }
         .tab-bar button + button { margin-left: -9px; }
+        /* Si tocca tutta la barra, bordo compreso: le voci sono pillole, e
+           negli angoli tra l'una e l'altra il dito non trovava niente. */
+        .tab-bar button::after { content: ''; position: absolute; inset: -4px 0; }
+        .tab-bar button:first-of-type::after { left: -4px; border-radius: 999px 0 0 999px; }
+        .tab-bar button:last-of-type::after { right: -4px; border-radius: 0 999px 999px 0; }
         .tab-bar button svg { width: 30px; height: 28px; }
         .tab-bar button[aria-pressed="true"] { color: #FF3B30; font-weight: 600; }
         .tab-bar button:active { transform: scale(.94); }
@@ -199,7 +202,6 @@
             background: rgba(255, 255, 255, .113); }
         .tab-bar ~ .fresh-note { --scale: calc(1 - .16 * var(--tab-shrink, 0)); bottom: calc(max(8px, env(safe-area-inset-bottom) - 14px) + 70px); }
         .tab-bar ~ .fresh-note > div { transform-origin: 50% calc(100% + 70px); transform: scale(var(--scale)); }
-        .fresh-note.snapping > div { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
         html.dialog-open .fresh-note { z-index: 60; transition: transform .3s cubic-bezier(.2, .8, .2, 1) .08s; }
         html.dialog-open .tab-bar ~ .fresh-note { transform: translateY(calc(70px * var(--scale))); }
         .fresh-note button { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -4218,6 +4220,20 @@ void main() {
             return { visit, drawIcon, drawText };
         }
 
+        // Una molla, passo esatto: w = velocità, z = smorzamento (1 = si ferma
+        // senza rimbalzo). La usano la lente e la barra che si rimpicciolisce.
+        const spring = (s, to, w, z, dt) => {
+            const d = s.x - to, e = Math.exp(-z * w * dt);
+            if (z >= 1) {
+                const b = s.v + w * d;
+                s.x = to + (d + b * dt) * e;
+                s.v = (b - w * (d + b * dt)) * e;
+            } else {
+                const f = w * Math.sqrt(1 - z * z), b = (s.v + z * w * d) / f, c = Math.cos(f * dt), k = Math.sin(f * dt);
+                s.x = to + e * (d * c + b * k);
+                s.v = e * ((b * f - z * w * d) * c - (d * f + z * w * b) * k);
+            }
+        };
         // --- LENTE DELLA BARRA DELLE SEZIONI --------------------------------
         // Dal 2026-12-27 la goccia, appena la si tocca, diventa la lente del
         // Liquid Glass di iOS 27: si solleva, segue il dito (o vola sulla
@@ -4271,20 +4287,6 @@ void main() {
                 return renderer ? renderer.ready() : false;
             };
 
-            // Una molla, passo esatto: w = velocità, z = smorzamento (1 = si
-            // ferma senza rimbalzo).
-            const spring = (s, to, w, z, dt) => {
-                const d = s.x - to, e = Math.exp(-z * w * dt);
-                if (z >= 1) {
-                    const b = s.v + w * d;
-                    s.x = to + (d + b * dt) * e;
-                    s.v = (b - w * (d + b * dt)) * e;
-                } else {
-                    const f = w * Math.sqrt(1 - z * z), b = (s.v + z * w * d) / f, c = Math.cos(f * dt), k = Math.sin(f * dt);
-                    s.x = to + e * (d * c + b * k);
-                    s.v = e * ((b * f - z * w * d) * c - (d * f + z * w * b) * k);
-                }
-            };
             const between = (a, v, b) => Math.min(b, Math.max(a, v));
 
             const step = (r, dt) => {
@@ -4435,6 +4437,7 @@ void main() {
                 // da dov'era, non saltare avanti.
                 const dt = between(0, (now - r.now) / 1000, .034);
                 r.now = now;
+                tabShrink.follow(now);
                 try {
                     // Pagina appena aperta o scheda grafica azzerata: intanto si
                     // muove la goccia, e la lente si solleva appena è pronta.
@@ -4631,44 +4634,57 @@ void main() {
                 if (justDragged) { justDragged = false; ev.stopPropagation(); }
             }, true);
         })();
-        // Scorrendo giù la barra si rimpicciolisce, risalendo torna grande,
-        // come nelle app di sistema: segue lo scorrimento pixel per pixel
-        // (TAB_SHRINK_PX di pagina per il passaggio completo), senza scatti.
-        // In cima alla pagina è sempre grande. Se lo scorrimento si ferma a
-        // metà passaggio, la barra lo completa verso lo stato più vicino.
+        // Scorrendo giù la barra si rimpicciolisce, risalendo torna grande, e
+        // le tre sezioni restano sempre visibili. Il passaggio completo vale
+        // TAB_SHRINK_PX di pagina; in cima è sempre grande, e se lo scorrimento
+        // si ferma a metà la barra lo completa verso lo stato più vicino.
+        // La misura a schermo insegue quella giusta con una molla di circa due
+        // decimi (dal 2026-12-28): con un colpo di dito veloce i 70px passano
+        // in un fotogramma solo, e la barra cambiava misura di scatto.
         // L'avviso "Dati nuovi", subito sopra, la segue (stessi valori).
-        (() => {
+        const tabShrink = (() => {
             const TAB_SHRINK_PX = 70;
-            let lastY = Math.max(0, window.scrollY), shrink = 0, ticking = false, idle = null;
-            const bar = document.getElementById('tabBar');
-            if (!bar) return;
-            const both = [bar, document.getElementById('freshNote')];
-            const apply = () => both.forEach(el => el.style.setProperty('--tab-shrink', shrink.toFixed(3)));
-            const snap = on => both.forEach(el => el.classList.toggle('snapping', on));
+            const both = ['tabBar', 'freshNote'].map(id => document.getElementById(id));
+            if (!both[0]) return { follow() {} };
+            const size = { x: 0, v: 0 };
+            let lastY = Math.max(0, window.scrollY), goal = 0, last = 0, frame = 0, idle = null;
+            // Un passo a fotogramma, chiunque lo chieda per primo: anche la
+            // lente, che subito dopo misura la barra.
+            const follow = now => {
+                if (!frame || now === last) return;
+                const dt = last ? Math.min(.034, (now - last) / 1000) : .016;
+                last = now;
+                spring(size, goal, 25, 1, dt);
+                if (reducedMotion() || (Math.abs(size.x - goal) < .002 && Math.abs(size.v) < .05)) {
+                    Object.assign(size, { x: goal, v: 0 });
+                    cancelAnimationFrame(frame);
+                    frame = last = 0;
+                }
+                both.forEach(el => el.style.setProperty('--tab-shrink', size.x.toFixed(3)));
+            };
+            const tick = now => {
+                frame = requestAnimationFrame(tick);
+                follow(now);
+            };
+            const aim = to => {
+                goal = to;
+                if (goal === size.x) return;
+                tabLens.refresh(300);
+                if (!frame) frame = requestAnimationFrame(tick);
+            };
             window.addEventListener('scroll', () => {
-                if (ticking) return;
-                ticking = true;
-                requestAnimationFrame(() => {
-                    ticking = false;
-                    // Niente rimbalzo elastico di iPhone in cima e in fondo.
-                    const maxY = document.documentElement.scrollHeight - window.innerHeight;
-                    const y = Math.min(Math.max(0, window.scrollY), Math.max(0, maxY));
-                    shrink = Math.min(1, Math.max(0, shrink + (y - lastY) / TAB_SHRINK_PX));
-                    shrink = Math.min(shrink, y / TAB_SHRINK_PX);
-                    lastY = y;
-                    // In cima si arriva anche di colpo (cambio di sezione): la
-                    // barra torna grande con la sua transizione.
-                    snap(y === 0);
-                    apply();
-                    clearTimeout(idle);
-                    idle = setTimeout(() => {
-                        if (shrink <= 0 || shrink >= 1) return;
-                        shrink = shrink < .5 ? 0 : 1;
-                        snap(true);
-                        apply();
-                    }, 160);
-                });
+                // Niente rimbalzo elastico di iPhone in cima e in fondo.
+                const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+                const y = Math.min(Math.max(0, window.scrollY), maxY), dy = y - lastY;
+                // Risalendo vicino alla cima si accorcia in proporzione, per
+                // essere grande proprio in cima da qualunque misura si parta.
+                const to = dy < 0 ? Math.min(goal + dy / TAB_SHRINK_PX, goal * y / lastY) : goal + dy / TAB_SHRINK_PX;
+                lastY = y;
+                aim(Math.min(1, Math.max(0, to)));
+                clearTimeout(idle);
+                idle = setTimeout(() => aim(goal < .5 ? 0 : 1), 160);
             }, { passive: true });
+            return { follow };
         })();
 
         // Parti della pagina di ogni vista: quella appena aperta sfuma in
