@@ -12,7 +12,7 @@ on:
   # quella di fine stagione (notify-season.js), che aspetta il racconto della
   # stagione scritto da update-stats.yml: per questo parte anche dopo le
   # statistiche. Dal 2026-12-28 anche quella dei test invernali
-  # (notify-tests.js), una sola, a test finiti.
+  # (notify-tests.js), alla fine di ogni sessione di test.
   workflow_run:
     workflows:
       - "Aggiorna pole position F1"
@@ -99,8 +99,8 @@ jobs:
           WEBPUSH_SUBSCRIPTIONS: ${{ secrets.WEBPUSH_SUBSCRIPTIONS }}
         run: node scripts/notify-season.js
 
-      # Notifica dei test invernali (scripts/notify-tests.js): una sola, dopo
-      # l'ultima giornata. continue-on-error come per la pole.
+      # Notifica dei test invernali (scripts/notify-tests.js): una per sessione
+      # di test, dopo la sua ultima giornata. continue-on-error come per la pole.
       - name: Notifica dei test invernali
         id: tests
         continue-on-error: true

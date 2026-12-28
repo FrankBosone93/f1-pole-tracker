@@ -71,7 +71,7 @@ const SESSIONS = {
     race: { name: 'Race', minutes: 120, label: 'Gara' },
 };
 const label = a => (a.key === 'season' ? `Fine stagione ${a.year}`
-    : a.key === 'test' ? `Test invernali, giorno ${a.day}`
+    : a.key === 'test' ? `Test invernali, giorno ${a.day}, ${a.circuit}`
         : `${SESSIONS[a.key].label}, ${a.circuit}`);
 
 // --- Appuntamenti ---------------------------------------------------------------
@@ -111,14 +111,14 @@ function appointments({ calendar, telemetry, notifiedPole, notified, notifiedSea
     races.forEach(r => add(season, r));
     if (calendar.nextSeason?.race) add(Number(calendar.nextSeason.season), calendar.nextSeason.race);
 
-    // Test invernali: i risultati di ogni giornata e, dopo l'ultima, la notifica
-    // (notify-tests.js), che dopo un giorno non parte più.
-    testDays(calendar.tests).forEach(({ test, key, day, rows }, i, all) => {
-        const last = i === all.length - 1;
+    // Test invernali: i risultati di ogni giornata e, dopo l'ultima di ogni
+    // sessione di test, la sua notifica (notify-tests.js).
+    testDays(calendar.tests).forEach(({ test, key, day, rows }) => {
+        const last = day.date === test.date;
         const at = dayEnd(day) + AFTER_END_MINUTES * MINUTE;
         list.push({
             id: `${season}|test|${day.date}`, key: 'test', year: season, circuit: test.circuit, day: Number(key.slice(3)), date: day.date,
-            at, until: at + (last ? 26 : 4) * HOUR, done: !!rows?.length && (!last || notifiedTests?.season === season),
+            at, until: at + (last ? 26 : 4) * HOUR, done: !!rows?.length && (!last || notifiedTests?.test === test.date),
         });
     });
 

@@ -1533,6 +1533,7 @@
         //   s    = "stagione" con #mode=stats: su telefono porta al racconto
         //          della stagione (tocco della notifica di fine stagione);
         //          "test" = riepilogo dei test invernali (tocco della loro notifica)
+        //   d    = con s=test, l'ultimo giorno di quella sessione di test
         //   n    = aggiunto da sw.js quando si tocca una notifica con la web
         //          app già aperta (vedi l'ascolto di hashchange in initApp)
         // L'hash non arriva mai al server (il sito è statico) e si aggiorna con
@@ -1542,7 +1543,7 @@
         const NOTIFICATION_RELOAD_AFTER_MS = 10000;
         function parseUrlState() {
             const p = new URLSearchParams(location.hash.replace(/^#/, ''));
-            return { site: p.get('mode'), circuit: p.get('c'), mode: p.get('view'), year: p.get('y'), compare: p.get('vs'), a: p.get('a'), b: p.get('b'), focus: p.get('s') };
+            return { site: p.get('mode'), circuit: p.get('c'), mode: p.get('view'), year: p.get('y'), compare: p.get('vs'), a: p.get('a'), b: p.get('b'), focus: p.get('s'), date: p.get('d') };
         }
 
         function buildUrlHash() {
@@ -2848,7 +2849,7 @@
             else if (urlState.site === 'stats') {
                 await setSiteMode('stats');
                 if (urlState.focus === 'stagione') focusSeasonStory();
-            } else if (urlState.focus === 'test') focusTests();
+            } else if (urlState.focus === 'test') focusTests(urlState.date);
 
             // Hash incollato/modificato a mano nella stessa scheda (replaceState
             // non lo fa scattare, quindi nessun ciclo con syncUrlState).
@@ -2895,7 +2896,7 @@
                 if (siteMode !== 'quali') setSiteMode('quali');
                 if (!uniqueCircuits.includes(state.circuit)) { // riscrive l'indirizzo con lo stato reale
                     syncUrlState();
-                    if (state.focus === 'test') focusTests();
+                    if (state.focus === 'test') focusTests(state.date);
                     return;
                 }
                 select.value = state.circuit;
@@ -3137,6 +3138,8 @@
         const winterTests = data => (data?.tests || []).map((t, i, all) => ({
             ...t, isTest: true, round: `test${i + 1}`, name: all.length > 1 ? `Test invernali ${i + 1}` : 'Test invernali',
         }));
+        // Finito: ci sono i risultati dell'ultima giornata.
+        const testIsOver = test => !!test.results[Object.keys(test.schedule).pop()]?.length;
         // Righe di un GP o di un test: [[chiave, etichetta], ...].
         const sessionLabels = race => race.isTest ? Object.keys(race.schedule).map(key => [key, `Giorno ${key.slice(3)}`]) : SESSION_LABELS;
 
@@ -3301,7 +3304,7 @@
         // il riepilogo di tutte le giornate, "Tempi" o "Giri per squadra".
         function testSummaryRow(test, idPrefix) {
             const best = testBestLaps(test);
-            if (!best.length || !test.results[Object.keys(test.schedule).pop()]?.length) return '';
+            if (!best.length || !testIsOver(test)) return '';
             const panelId = `${idPrefix}-results-${test.round}-riepilogo`;
             const tab = (view, label) => `<button type="button" data-view="${view}" onclick="showTestView('${view}')" aria-pressed="${testView === view}" class="flex-1 py-1.5 text-xs font-semibold transition-colors cursor-pointer">${label}</button>`;
             const content = (view, html) => `<div data-view="${view}"${testView === view ? '' : ' hidden'}>${html}</div>`;
@@ -3915,14 +3918,16 @@
             showResultPanels(openPanelIds);
         }
 
-        // Link della notifica dei test invernali (#s=test): apre il loro
-        // riepilogo nel riquadro in alto o, passata quella settimana, nel
-        // Calendario.
-        function focusTests() {
-            const test = featuredTests() || winterTests(calendarData).pop();
+        // Link della notifica dei test invernali (#s=test&d=2027-02-27): apre il
+        // riepilogo della sessione di test finita quel giorno, nel riquadro in alto
+        // o, passata la sua settimana, nel Calendario. Senza d, o se non c'è,
+        // l'ultima finita.
+        function focusTests(date) {
+            const tests = winterTests(calendarData);
+            const test = tests.find(t => t.date === date) || tests.filter(testIsOver).pop() || tests[0];
             if (!test) return;
             window.scrollTo(0, 0);
-            if (featuredTests()) return showResultPanels(['widget-mobile', 'widget-desktop'].map(id => `${id}-results-${test.round}-riepilogo`));
+            if (featuredTests()?.round === test.round) return showResultPanels(['widget-mobile', 'widget-desktop'].map(id => `${id}-results-${test.round}-riepilogo`));
             if (document.getElementById('calendarPanel').classList.contains('hidden')) toggleCalendarPanel();
             showResultPanels([`cal-results-${test.round}-riepilogo`]);
             if (!slideIsOpen(document.getElementById(`raceSchedule-cal-${test.round}`))) toggleRaceSchedule('cal', test.round);

@@ -204,7 +204,8 @@ Dal 2026-12-28, per le stagioni dal 2027 (`FIRST_SEASON` in `scripts/lib/winter-
 - **Orari:** OpenF1 inserisce i test con ore provvisorie, e finché è così è sbagliato anche il fuso orario (`hasOfficialTime`): il sito mostra solo il giorno, e l'ora e il conto alla rovescia arrivano con il programma ufficiale. Date e circuito seguono OpenF1 da soli.
 - **Risultati ogni sera, circa mezz'ora dopo la fine, non dal vivo:** OpenF1 gratuita è chiusa da mezz'ora prima a mezz'ora dopo ogni giornata. La sera manca spesso il segnale di fine delle altre sessioni ("SESSION FINISHED", assente in 8 giornate su 12 tra 2024 e 2026): `testDayState` considera finita la giornata se l'ultimo segnale non è una partenza o una ripresa e la direzione gara tace da 20 minuti, e completi i risultati se comprendono gli ultimi giri. Provata su quelle 12 giornate: 10 pronte 31 minuti dopo la fine prevista, le due prolungate di un'ora (26 febbraio 2025, 13 febbraio 2026) 20-30 minuti dopo la fine vera. Passate due ore e mezza si salvano comunque i risultati che ci sono, e si ricontrollano per due giorni.
 - **Stagione nuova che Jolpica non ha ancora:** durante una giornata di test OpenF1 è chiusa e resterebbe solo Jolpica, che il 28 dicembre 2026 non aveva nessuna gara del 2027: il sito sarebbe tornato al calendario del 2026. Ora in quel caso resta il calendario già salvato (`savedCalendar` in `scripts/lib/season-calendar.js`).
-- **Notifica:** una sola, a test finiti (vedi [Notifica dei test invernali](#notifica-dei-test-invernali)).
+- **Più sessioni di test nello stesso anno** (nel 2026 erano due): "Test invernali 1", "Test invernali 2"..., ognuna con i suoi giorni, il suo riepilogo e la sua notifica.
+- **Notifica:** una per ogni sessione di test, alla fine dei suoi giorni (vedi [Notifica dei test invernali](#notifica-dei-test-invernali)).
 
 ## Notifiche: dopo ogni GP e dopo la qualifica (ntfy)
 
@@ -256,7 +257,7 @@ Tocca per il racconto della stagione.
 
 ### Notifica dei test invernali
 
-Dal 2026-12-28 `scripts/notify-tests.js`, ultimo passaggio di `notify-gp.yml`, manda una sola notifica a test finiti, stessi canali (ntfy e web app). Nelle singole giornate niente: i tempi dei test sono indicativi e ogni sera i risultati sono già sul sito. Con i dati degli ultimi test del 2026 (18-20 febbraio) sarebbe stata:
+Dal 2026-12-28 `scripts/notify-tests.js`, ultimo passaggio di `notify-gp.yml`, manda una notifica alla fine di ogni sessione di test, che duri tre giorni, quattro o altro, con i dati di quei soli giorni; stessi canali (ntfy e web app). Nelle singole giornate niente: i tempi dei test sono indicativi e ogni sera i risultati sono già sul sito. Con i dati degli ultimi test del 2026 (18-20 febbraio) sarebbe stata:
 
 ```
 ⏱️ Test Bahrain: 1° Leclerc
@@ -264,9 +265,9 @@ Dal 2026-12-28 `scripts/notify-tests.js`, ultimo passaggio di `notify-gp.yml`, m
 Mercedes: 432 giri.
 ```
 
-- Il tocco apre il riepilogo dei test (link `#s=test`): nel riquadro in alto o, passata quella settimana, nel Calendario.
-- **Quando:** appena ci sono i risultati di tutte le giornate, di solito una mezz'ora dopo la fine dell'ultima, e al massimo due giorni dopo. Se 20 ore dopo la fine ne manca ancora una, un solo avviso al proprietario (**🔧 "Test invernali 2027: risultati non arrivati"**).
-- **Una sola per stagione:** stato in `status/notified-tests.json`. Se i test sono più d'uno parla dell'ultimo, lo stesso del riepilogo. Un errore di questo passaggio non blocca le altre notifiche.
+- Il tocco apre il riepilogo di quella sessione (link `#s=test&d=2027-02-27`, con il suo ultimo giorno): nel riquadro in alto o, passata quella settimana, nel Calendario.
+- **Quando:** appena ci sono i risultati di tutte le giornate della sessione, di solito una mezz'ora dopo la fine dell'ultima, e al massimo due giorni dopo. Una giornata annullata non si aspetta. Se 20 ore dopo la fine ne manca ancora una, un solo avviso al proprietario (**🔧 "Test Bahrain: risultati non arrivati"**).
+- **Una sola per sessione di test:** `status/notified-tests.json` ricorda l'ultima notificata, con il suo ultimo giorno. Un errore di questo passaggio non blocca le altre notifiche.
 - Prova senza inviare: `node scripts/notify-tests.js --dry-run`.
 
 ### Notifiche nella web app (schermata Home)
@@ -335,6 +336,7 @@ Formato: `#c=Monza&view=telemetry&y=2023&vs=2024`
 - `y` — anno principale della telemetria; assente = 2026.
 - `vs` — anno di confronto della telemetria.
 - `s` — dove portare la pagina, per i link delle notifiche: `test` apre il riepilogo dei test invernali, `stagione` (con `mode=stats`) il racconto della stagione.
+- `d` — con `s=test`, l'ultimo giorno della sessione di test da aprire (es. `2027-02-27`); assente = l'ultima finita.
 
 Cliccando sul titolo **F1 POLE TRACKER** il sito si ricarica aggiornato e torna alla home (indirizzo senza circuito né vista), cancellando le personalizzazioni della sessione di consultazione; prima di ricaricare rivalida `index.html` saltando la cache HTTP (GitHub Pages la tiene 10 minuti).
 
@@ -359,7 +361,7 @@ Dal 2026-12-28 dati, statistiche e notifiche partono **circa mezz'ora dopo la fi
 - **Come arriva all'ora giusta:** con i timer di GitHub, quattro ambienti del repository (Settings → Environments) con un "Wait timer": `attesa-1-giorno` (1440 minuti), `attesa-3-ore` (180), `attesa-30-minuti` (30), `attesa-5-minuti` (5). Un lavoro che usa un ambiente parte solo a tempo scaduto, senza tenere accesa nessuna macchina (nella prova del 27 dicembre 2026 da 5 a 19 secondi di ritardo). Ogni giro legge `calendar.json`, sceglie il timer più lungo che ci sta, aspetta e si rilancia da solo; gli ultimi minuti li aspetta lo script. Se un timer non aspetta (ambiente cancellato: GitHub lo ricrea senza attesa) l'orologio si ferma con un errore invece di rilanciarsi a raffica.
 - **Quando lancia:** 31 minuti dopo la fine prevista, appena OpenF1 gratuita riapre (è chiusa da mezz'ora prima a mezz'ora dopo ogni sessione), se su OpenF1 la sessione risulta finita da almeno 10 minuti e i risultati sono pubblicati. Una bandiera rossa non conta come fine (per OpenF1 è un segnale diverso): si aspetta la fine vera. Finché manca qualcosa ricontrolla ogni 5 minuti, dopo tre ore ogni 30 (sulle nove sessioni 2024-2026 finite più in ritardo sarebbe partito 11-16 minuti dopo la fine vera); intanto dopo due ore, e poi una volta l'ora, lancia comunque (per qualifica e gara c'è il ripiego di Jolpica). Se la sessione è stata spostata o cancellata aggiorna il calendario e segue il nuovo orario.
 - **Cosa lancia:** `update-calendar.yml`, `update-stats.yml` e `notify-gp.yml`, gli stessi degli orari fissi, richiamati con `workflow_call` uno dopo l'altro (GitHub non fa scattare `workflow_run` dopo un giro lanciato da un altro workflow). Al giro dopo guarda i file: per la qualifica servono notifica della pole e telemetria, per la gara la notifica del GP, per le altre sessioni i risultati. Se manca qualcosa rilancia dopo 8, 8, 10, 15, 30, 30 minuti e poi ogni ora, al massimo fino al via della gara (qualifica), a 4 ore dopo la scadenza del giorno dopo (gara) o per due ore (le altre). Il giorno dopo l'ultima gara c'è anche un appuntamento per la notifica di fine stagione.
-- **Test invernali:** un appuntamento dopo ogni giornata, con i segnali di fine propri dei test (vedi [Test invernali](#test-invernali)); quello dell'ultima resta valido fino al giorno dopo, per la notifica.
+- **Test invernali:** un appuntamento dopo ogni giornata, con i segnali di fine propri dei test (vedi [Test invernali](#test-invernali)); quello dell'ultima di ogni sessione di test resta valido fino al giorno dopo, per la notifica.
 - **Come parte:** con i suoi orari e alla fine dei giri di news, meteo e calendario. Se un orologio gira già, o se il prossimo appuntamento è a più di 3 giorni, si ferma subito: ne basta uno partito prima del weekend. Se un giro fallisce si riprova dopo 5 minuti, al massimo sei volte di fila; se la catena si interrompe lo stesso, riparte con il primo di questi orari. Gli orari fissi di tutti gli altri workflow restano come riserva.
 - **Prossimi appuntamenti:** `node scripts/session-clock.js --list`. **Prova:** Actions → Orologio delle sessioni F1 → Run workflow con un orario UTC nel campo "prova": a quell'ora lancia un aggiornamento vero, una volta sola. **Per spegnerlo:** Actions → Orologio delle sessioni F1 → "…" → Disable workflow, poi annullare il giro in attesa.
 

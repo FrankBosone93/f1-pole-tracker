@@ -12,7 +12,7 @@
 // la C4, e per un giro migliore su cinque non la sa.
 //
 // Usato da update-calendar.js e build-history.js (dati), session-clock.js
-// (giornata finita?) e notify-tests.js (notifica a test finiti).
+// (giornata finita?) e notify-tests.js (notifica a fine sessione di test).
 //
 // tests = [{
 //   circuit, weekendStart, date,           primo e ultimo giorno
