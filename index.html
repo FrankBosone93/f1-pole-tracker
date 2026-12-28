@@ -130,8 +130,11 @@
         #tabBarDesktopSlot .tab-bar { position: static; justify-content: flex-start; transform: none; visibility: visible; transition: none; }
         #tabBarDesktopSlot .tab-bar-glass { transform: none; transition: none; }
         /* Versione compatta: icona e nome affiancati, per stare nello spazio
-           tra le Novità e la scelta del circuito senza allungare l'intestazione. */
-        #tabBarDesktopSlot .tab-bar button { flex-direction: row; justify-content: center; flex: 1 1 0; gap: 5px; width: auto; height: 38px; margin: 0; padding: 0 4px; font-size: 13px; }
+           tra le Novità e la scelta del circuito senza allungare l'intestazione.
+           Nomi da 11px e non di più: sotto la lente ogni voce cresce del 16%
+           attorno al suo centro, e con quelli da 13px il nome arrivava a
+           toccare l'icona della sezione dopo. */
+        #tabBarDesktopSlot .tab-bar button { flex-direction: row; justify-content: center; flex: 1 1 0; gap: 6px; width: auto; height: 38px; margin: 0; padding: 0 4px; font-size: 11px; }
         /* Larga quanto il menu "Scegli un circuito" (colonna md:w-80, 320px). */
         #tabBarDesktopSlot .tab-bar-glass { width: 20rem; box-sizing: border-box; }
         /* flex: none: senza, le icone si stringevano per far posto alle scritte
