@@ -39,10 +39,10 @@
         html { scrollbar-gutter: stable; }
         /* Barra delle sezioni in basso, solo su telefono (dal 2026-12-08), in
            stile vetro di iOS: pillola che galleggia sopra il contenuto, sfondo
-           traslucido e sfocato, bordo chiaro e una "goccia" che scivola sulla
-           sezione attiva. Scorrendo giù si rimpicciolisce, risalendo torna
-           grande. Sul telefono sostituisce l'interruttore in alto (#modeToggle),
-           che su computer resta. viewport-fit=cover nel meta viewport serve per
+           traslucido e sfocato e una "goccia" che scivola sulla sezione
+           attiva. Scorrendo giù si rimpicciolisce, risalendo torna grande. Sul
+           telefono sostituisce l'interruttore in alto (#modeToggle), che su
+           computer resta. viewport-fit=cover nel meta viewport serve per
            env(safe-area-inset-bottom): lo spazio della barra di sistema. Dal
            2026-12-08 la barra scende dentro quello spazio (14px meno), come le
            barre delle app di sistema, che stanno accanto alla lineetta. */
@@ -73,30 +73,51 @@
         .tab-bar { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
         html.dialog-open .tab-bar { transform: translateY(calc(100% + 48px)); visibility: hidden;
             transition: transform .2s cubic-bezier(.4, 0, 1, 1), visibility 0s .2s; }
-        .tab-bar-glass { pointer-events: auto; position: relative; display: flex; gap: 2px; padding: 5px; border-radius: 999px;
-            background: rgba(44, 44, 48, .55); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, .14);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -1px 0 rgba(255, 255, 255, .06);
+        /* Dal 2026-12-28 è come la barra di iOS 27, con misure e colori rilevati
+           su quella vera: 275x62 px, voci da 95x54 accavallate di 9, nomi da
+           10px, bianco quello che non è scelto e la goccia più scura della
+           barra. Il vetro sta in ::before e il filo di luce in ::after, non
+           sulla barra stessa: anche la goccia è un vetro, e dentro un elemento
+           con backdrop-filter non vedrebbe quello che c'è sotto. opacity(97%)
+           lascia intravedere appena la pagina nitida, come su iPhone.
+           Premuta, la barra si schiarisce un poco, di più sotto il dito
+           (--tab-glow e --tab-finger, li muove tabLens). */
+        .tab-bar-glass { pointer-events: auto; position: relative; display: flex; padding: 4px; border-radius: 999px;
             transform-origin: 50% 100%; transform: scale(calc(1 - .16 * var(--tab-shrink, 0))); }
+        .tab-bar-glass::before, .tab-bar-glass::after, .fresh-note > div::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+        .tab-bar-glass::before { background: radial-gradient(circle at var(--tab-finger, 50%) 50%, rgba(255, 255, 255, calc(.045 * var(--tab-glow, 0))), transparent 47px), rgba(255, 255, 255, calc(.113 + .055 * var(--tab-glow, 0))); }
+        .tab-bar-glass::before, .fresh-note > div { -webkit-backdrop-filter: blur(14px) saturate(131%) brightness(69%) opacity(97%); backdrop-filter: blur(14px) saturate(131%) brightness(69%) opacity(97%);
+            box-shadow: inset 0 3px 4px -2px rgba(255, 255, 255, .1), inset 0 -3px 4px -2px rgba(255, 255, 255, .1); }
+        /* Il bordo: un filo di luce sopra e sotto, scuro ai lati. */
+        .tab-bar-glass::after, .fresh-note > div::after { z-index: 2; padding: .8px;
+            background: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, .1) 16%, rgba(0, 0, 0, .7) 42%, rgba(0, 0, 0, .7) 58%, rgba(255, 255, 255, .1) 84%, rgba(255, 255, 255, .2));
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
         /* --tab-shrink (0 = grande, 1 = piccola) segue lo scorrimento, senza
            transizione; solo a dito fermo a metà strada la barra completa il
            passaggio da sola (.snapping). */
         .tab-bar.snapping .tab-bar-glass { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
-        .tab-bar-blob { position: absolute; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 999px;
-            background-color: rgba(255, 255, 255, .13); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
-            transition: left .4s cubic-bezier(.34, 1.3, .64, 1), width .4s cubic-bezier(.34, 1.3, .64, 1), transform .2s, background-color .2s; }
-        .tab-bar button { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 88px;
-            padding: 7px 14px 6px; border-radius: 999px; color: rgba(235, 235, 245, .62); font-size: 10.5px; font-weight: 600; letter-spacing: .01em;
-            cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .25s; }
-        .tab-bar button svg { width: 23px; height: 23px; }
-        .tab-bar button[aria-pressed="true"] { color: #FF3B30; }
+        /* La goccia scurisce il vetro. --tab-rest (1 = ferma, 0 = lente
+           sollevata) toglie l'effetto un po' alla volta: con opacity, su
+           iPhone un vetro rischia di perdere la sfocatura. La versione
+           -webkit-, per Safari fino al 17, resta fissa: lì var() non va. */
+        .tab-bar-blob { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 999px;
+            -webkit-backdrop-filter: blur(2px) saturate(130%) brightness(75.2%) contrast(113.6%);
+            backdrop-filter: blur(2px) saturate(calc(1 + .3 * var(--tab-rest, 1))) brightness(calc(1 - .248 * var(--tab-rest, 1))) contrast(calc(1 + .136 * var(--tab-rest, 1)));
+            transition: left .4s cubic-bezier(.34, 1.3, .64, 1), width .4s cubic-bezier(.34, 1.3, .64, 1), transform .2s; }
+        .tab-bar button { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; box-sizing: border-box; width: 95px; height: 54px;
+            padding: 4px 0 0; border-radius: 999px; color: #fff; font-size: 10px; line-height: 13px; font-weight: 500; white-space: nowrap;
+            cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .25s, background-color .25s; }
+        .tab-bar button + button { margin-left: -9px; }
+        .tab-bar button svg { width: 30px; height: 28px; }
+        .tab-bar button[aria-pressed="true"] { color: #FF3B30; font-weight: 600; }
         .tab-bar button:active { transform: scale(.94); }
         /* Dal 2026-12-17 la barra c'è anche su computer, al posto
            dell'interruttore in alto (#modeToggle, nascosto ovunque): ferma
            nell'intestazione, tra la riga delle Novità e "Scegli un circuito"
            (#tabBarDesktopSlot, spostata da placeHeaderControls), senza
-           rimpicciolimento. Il passaggio del mouse schiarisce le sezioni non
-           attive. */
+           rimpicciolimento. Il passaggio del mouse schiarisce lo sfondo delle
+           sezioni non attive. */
         .tab-bar { display: flex; }
         #modeToggle { display: none !important; }
         @media (max-width: 767px) {
@@ -104,37 +125,32 @@
             #toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
         }
         #tabBarDesktopSlot .tab-bar { position: static; justify-content: flex-start; transform: none; visibility: visible; transition: none; }
-        #tabBarDesktopSlot .tab-bar-glass { transform: none; transition: none; padding: 4px; }
+        #tabBarDesktopSlot .tab-bar-glass { transform: none; transition: none; }
         /* Versione compatta: icona e nome affiancati, per stare nello spazio
            tra le Novità e la scelta del circuito senza allungare l'intestazione. */
-        #tabBarDesktopSlot .tab-bar-blob { top: 4px; bottom: 4px; }
-        #tabBarDesktopSlot .tab-bar button { flex-direction: row; justify-content: center; flex: 1 1 0; gap: 5px; min-width: 0; padding: 8px 4px; font-size: 13px; letter-spacing: 0; white-space: nowrap; }
+        #tabBarDesktopSlot .tab-bar button { flex-direction: row; justify-content: center; flex: 1 1 0; gap: 5px; width: auto; height: 38px; margin: 0; padding: 0 4px; font-size: 13px; }
         /* Larga quanto il menu "Scegli un circuito" (colonna md:w-80, 320px). */
         #tabBarDesktopSlot .tab-bar-glass { width: 20rem; box-sizing: border-box; }
         /* flex: none: senza, le icone si stringevano per far posto alle scritte
            (14, 8 e 9 px invece di 19, tutte diverse). */
-        #tabBarDesktopSlot .tab-bar button svg { flex: none; width: 17px; height: 17px; }
-        @media (hover: hover) { .tab-bar button[aria-pressed="false"]:hover { color: rgba(235, 235, 245, .9); } }
+        #tabBarDesktopSlot .tab-bar button svg { flex: none; width: 19px; height: 18px; }
+        @media (hover: hover) { #tabBarDesktopSlot .tab-bar-glass:not(.lens, .dragging) button[aria-pressed="false"]:hover { background-color: rgba(255, 255, 255, .07); } }
         /* Goccia trascinabile da una sezione all'altra (dal 2026-12-27, vedi
            tabDrag). In verticale il dito continua a scorrere la pagina. Le
            regole .dragging servono solo dove manca la lente (più sotto):
-           afferrata, la goccia si allarga e si schiarisce appena, segue il
-           dito senza ritardo, e si colora la sezione su cui si fermerebbe. */
+           afferrata, la goccia si allarga appena, segue il dito senza ritardo,
+           e si colora la sezione su cui si fermerebbe. */
         .tab-bar-glass { touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
         .tab-bar button[aria-pressed="true"] { cursor: grab; }
         .tab-bar-glass.dragging, .tab-bar-glass.dragging button { cursor: grabbing; }
-        .tab-bar-glass.dragging button { transform: none; color: rgba(235, 235, 245, .62); }
-        .tab-bar-glass.dragging button.near { color: #FF3B30; }
-        .tab-bar-glass.dragging .tab-bar-blob { transform: scale(1.05); background-color: rgba(255, 255, 255, .2); transition: transform .2s, background-color .2s; }
-        /* Con la lente (vedi tabLens): la goccia segue le sue molle, i nomi
-           rossi li disegna la tela, e la barra premuta si schiarisce un poco,
-           di più sotto il dito. */
+        .tab-bar-glass.dragging button, .tab-bar-glass.lens button { transform: none; color: #fff; font-weight: 500; }
+        .tab-bar-glass.dragging button.near, .tab-bar-glass.lens button.near { color: #FF3B30; font-weight: 600; }
+        .tab-bar-glass.dragging .tab-bar-blob { transform: scale(1.05); transition: transform .2s; }
+        /* Con la lente (vedi tabLens): la goccia segue le sue molle e i nomi
+           rossi li disegna la tela. */
         .tab-lens { position: fixed; z-index: 41; visibility: hidden; pointer-events: none; }
-        .tab-bar-glass.lens button { transform: none; transition: none; color: rgba(235, 235, 245, .62); }
-        .tab-bar-glass.lens button.near { color: #FF3B30; }
-        .tab-bar-glass.lens .tab-bar-blob { transform: none; background-color: rgba(255, 255, 255, .13); transition: none; }
-        .tab-bar-glass.lens::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; opacity: var(--tab-glow, 0);
-            background: radial-gradient(circle at var(--tab-finger, 50%) 50%, rgba(255, 255, 255, .045), transparent 47px), rgba(255, 255, 255, .055); }
+        .tab-bar-glass.lens button { transition: none; }
+        .tab-bar-glass.lens .tab-bar-blob { transform: none; transition: none; }
         /* Tasti della stagione sotto il riquadro "Prossimo GP" (computer):
            quattro in riga se c'è posto (da ~360px, cioè da schermi di circa
            1100px), altrimenti due per riga invece di tagliare le scritte. */
@@ -173,21 +189,19 @@
         body.phone-landscape #toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
         /* Avviso "Dati nuovi" (dal 2026-12-27, vedi checkNewData): vetro come la
            barra delle sezioni. Dove la barra è in basso (telefono) le sta
-           subito sopra, 74px = i 66 della barra più 8, e scorrendo si
+           subito sopra, 70px = i 62 della barra più 8, e scorrendo si
            rimpicciolisce e scende insieme a lei: stessa scala, intorno allo
            stesso punto. Con una finestra aperta prende il posto della barra.
            Su computer sta in basso al centro. */
         .fresh-note { position: fixed; left: 0; right: 0; bottom: 24px; z-index: 39; display: flex; justify-content: center; pointer-events: none;
             transition: transform .3s cubic-bezier(.2, .8, .2, 1), z-index 0s .2s; }
-        .fresh-note > div { pointer-events: auto; display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; white-space: nowrap;
-            background: rgba(44, 44, 48, .8); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, .14);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -1px 0 rgba(255, 255, 255, .06); }
-        .tab-bar ~ .fresh-note { --scale: calc(1 - .16 * var(--tab-shrink, 0)); bottom: calc(max(8px, env(safe-area-inset-bottom) - 14px) + 74px); }
-        .tab-bar ~ .fresh-note > div { transform-origin: 50% calc(100% + 74px); transform: scale(var(--scale)); }
+        .fresh-note > div { position: relative; pointer-events: auto; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 999px; white-space: nowrap;
+            background: rgba(255, 255, 255, .113); }
+        .tab-bar ~ .fresh-note { --scale: calc(1 - .16 * var(--tab-shrink, 0)); bottom: calc(max(8px, env(safe-area-inset-bottom) - 14px) + 70px); }
+        .tab-bar ~ .fresh-note > div { transform-origin: 50% calc(100% + 70px); transform: scale(var(--scale)); }
         .fresh-note.snapping > div { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
         html.dialog-open .fresh-note { z-index: 60; transition: transform .3s cubic-bezier(.2, .8, .2, 1) .08s; }
-        html.dialog-open .tab-bar ~ .fresh-note { transform: translateY(calc(74px * var(--scale))); }
+        html.dialog-open .tab-bar ~ .fresh-note { transform: translateY(calc(70px * var(--scale))); }
         .fresh-note button { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
         /* Si tocca tutta la pillola, bordo compreso. */
         .fresh-note button::after { content: ''; position: absolute; inset: -6px; }
@@ -197,8 +211,12 @@
         .fresh-x { width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, .13); color: #D1D1D6; font-size: 13px; line-height: 1; }
         /* Il messaggio breve in basso ("Link copiato") passa sopra l'avviso. */
         .fresh-note:not(:empty) ~ #toast { bottom: 80px; }
-        .tab-bar ~ .fresh-note:not(:empty) ~ #toast { bottom: calc(max(8px, env(safe-area-inset-bottom) - 14px) + 128px); }
-        @media (prefers-reduced-transparency: reduce) { .tab-bar-glass, .fresh-note > div { background: rgba(44, 44, 48, .97); } }
+        .tab-bar ~ .fresh-note:not(:empty) ~ #toast { bottom: calc(max(8px, env(safe-area-inset-bottom) - 14px) + 124px); }
+        @media (prefers-reduced-transparency: reduce) { .tab-bar-glass::before, .fresh-note > div { background: rgba(44, 44, 48, .97); } }
+        @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+            .tab-bar-glass::before, .fresh-note > div { background: rgba(44, 44, 48, .97); }
+            .tab-bar-blob { background-color: rgba(0, 0, 0, calc(.52 * var(--tab-rest, 1))); }
+        }
         /* Telefono ruotato in orizzontale (classe messa da applyLayoutMode):
            lo schermo è largo come un tablet ma alto meno di 500px, quindi il
            layout desktop a due colonne (grafico alto 440px) non ci starebbe.
@@ -784,15 +802,15 @@
         <div class="tab-bar-glass">
             <span class="tab-bar-blob" aria-hidden="true"></span>
             <button type="button" data-mode="quali" onclick="setSiteMode('quali')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/></svg>
+                <svg viewBox="0 0 30 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M15 5.5a11.2 11.2 0 1 1 0 22.4a11.2 11.2 0 0 1 0-22.4zM16.15 11.2a1.15 1.15 0 0 0-2.3 0v5.6a1.15 1.15 0 0 0 2.3 0z"/><path d="M12.4 3.7h5.2M15 3.7v3M24.3 8.4l1.2-1.2"/></svg>
                 <span>Qualifiche</span>
             </button>
             <button type="button" data-mode="pace" onclick="setSiteMode('pace')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18"/><path d="M6.5 14.5l4-4.5 3.5 3 5.5-6.5"/></svg>
+                <svg viewBox="0 0 30 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 7.4v17.1a2 2 0 0 0 2 2h20.8"/><path d="M9 19.8l4.7-5.4 4.7 3.5 6.2-7.7"/><path fill="currentColor" stroke-width="1.4" d="M13.7 13.1a1.3 1.3 0 1 1 0 2.6a1.3 1.3 0 0 1 0-2.6zM18.4 16.6a1.3 1.3 0 1 1 0 2.6a1.3 1.3 0 0 1 0-2.6zM24.6 8.9a1.3 1.3 0 1 1 0 2.6a1.3 1.3 0 0 1 0-2.6z"/></svg>
                 <span>Passo gara</span>
             </button>
             <button type="button" data-mode="stats" onclick="setSiteMode('stats')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V12M10 20V5M15 20V9M20 20V14"/></svg>
+                <svg viewBox="0 0 30 28" fill="currentColor" aria-hidden="true"><rect x=".9" y="16" width="8" height="11.7" rx="2.2"/><rect x="11" y="11.1" width="8" height="16.6" rx="2.2"/><rect x="21.1" y="6.2" width="8" height="21.5" rx="2.2"/></svg>
                 <span>Statistiche</span>
             </button>
         </div>
@@ -3909,17 +3927,21 @@ vec2 onCanvas(vec2 p) { return uLens.xy + p * uStretch * uUnit; }
 vec3 scene(vec2 q) {
     vec2 r = q - uBar.xy;
     vec3 page = texture2D(uPage, q / uSize).rgb;
-    page *= 1. - .5 * (1. - smoothstep(-28.5, 28.5, pill(r - vec2(0., 10. * uScale), uBar.zw) / uScale));
     float deep = -pill(r, uBar.zw) / uScale;
     if (deep < -1.) return page;
     vec3 g = texture2D(uBlur, (q - uFrame.xy) / uFrame.zw).rgb;
-    // saturate(180%) senza tagliare i colori oltre il massimo, come WebKit.
-    g = mix(vec3(dot(g, vec3(.213, .715, .072))), g, 1.8) * .45 + vec3(44., 44., 48.) / 255. * .55;
-    float up = -r.y / uBar.w, sharp = uScale * uDpr;
-    float line = clamp((deep - 1.) * sharp + .5, 0., 1.) * clamp((1. + abs(up) - deep) * sharp + .5, 0., 1.);
-    g = mix(g, vec3(1.), line * (up > 0. ? .22 : .06));
-    g = mix(g, vec3(1.), .14 * clamp((1. - deep) * sharp + .5, 0., 1.));
-    g = mix(g, vec3(1.), uGlow * (.055 + .045 * (1. - smoothstep(0., 1., length(q - uFinger) / (47. * uUnit)))));
+    // Gli stessi filtri di .tab-bar-glass::before, senza tagliare i colori
+    // oltre il massimo, come WebKit.
+    g = mix(vec3(dot(g, vec3(.213, .715, .072))), g, 1.31) * .69;
+    g = mix(page, g, .97);
+    float up = abs(r.y) / uBar.w, sharp = uScale * uDpr;
+    g = mix(g, vec3(1.), .113 + uGlow * .055);
+    g = mix(g, vec3(1.), uGlow * .045 * (1. - smoothstep(0., 1., length(q - uFinger) / (47. * uUnit))));
+    g = mix(g, vec3(1.), .06 * smoothstep(.5, 1., up) * pow(clamp(1. - deep / 6., 0., 1.), 2.));
+    // Il bordo: un filo di luce sopra e sotto, scuro ai lati.
+    vec2 rim = up > .68 ? vec2(mix(.1, .2, (up - .68) / .32), 0.) : mix(vec2(0., .7), vec2(.1, 0.), clamp((up - .16) / .52, 0., 1.));
+    float line = clamp((.8 - deep) * sharp + .5, 0., 1.);
+    g = g * (1. - line * (rim.x + rim.y)) + line * rim.x;
     return mix(page, g, clamp(deep * sharp + .5, 0., 1.));
 }
 // Icone e nomi rossi, ognuno ingrandito attorno al proprio centro.
@@ -3940,7 +3962,8 @@ vec3 look(vec2 p) {
     vec2 under = bend(bend(p, 10.5, 7.), -9., 36.);
     vec3 c = scene(onCanvas(under));
     c *= 1. - .06 * uLift * smoothstep(-4., 4., edge(under - vec2(0., 9.3)));
-    c = mix(c, vec3(1.), .13 * uRest);
+    // La goccia ferma: i filtri di .tab-bar-blob.
+    c = mix(c, max(mix(vec3(dot(c, vec3(.213, .715, .072))), c, 1.3) * .854 - .068, 0.), uRest);
     vec4 k = icons(onCanvas(bend(bend(p, 14., 11.2), 17.5, 11.2)));
     return mix(out_, k.rgb + c * (1. - k.a), inside);
 }
@@ -4285,7 +4308,9 @@ void main() {
                 if (r.held) spring(r.grow, 1, 20.1, .63, dt); else spring(r.grow, 0, 17.6, .6, dt);
                 spring(r.glow, r.held ? 1 : 0, r.held ? 62 : 12.57, 1, dt);
                 spring(r.finger, r.at, 25, 1, dt);
-                return !up && Math.abs(goal - r.x.x) < .1 && Math.abs(r.x.v) < 2 && r.lift.x < .004 && r.rest.x > .992
+                // Finita solo a dito alzato: tenendo premuto mentre la lente si
+                // prepara è tutto fermo, ma il gesto è appena cominciato.
+                return !r.held && !up && Math.abs(goal - r.x.x) < .1 && Math.abs(r.x.v) < 2 && r.lift.x < .004 && r.rest.x > .992
                     && Math.abs(r.stretch.x) < .003 && Math.abs(r.stretch.v) < .03 && Math.abs(r.grow.x) < .01 && r.glow.x < .01;
             };
 
@@ -4296,8 +4321,9 @@ void main() {
                 return { width, height, x: b.left + b.width / 2, y: b.top + b.height / 2, scale: width / glass.offsetWidth };
             };
 
-            // Icone e nomi rossi: una volta sola, a barra grande. Più fitti dello
-            // schermo, perché sotto la lente si ingrandiscono.
+            // Icone e nomi rossi: una volta sola, a barra grande, tutti nel
+            // carattere della sezione scelta. Più fitti dello schermo, perché
+            // sotto la lente si ingrandiscono.
             const drawIcons = (r, m) => {
                 const { offsetWidth: w, offsetHeight: h } = glass, fine = Math.min(window.devicePixelRatio || 1, 3) * 1.25;
                 const key = [w, h, fine].join();
@@ -4310,8 +4336,10 @@ void main() {
                 const brush = paintPage(c, { left: -1e4, top: -1e4, right: 1e4, bottom: 1e4 }, []);
                 buttons.forEach(b => {
                     const icon = b.querySelector('svg'), name = b.querySelector('span');
+                    b.style.fontWeight = 600;
                     brush.drawIcon(icon, icon.getBoundingClientRect(), '#FF3B30');
                     brush.drawText(name.firstChild, getComputedStyle(name), '#FF3B30', now);
+                    b.style.fontWeight = '';
                 });
                 renderer.setIcons(iconCanvas);
             };
@@ -4337,7 +4365,7 @@ void main() {
                 ctx.fillStyle = '#000';
                 ctx.fillRect(left, top, w, h);
                 paintPage(ctx, { left, top, right: left + w, bottom: top + h }, [bar, canvas]).visit(document.body);
-                renderer.setPage(pageCanvas, [w, h], frame, 22 * m.scale);
+                renderer.setPage(pageCanvas, [w, h], frame, 14 * m.scale);
                 drawIcons(r, m);
                 r.photo = { dpr, left, top, w, h, frame };
             };
@@ -4356,13 +4384,13 @@ void main() {
                 // Sotto la tela la goccia vera fa gli stessi movimenti: quando la
                 // lente si posa sfuma e resta lei, senza scatti.
                 blob.style.transform = `translateX(${x - r.base.center}px) scale(${width / r.base.width * sx}, ${height / r.height * sy})`;
-                blob.style.opacity = rest;
                 const near = part < .5 ? i : i + 1;
                 buttons.forEach((b, n) => b.classList.toggle('near', (!r.ready || lift < .1) && n === near));
                 const g = 1 + BAR_GROW * r.grow.x;
                 glass.style.scale = g;
                 glass.style.translate = `0 ${m.height * (g - 1) / 2}px`;
                 r.shown = r.grow.x;
+                glass.style.setProperty('--tab-rest', rest.toFixed(3));
                 glass.style.setProperty('--tab-glow', glow.toFixed(3));
                 glass.style.setProperty('--tab-finger', `${((r.finger.x - m.x) / m.scale + glass.offsetWidth / 2).toFixed(1)}px`);
                 const alpha = between(0, lift / .1, 1);
@@ -4392,8 +4420,8 @@ void main() {
                 run = null;
                 canvas.style.visibility = 'hidden';
                 blob.style.transition = 'none';
-                blob.style.transform = blob.style.opacity = glass.style.scale = glass.style.translate = '';
-                ['--tab-glow', '--tab-finger'].forEach(name => glass.style.removeProperty(name));
+                blob.style.transform = glass.style.scale = glass.style.translate = '';
+                ['--tab-rest', '--tab-glow', '--tab-finger'].forEach(name => glass.style.removeProperty(name));
                 buttons.forEach(b => b.classList.remove('near'));
                 glass.classList.remove('lens');
                 updateTabBar();
