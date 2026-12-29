@@ -26,6 +26,7 @@ const { jolpicaRaces, jolpicaRaceRows, jolpicaQualyRows } = require('./lib/jolpi
 const { knownDriverNames } = require('./lib/driver-names');
 const { openf1PracticeResults, openf1RaceResults, openf1QualyResults } = require('./lib/openf1-results');
 const { checkSprintWithJolpica } = require('./lib/sprint-check');
+const { keepTyres } = require('./lib/session-tyres');
 const { loadWinterTests } = require('./lib/winter-tests');
 
 // Sessioni della stagione da OpenF1 (per i risultati). Se OpenF1 non
@@ -108,6 +109,9 @@ async function main() {
 
     const now = new Date();
     const driverNames = knownDriverNames();
+    // Colori ufficiali delle scuderie nella stagione (dal 2026-12-29), per le
+    // tabelle dei risultati: valgono gli ultimi pubblicati da OpenF1.
+    const colors = { ...(sameSeason && existingCalendar.colors) };
     const openf1Sessions = await loadOpenF1Sessions(season);
     const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
 
@@ -161,7 +165,7 @@ async function main() {
                 && CIRCUIT_MAP[s.circuit_short_name] === mappedCircuit && new Date(s.date_end) < now);
             let fromOpenF1 = null;
             if (session) {
-                try { fromOpenF1 = await openf1RaceResults(session, driverNames); }
+                try { fromOpenF1 = await openf1RaceResults(session, driverNames, colors); }
                 catch (err) { console.warn(`⚠️  ${mappedCircuit}: risultati gara OpenF1 non disponibili - ${err.message}`); }
             }
             if (fromOpenF1) {
@@ -175,7 +179,7 @@ async function main() {
                 } else if (!cachedRaceResults) {
                     console.log(`📥 ${mappedCircuit}: classifica di gara da OpenF1.`);
                 }
-                results.race = fromOpenF1;
+                results.race = keepTyres(fromOpenF1, cachedRaceResults, true);
                 raceSource = 'openf1';
             } else if (!cachedRaceResults) {
                 // Ripiego: Jolpica.
@@ -206,10 +210,11 @@ async function main() {
                 && CIRCUIT_MAP[s.circuit_short_name] === mappedCircuit && new Date(s.date_end) < now);
             let fromOpenF1 = null;
             if (session) {
-                try { fromOpenF1 = await openf1QualyResults(session, driverNames); }
+                try { fromOpenF1 = await openf1QualyResults(session, driverNames, colors); }
                 catch (err) { console.warn(`⚠️  ${mappedCircuit}: qualifica OpenF1 non disponibile - ${err.message}`); }
             }
             if (fromOpenF1) {
+                fromOpenF1 = keepTyres(fromOpenF1, cachedQualy);
                 if (JSON.stringify(cachedQualy) !== JSON.stringify(fromOpenF1)) {
                     const firstDiff = fromOpenF1.find((r, i) => !cachedQualy?.[i] || cachedQualy[i].driver !== r.driver);
                     console.log(`📥 ${mappedCircuit}: qualifica da OpenF1${cachedQualy && qualySource !== 'openf1' ? ` al posto di ${qualySource}` : ''}${firstDiff && cachedQualy ? ` (prima differenza: P${firstDiff.position} ${firstDiff.driver})` : ''}.`);
@@ -242,12 +247,13 @@ async function main() {
                 && CIRCUIT_MAP[s.circuit_short_name] === mappedCircuit && new Date(s.date_end) < now);
             if (!session) continue;
             try {
-                let rows = await fetchResults(session, driverNames);
+                let rows = await fetchResults(session, driverNames, colors);
                 if (rows && key === 'sprintRace') {
                     const checked = checkSprintWithJolpica(rows, await jolpicaRound(season, round, mappedCircuit, 'sprint'), driverNames);
                     if (checked.changes.length) console.log(`🔧 ${mappedCircuit}: Sprint corretta con Jolpica - ${checked.changes.join('; ')}`);
                     rows = checked.rows;
                 }
+                if (rows) rows = keepTyres(rows, cached, key === 'sprintRace');
                 if (rows && JSON.stringify(rows) !== JSON.stringify(cached)) {
                     console.log(`📥 ${mappedCircuit}: ${label} da OpenF1${cached ? ' (classifica cambiata)' : ''}.`);
                     results[key] = rows;
@@ -267,16 +273,16 @@ async function main() {
                 continue;
             }
             const cached = existingRace?.results?.[key];
-            if (cached) {
-                results[key] = cached;
-                continue;
-            }
+            if (cached) results[key] = cached;
             const sessionInfo = schedule[key];
             // Orario assente ma data nota (visto su Sepang 2026, round 16):
             // la sessione conta come disputata dal giorno dopo la sua data.
             if (!sessionInfo?.date) continue; // sessione non prevista in questo weekend
             const sessionStart = new Date(`${sessionInfo.date}T${sessionInfo.time || '23:59:59Z'}`);
             if (isNaN(sessionStart) || sessionStart > now) continue; // ancora da disputare
+            // Già salvate: non cambiano più. Se mancano le gomme si riprova per
+            // qualche giorno.
+            if (cached && (cached.some(r => r.tyres) || (now - sessionStart) > RACE_RECHECK_DAYS * 86400000)) continue;
 
             // Prove libere: solo OpenF1 (classifica ufficiale, di solito
             // pubblicata poco dopo la sessione; Jolpica non le ha). Se OpenF1
@@ -285,7 +291,7 @@ async function main() {
                 && CIRCUIT_MAP[s.circuit_short_name] === mappedCircuit && new Date(s.date_end) < now);
             if (session) {
                 try {
-                    results[key] = await openf1PracticeResults(session, driverNames);
+                    results[key] = await openf1PracticeResults(session, driverNames, colors) || cached || null;
                     if (results[key]) console.log(`📥 ${mappedCircuit} ${key}: risultati da OpenF1`);
                 } catch (err) {
                     console.warn(`⚠️  ${mappedCircuit} ${key}: risultati OpenF1 non disponibili - ${err.message}`);
@@ -326,11 +332,12 @@ async function main() {
         }
     }
 
-    const newCalendar = { season, updatedAt: new Date().toISOString(), races: calendarRaces, ...(tests.length ? { tests } : {}), ...(nextSeason ? { nextSeason } : {}) };
+    const newCalendar = { season, updatedAt: new Date().toISOString(), races: calendarRaces, colors, ...(tests.length ? { tests } : {}), ...(nextSeason ? { nextSeason } : {}) };
 
     const isSame = existingCalendar &&
         existingCalendar.season === newCalendar.season &&
         JSON.stringify(existingCalendar.races) === JSON.stringify(newCalendar.races) &&
+        JSON.stringify(existingCalendar.colors) === JSON.stringify(colors) &&
         JSON.stringify(existingCalendar.tests || []) === JSON.stringify(tests) &&
         JSON.stringify(existingCalendar.nextSeason || null) === JSON.stringify(newCalendar.nextSeason || null);
 

@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=7ec50fbe2c">
+    <link rel="stylesheet" href="styles.css?v=fd451cec48">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -357,10 +357,31 @@
         /* --- Stile "Vetro" con i tempi "Cronometro" (dal 2026-12-26) ---
            La grafica precedente è salvata nell'etichetta git veste-classica. */
         body { font-family: system-ui, -apple-system, "SF Pro Text", sans-serif; -webkit-font-smoothing: antialiased; }
-        .num, .num-table td:not(:first-child), .res-table td:last-child { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-        /* "Ritirato", "Non classificato": testo, non cifre. Con il carattere dei
-           tempi "classificato" e "Squalificato" uscivano dalla colonna. */
-        .res-table .res-out { font-family: system-ui, -apple-system, "SF Pro Text", sans-serif; letter-spacing: 0; }
+        .num, .num-table td:not(:first-child) { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+        /* Tabelle dei risultati (renderResultsTable, testTimesHtml). La colonna
+           della scuderia c'è solo dove c'è posto, Calendario e Stagioni su computer e
+           tablet (454 px); altrove il nome va sotto il pilota. */
+        .res-box { container-type: inline-size; }
+        .res-scroll { max-height: 14rem; overflow-y: auto; }
+        .res-box td { padding: 4px; }
+        .res-box .res-pos { width: 24px; padding-left: 0; text-align: right; }
+        .res-box .res-driver > div { display: flex; align-items: center; gap: 6px; min-width: 0; }
+        .res-bar { flex: none; width: 4px; height: 12px; border-radius: 2px; box-shadow: 0 0 0 .5px rgba(255, 255, 255, .3); }
+        .res-box .res-team { width: 84px; }
+        .res-box .res-tyres { padding: 0 3px 0 4px; }
+        .res-box .res-tyres > div { display: flex; flex-wrap: wrap; gap: 2px; }
+        .res-box .res-tyres i { flex: none; width: 7px; height: 7px; border-radius: 50%; }
+        .res-box .res-time { width: 57px; padding-left: 0; text-align: right; white-space: nowrap; }
+        .res-box .res-gap { width: 54px; }
+        .res-box .res-end { padding-left: 0; padding-right: 7px; text-align: right; }
+        .res-box .res-time.res-end { width: 90px; }
+        .res-team-sub { display: none; font-size: 10px; line-height: 13px; color: #8E8E93; }
+        @container (max-width: 399px) {
+            .res-box .res-team { display: none; }
+            .res-scroll { max-height: 19rem; }
+            .res-team-sub { display: block; }
+            .res-bar { height: 24px; }
+        }
         .rounded-xl.border { border-color: transparent; }
         #paceStatsGrid > div, #telemetryStatsGrid > div, #telemetryMapBox { border-color: transparent; }
         select { border-color: transparent !important; }
@@ -3198,71 +3219,84 @@
             return `<span class="whitespace-nowrap" title="${escapeHtml(title)}">${content}</span>`;
         }
 
+        // "1:23.956" in secondi, o null.
+        const lapSeconds = time => { const m = /^(\d+):(\d+\.\d+)$/.exec(time || ''); return m ? m[1] * 60 + Number(m[2]) : null; };
+        // Colori ufficiali delle scuderie nella stagione di una gara ("colors" di
+        // calendar.json e degli storici).
+        function seasonColors(race) {
+            const year = Number((race.date || '').slice(0, 4));
+            return (Number(calendarData?.season) === year && calendarData.colors) || historyCache[year]?.colors || {};
+        }
+        // Pilota, con la barretta nel colore della scuderia, e scuderia (due volte:
+        // il CSS mostra la colonna o la riga sotto il nome).
+        const driverCellsHtml = (r, colors) => `
+                    <td class="res-driver text-gray-100" title="${escapeHtml(`${r.driver} (${r.team})`)}"><div><span class="res-bar" style="background:${/^#[0-9a-f]{6}$/i.test(colors[r.team] || '') ? colors[r.team] : '#8E8E93'}"></span><span class="min-w-0"><span class="flex min-w-0"><span class="truncate">${escapeHtml(r.driver)}</span>${r.penalty ? '<span class="shrink-0 text-orange-400" title="Arretrato in griglia per penalità">*</span>' : ''}</span><span class="res-team-sub truncate">${escapeHtml(r.team)}</span></span></div></td>
+                    <td class="res-team text-gray-500 truncate">${escapeHtml(r.team)}</td>`;
+        // Gomme (campo tyres, scripts/lib/session-tyres.js): una lettera per
+        // mescola, quella del giro mostrato o, in gara, quelle usate in ordine.
+        // Solo dal 2023, come i dati di OpenF1.
+        const tyreOfLetter = letter => Object.values(COMPOUNDS).find(c => c.letter === letter) || compoundOf();
+
         // Tabella compatta dei risultati di una sessione (prove libere,
-        // Qualifiche Sprint, Sprint, qualifiche o gara): posizione, pilota,
-        // scuderia, tempo. In gara e nella Sprint un ritiro mostra il motivo
-        // al posto del distacco. Le Sprint ci sono dal 2026-11-08, anche
-        // nello storico (dal 2021; Qualifiche Sprint dal 2023).
-        function renderResultsTable(results, key) {
+        // Qualifiche Sprint, Sprint, qualifiche o gara): posizione, pilota con il
+        // colore della scuderia, gomme, tempo e distacco (colore, gomme e distacco
+        // dal 2026-12-29). In gara e nella Sprint il tempo è già il distacco dal
+        // vincitore, e un ritiro mostra il motivo. Le Sprint ci sono dal
+        // 2026-11-08, anche nello storico (dal 2021; Qualifiche Sprint dal 2023).
+        function renderResultsTable(results, key, race) {
             // Nomi, scuderie e motivi di ritiro arrivano dall'API esterna
             // (OpenF1, Jolpica): escape prima dell'innerHTML, come per le news.
-            const rows = results.map(r => {
-                const timeCell = r.retired
-                    ? `<span class="res-out text-orange-400 italic">${escapeHtml(r.retired)}</span>`
-                    : `<span class="text-gray-300">${escapeHtml(r.time || '-')}</span>`;
-                // Un testo più largo della colonna del tempo («Non
-                // classificato», 84 px; nello storico 2021-2022 i motivi di
-                // ritiro in inglese, es. «Collision damage») va su due righe
-                // invece di allargare la tabella. I tempi non vanno mai a
-                // capo: non hanno spazi.
+            const colors = seasonColors(race);
+            const timed = key !== 'race' && key !== 'sprintRace';
+            // Il distacco è dal giro della pole, che con una penalità non è nella
+            // prima riga (la tabella è la griglia di partenza). Con la pista che si
+            // bagna chi è stato eliminato prima può essere più veloce della pole
+            // (Montreal 2023: 11 piloti): vale la prima riga, e lì niente distacco.
+            const times = results.map(r => (timed && lapSeconds(r.time)) || Infinity);
+            const best = results.some((r, i) => !r.penalty && times[i] < times[0]) ? times[0] : Math.min(...times);
+            // Colonna larga quanto serve, fino a 5 gomme; le altre vanno a capo.
+            const tyresWidth = 9 * Math.min(5, Math.max(...results.map(r => (r.tyres || '').length))) + 7;
+            const rows = results.map((r, i) => {
+                const gap = times[i] > best && times[i] < Infinity ? `+${(times[i] - best).toFixed(3)}` : '';
+                // "Ritirato", "Non classificato": al posto di tempo e distacco.
+                const out = r.retired || (timed && times[i] === Infinity && r.time !== '-' ? r.time : null);
+                const tyres = [...(r.tyres || '')].map(tyreOfLetter);
+                const tyreNames = tyres.map(c => c.label).join(', ');
                 return `<tr class="border-t border-gray-800">
-                    <td class="py-1 pl-2 pr-1 text-gray-500 text-right">${escapeHtml(String(r.position))}</td>
-                    <td class="py-1 px-1 text-gray-100" title="${escapeHtml(r.driver)}"><div class="flex min-w-0"><span class="truncate">${escapeHtml(r.driver)}</span>${r.penalty ? '<span class="shrink-0 text-orange-400" title="Arretrato in griglia per penalità">*</span>' : ''}</div></td>
-                    <td class="py-1 px-1 text-gray-500 truncate" title="${escapeHtml(r.team)}">${escapeHtml(r.team)}</td>
-                    <td class="py-1 pl-0.5 pr-1.5 md:pl-1 md:pr-2 text-right leading-tight">${timeCell}</td>
+                    <td class="res-pos text-gray-500">${escapeHtml(String(r.position))}</td>${driverCellsHtml(r, colors)}
+                    ${tyresWidth > 7 ? `<td class="res-tyres" style="width:${tyresWidth}px">${tyres.length ? `<div role="img" aria-label="Gomme: ${tyreNames}" title="${tyreNames}">${tyres.map(c => `<i style="background:${c.color}"></i>`).join('')}</div>` : ''}</td>` : ''}
+                    ${out ? `<td${timed ? ' colspan="2"' : ''} class="res-time res-end"><span class="text-orange-400 italic">${escapeHtml(out)}</span></td>`
+                        : `<td class="res-time${timed ? '' : ' res-end'} num text-gray-300">${escapeHtml(r.time || '-')}</td>${timed ? `<td class="res-gap res-end num text-gray-500">${gap}</td>` : ''}`}
                 </tr>`;
             }).join('');
-            // Larghezze fisse delle colonne (table-fixed): il nome del pilota
-            // prende lo spazio che resta e, se non ci sta, si accorcia con i
-            // puntini (nome intero al passaggio del mouse) invece di
-            // allargare la tabella. Fino al 2026-11-10 i max-w delle celle
-            // non valevano nelle tabelle e sui telefoni da 375-393 px 22
-            // tabelle del Calendario su 52 uscivano dal riquadro, con
-            // l'ultima colonna tagliata. Scuderia: 75 px («Aston Martin» 67);
-            // tempo: 80 px sul telefono (il più lungo, «2:04:44.859», 72 con
-            // le cifre del cronometro, più 8 di margini: di più toglierebbe
-            // spazio ai nomi) e 96 px da 768 px in su, dove «Non
-            // classificato» sta su una riga.
-            const cols = '<colgroup><col class="w-[26px]"><col><col class="w-[75px]"><col class="w-[80px] md:w-[96px]"></colgroup>';
+            // Larghezze fisse delle colonne (table-fixed, nel CSS .res-*): il nome
+            // del pilota prende lo spazio che resta e, se non ci sta, si accorcia
+            // con i puntini invece di allargare la tabella.
             // Qualifiche: ordine della griglia di partenza; * = arretrato per
             // penalità (vedi openf1QualyResults negli script).
             const note = results.some(r => r.penalty)
                 ? `<div class="px-2 py-1 text-[10px] text-gray-500 border-t border-gray-800"><span class="text-orange-400">*</span> penalità in griglia: posizione di partenza, il tempo è quello della qualifica</div>`
                 : '';
-            return `<div class="mt-1 mb-2 max-h-56 overflow-y-auto rounded border border-gray-800 bg-black/20">
-                <table class="res-table w-full table-fixed text-[11px]">${cols}<tbody>${rows}</tbody></table>${note}
+            return `<div class="res-box mt-1 mb-2 rounded border border-gray-800 bg-black/20">
+                <div class="res-scroll"><table class="w-full table-fixed text-[11px]"><tbody>${rows}</tbody></table>${note}</div>
             </div>`;
         }
 
         // Test invernali: i tempi di una giornata, con i giri di ogni pilota
         // (byDay = false), o nel riepilogo il giro migliore di ognuno, con il
-        // giorno in cui l'ha fatto. Colonne strette quanto si può: nel Calendario,
-        // su un telefono da 393px, il nome più lungo entra per un pixel. Niente
-        // gomme: OpenF1 le sbaglia.
-        function testTimesHtml(rows, byDay) {
+        // giorno in cui l'ha fatto. Niente gomme: OpenF1 le sbaglia.
+        function testTimesHtml(test, rows, byDay) {
             const body = rows.map((r, i) => `<tr class="border-t border-gray-800">
-                    <td class="py-1 pr-1 text-gray-500 text-right">${i + 1}</td>
-                    <td class="py-1 pl-1 text-gray-100 truncate" title="${escapeHtml(r.driver)}">${escapeHtml(r.driver)}</td>
-                    <td class="py-1 px-1 text-gray-500 truncate" title="${escapeHtml(r.team)}">${escapeHtml(r.team)}</td>
-                    <td class="num py-1 text-gray-300 text-right">${escapeHtml(r.time)}</td>
-                    <td class="py-1 pr-1.5 text-gray-500 text-right">${byDay ? `G${r.day}` : r.laps}</td>
+                    <td class="res-pos text-gray-500">${i + 1}</td>${driverCellsHtml(r, test.colors)}
+                    <td class="res-time num text-gray-300">${escapeHtml(r.time)}</td>
+                    <td class="res-end num text-gray-500">${byDay ? `G${r.day}` : r.laps}</td>
                 </tr>`).join('');
-            return `<div class="mt-1 mb-2 rounded border border-gray-800 bg-black/20">
-                <div class="max-h-56 overflow-y-auto"><table class="res-table w-full table-fixed text-[11px]">
-                    <colgroup><col class="w-[24px]"><col><col class="w-[75px]"><col class="w-[54px]"><col class="${byDay ? 'w-[26px]' : 'w-[31px]'}"></colgroup>
-                    <thead class="text-[10px] text-gray-500"><tr><th></th><th scope="col" class="py-1 pl-1 font-normal text-left">Pilota</th>${byDay
-                        ? '<th scope="col" colspan="3" class="py-1 pr-1.5 font-normal text-right">Tempo e giorno</th>'
-                        : '<th></th><th scope="col" class="py-1 font-normal text-right">Tempo</th><th scope="col" class="py-1 pr-1.5 font-normal text-right">Giri</th>'}</tr></thead>
+            return `<div class="res-box mt-1 mb-2 rounded border border-gray-800 bg-black/20">
+                <div class="res-scroll"><table class="w-full table-fixed text-[11px]">
+                    <colgroup><col class="res-pos"><col><col class="res-team"><col class="res-time"><col class="${byDay ? 'w-[26px]' : 'w-[31px]'}"></colgroup>
+                    <thead class="text-[10px] text-gray-500"><tr><th></th><th scope="col" class="py-1 pl-1 font-normal text-left">Pilota</th><th class="res-team"></th>${byDay
+                        ? '<th scope="col" colspan="2" class="res-end py-1 font-normal">Tempo e giorno</th>'
+                        : '<th scope="col" class="res-time py-1 pr-1 font-normal">Tempo</th><th scope="col" class="res-end py-1 font-normal">Giri</th>'}</tr></thead>
                     <tbody>${body}</tbody></table></div>
                 <div class="px-2 py-1.5 text-[10px] leading-snug text-gray-500 border-t border-gray-800">Tempi indicativi: benzina, gomme e programmi cambiano da squadra a squadra.</div>
             </div>`;
@@ -3287,13 +3321,12 @@
 
         // Il giro migliore di ogni pilota, dal più veloce: [{ ...riga, day }].
         function testBestLaps(test) {
-            const seconds = time => { const [m, s] = time.split(':'); return m * 60 + Number(s); };
             const best = new Map();
             Object.entries(test.results).forEach(([key, rows]) => (rows || []).forEach(r => {
                 if (r.time === '-') return;
-                if (!best.has(r.driver) || seconds(r.time) < seconds(best.get(r.driver).time)) best.set(r.driver, { ...r, day: key.slice(3) });
+                if (!best.has(r.driver) || lapSeconds(r.time) < lapSeconds(best.get(r.driver).time)) best.set(r.driver, { ...r, day: key.slice(3) });
             }));
-            return [...best.values()].sort((a, b) => seconds(a.time) - seconds(b.time));
+            return [...best.values()].sort((a, b) => lapSeconds(a.time) - lapSeconds(b.time));
         }
 
         // Ultima riga dei test, quando sono finiti: il più veloce e, toccandola,
@@ -3312,7 +3345,7 @@
                     <span class="text-right whitespace-nowrap"><span role="button" tabindex="0" class="text-white underline decoration-dotted cursor-pointer" onclick="toggleSessionResults('${panelId}')">${escapeHtml(surname)} <span class="num">${best[0].time}</span></span></span>
                     <div id="${panelId}" class="hidden col-span-3"><div class="test-summary">
                         <div class="segmented flex my-1.5" role="group" aria-label="Riepilogo dei test">${tab('times', 'Tempi')}${tab('laps', 'Giri per squadra')}</div>
-                        ${content('times', testTimesHtml(best, true))}${content('laps', testLapsHtml(test))}
+                        ${content('times', testTimesHtml(test, best, true))}${content('laps', testLapsHtml(test))}
                     </div></div>
                 </div>`;
         }
@@ -3400,7 +3433,7 @@
                     : formatted;
 
                 const resultsPanel = hasResults
-                    ? `<div id="${panelId}" class="hidden col-span-3">${race.isTest ? testTimesHtml(results, false) : renderResultsTable(results, key)}</div>`
+                    ? `<div id="${panelId}" class="hidden col-span-3">${race.isTest ? testTimesHtml(race, results, false) : renderResultsTable(results, key, race)}</div>`
                     : '';
 
                 const weather = forecast && forecast[key] && (status === 'upcoming' || status === 'live') ? forecast[key] : null;

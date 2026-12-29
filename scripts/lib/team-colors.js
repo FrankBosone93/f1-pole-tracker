@@ -7,12 +7,26 @@
 // altro giro di pole della stessa scuderia nella stagione.
 //
 // A mano, su tutto l'archivio: node scripts/lib/team-colors.js
+//
+// SEASON_COLORS: colori ufficiali delle stagioni prima di OpenF1 (dal 2023),
+// per le tabelle dei risultati. Fonte: FastF1, colori "official".
 
 const fs = require('fs');
 const path = require('path');
 const { circuitSlug } = require('./openf1');
 
 const ROOT = path.join(__dirname, '..', '..');
+
+const SEASON_COLORS = {
+    2021: {
+        'Alfa Romeo': '#900000', AlphaTauri: '#2B4562', Alpine: '#0090FF', 'Aston Martin': '#006F62', Ferrari: '#DC0004',
+        Haas: '#FFFFFF', McLaren: '#FF9800', Mercedes: '#00D2BE', 'Red Bull': '#0600EF', Williams: '#005AFF',
+    },
+    2022: {
+        'Alfa Romeo': '#B12039', AlphaTauri: '#4E7C9B', Alpine: '#2293D1', 'Aston Martin': '#2D826D', Ferrari: '#ED1C24',
+        Haas: '#B6BABD', McLaren: '#F58020', Mercedes: '#6CD3BF', 'Red Bull': '#1E5BC6', Williams: '#37BEDD',
+    },
+};
 
 // Modifica "circuits" ({nome circuito: giro}); restituisce quanti ne ha completati.
 function fillTeamColors(season, circuits) {
@@ -32,7 +46,7 @@ function fillTeamColors(season, circuits) {
     return filled;
 }
 
-module.exports = { fillTeamColors };
+module.exports = { fillTeamColors, SEASON_COLORS };
 
 if (require.main === module) {
     const { splitTelemetry } = require('./telemetry-split');

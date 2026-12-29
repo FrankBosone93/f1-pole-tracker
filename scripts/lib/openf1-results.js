@@ -7,6 +7,18 @@
 const { openf1Json } = require('./openf1');
 const { matchTeam } = require('./f1-mapping');
 const { siteDriverName } = require('./driver-names');
+const { sessionLapTyres, sessionRaceTyres } = require('./session-tyres');
+
+// Dal 2026-12-29 ogni riga ha anche le gomme (campo tyres, session-tyres.js) e
+// le funzioni qui sotto aggiungono a `colors` ({ scuderia: "#RRGGBB" }) i
+// colori ufficiali delle scuderie nella sessione.
+function addTeamColors(colors, drivers) {
+    for (const d of drivers) {
+        const team = matchTeam(d.team_name || '');
+        if (team && /^[0-9a-f]{6}$/i.test(d.team_colour || '')) colors[team] = `#${d.team_colour.toUpperCase()}`;
+    }
+}
+const withTyres = tyres => (tyres ? { tyres } : {});
 
 // Prove libere da OpenF1 (f1api.dev, la fonte di prima, ad Austin 2026 non
 // le aveva ancora la domenica, quando il GP stava per uscire dall'evidenza).
@@ -17,12 +29,14 @@ const fmtLap = sec => {
     const m = Math.floor(sec / 60), rest = sec - m * 60;
     return `${m}:${rest.toFixed(3).padStart(6, '0')}`;
 };
-async function openf1PracticeResults(session, driverNames) {
+async function openf1PracticeResults(session, driverNames, colors = {}) {
     const [rows, drivers] = [
         await openf1Json(`https://api.openf1.org/v1/session_result?session_key=${session.session_key}`),
         await openf1Json(`https://api.openf1.org/v1/drivers?session_key=${session.session_key}`),
     ];
     if (!rows.length) return null;
+    addTeamColors(colors, drivers);
+    const tyreOf = await sessionLapTyres(session);
     const byNumber = new Map(drivers.map(d => [d.driver_number, d]));
     const withTime = rows.filter(r => typeof r.duration === 'number').sort((a, b) => a.duration - b.duration);
     const withoutTime = rows.filter(r => typeof r.duration !== 'number');
@@ -33,6 +47,7 @@ async function openf1PracticeResults(session, driverNames) {
             driver: siteDriverName(d, driverNames) || `#${r.driver_number}`,
             team: matchTeam(d.team_name || ''),
             time: typeof r.duration === 'number' ? fmtLap(r.duration) : '-',
+            ...withTyres(tyreOf(r.driver_number, r.duration)),
         };
     });
 }
@@ -54,10 +69,12 @@ const fmtRaceTime = sec => {
     const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), rest = sec - h * 3600 - m * 60;
     return `${h}:${String(m).padStart(2, '0')}:${rest.toFixed(3).padStart(6, '0')}`;
 };
-async function openf1RaceResults(session, driverNames) {
+async function openf1RaceResults(session, driverNames, colors = {}) {
     const rows = await openf1Json(`https://api.openf1.org/v1/session_result?session_key=${session.session_key}`);
     if (!rows.length) return null;
     const drivers = await openf1Json(`https://api.openf1.org/v1/drivers?session_key=${session.session_key}`);
+    addTeamColors(colors, drivers);
+    const tyresOf = await sessionRaceTyres(session, rows);
     const byNumber = new Map(drivers.map(d => [d.driver_number, d]));
     // Classificati in ordine di posizione; poi i non classificati (posizione
     // null), come nella classifica ufficiale: ritirati per giri percorsi,
@@ -89,7 +106,7 @@ async function openf1RaceResults(session, driverNames) {
                 time = `+${laps} ${laps === 1 ? 'giro' : 'giri'}`;
             } else time = '-';
         }
-        return { position: i + 1, driver: siteDriverName(d, driverNames) || `#${r.driver_number}`, team: matchTeam(d.team_name || ''), time, retired };
+        return { position: i + 1, driver: siteDriverName(d, driverNames) || `#${r.driver_number}`, team: matchTeam(d.team_name || ''), time, retired, ...withTyres(!r.dns && tyresOf(r.driver_number)) };
     });
 }
 
@@ -105,13 +122,15 @@ async function openf1RaceResults(session, driverNames) {
 // sito (data.json) resta invece il più veloce in qualifica, a prescindere
 // dalle penalità.
 // Formato del sito: {position, driver, team, time, penalty?}.
-async function openf1QualyResults(session, driverNames) {
+async function openf1QualyResults(session, driverNames, colors = {}) {
     const rows = await openf1Json(`https://api.openf1.org/v1/session_result?session_key=${session.session_key}`);
     if (!rows.length) return null;
     const drivers = await openf1Json(`https://api.openf1.org/v1/drivers?session_key=${session.session_key}`);
     let grid = [];
     try { grid = await openf1Json(`https://api.openf1.org/v1/starting_grid?session_key=${session.session_key}`); }
     catch (err) { if (err.status !== 404) throw err; } // 404 = griglia non ancora pubblicata
+    addTeamColors(colors, drivers);
+    const tyreOf = await sessionLapTyres(session);
     const gridPos = new Map(grid.map(g => [g.driver_number, g.position]));
     const byNumber = new Map(drivers.map(d => [d.driver_number, d]));
     // Chi non fa segnare nessun tempo manca del tutto da session_result, ma è
@@ -142,6 +161,7 @@ async function openf1QualyResults(session, driverNames) {
             // "Squalificato" solo se OpenF1 lo dice, altrimenti "Non classificato".
             time: r.dsq ? 'Squalificato' : !r.position ? 'Non classificato' : (best ? fmtLap(best) : '-'),
             ...(gridPos.size && r.position && (gridPos.get(r.driver_number) ?? 99) > r.position ? { penalty: true } : {}),
+            ...withTyres(r.position && !r.dsq && tyreOf(r.driver_number, best)),
         };
     });
 }

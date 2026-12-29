@@ -44,6 +44,8 @@ const DAY_MS = 86400000;
 const { openf1RaceResults, openf1QualyResults } = require('./lib/openf1-results');
 const { checkSprintWithJolpica } = require('./lib/sprint-check');
 const { knownDriverNames } = require('./lib/driver-names');
+const { keepTyres } = require('./lib/session-tyres');
+const { SEASON_COLORS } = require('./lib/team-colors');
 const { loadWinterTests } = require('./lib/winter-tests');
 
 // Calendario da lib/season-calendar.js; risultati di qualifica e gara dal
@@ -88,19 +90,19 @@ const jolpicaSprints = year => {
     }
     return jolpicaSprintsByYear.get(year);
 };
-async function sprintResults(year, circuit, date, schedule, sessions, names) {
+async function sprintResults(year, circuit, date, schedule, sessions, names, colors) {
     const out = { sprintQualy: null, sprintRace: null };
     if (!schedule.sprintRace) return out;
     const jolpica = (await jolpicaSprints(year)).find(js => matchCircuitById(js.Circuit?.circuitId) === circuit
         && Math.abs(new Date(js.date) - new Date(date)) <= 2 * DAY_MS) || null;
     const qs = findRaceSession(sessions, circuit, date, 'Sprint Qualifying');
     if (qs) {
-        try { out.sprintQualy = await openf1QualyResults(qs, names); }
+        try { out.sprintQualy = await openf1QualyResults(qs, names, colors); }
         catch (err) { console.warn(`⚠️  ${year} ${circuit}: Qualifiche Sprint OpenF1 non disponibili - ${err.message}`); }
     }
     const ss = findRaceSession(sessions, circuit, date, 'Sprint');
     if (ss) {
-        try { out.sprintRace = await openf1RaceResults(ss, names); }
+        try { out.sprintRace = await openf1RaceResults(ss, names, colors); }
         catch (err) { console.warn(`⚠️  ${year} ${circuit}: Sprint OpenF1 non disponibile - ${err.message}`); }
     }
     if (out.sprintRace) {
@@ -117,7 +119,9 @@ const HISTORY_DIR = path.join(__dirname, '..', 'history');
 const PREVIOUS_YEARS = [2025, 2024, 2023, 2022, 2021];
 const ROUND_CONCURRENCY = 4; // quante gare scaricare in parallelo per stagione
 
-async function buildRaceEntry(year, race, raceSessions = []) {
+// colors: i colori delle scuderie in quel GP ({ scuderia: "#RRGGBB" }) si
+// aggiungono qui.
+async function buildRaceEntry(year, race, raceSessions = [], colors = {}) {
     const round = race.round;
     const mappedCircuit = race.circuit;
     const date = race.schedule?.race?.date || race.date || null;
@@ -142,14 +146,14 @@ async function buildRaceEntry(year, race, raceSessions = []) {
     const session = findRaceSession(raceSessions, mappedCircuit, date);
     if (session) {
         try {
-            const r = await openf1RaceResults(session, names);
+            const r = await openf1RaceResults(session, names, colors);
             if (r) { results.race = r; raceSource = 'openf1'; }
         } catch (err) { console.warn(`⚠️  Round ${round} (${mappedCircuit}): gara OpenF1 non disponibile - ${err.message}`); }
     }
     const qSession = findRaceSession(raceSessions, mappedCircuit, date, 'Qualifying');
     if (qSession) {
         try {
-            const q = await openf1QualyResults(qSession, names);
+            const q = await openf1QualyResults(qSession, names, colors);
             if (q) { results.qualy = q; qualySource = 'openf1'; }
         } catch (err) { console.warn(`⚠️  Round ${round} (${mappedCircuit}): qualifica OpenF1 non disponibile - ${err.message}`); }
     }
@@ -165,7 +169,7 @@ async function buildRaceEntry(year, race, raceSessions = []) {
         } catch (err) { console.warn(`⚠️  Round ${round} (${mappedCircuit}): Jolpica non disponibile - ${err.message}`); }
     }
 
-    Object.assign(results, await sprintResults(year, mappedCircuit, date, schedule, raceSessions, names));
+    Object.assign(results, await sprintResults(year, mappedCircuit, date, schedule, raceSessions, names, colors));
 
     const w = (results.race || []).find(r => r.position === 1);
     const winner = w ? { driver: w.driver, team: w.team } : null;
@@ -191,12 +195,16 @@ async function buildYear(year, { requireComplete = false } = {}) {
     if (!fs.existsSync(HISTORY_DIR)) fs.mkdirSync(HISTORY_DIR, { recursive: true });
 
     const raceSessions = await openf1RaceSessions(year);
-    // Test invernali: quelli di calendar.json, se è ancora di questa stagione.
-    const tests = await loadWinterTests({ season: Number(year), firstRaceDate: races[0].date, saved: savedCalendar(year)?.tests || [], driverNames: knownDriverNames() });
-    const resultsByRound = new Map();
+    // calendar.json, se è ancora di questa stagione: test invernali e, dove
+    // OpenF1 non risponde, gomme e colori delle scuderie.
+    const saved = savedCalendar(year);
+    const tests = await loadWinterTests({ season: Number(year), firstRaceDate: races[0].date, saved: saved?.tests || [], driverNames: knownDriverNames() });
+    const resultsByRound = new Map(), colorsByRound = new Map();
     function writePartial() {
         const sorted = races.map(r => resultsByRound.get(r.round)).filter(Boolean);
-        const output = { season: year, updatedAt: new Date().toISOString(), races: sorted, ...(tests.length ? { tests } : {}) };
+        // Colori: per ogni scuderia gli ultimi della stagione.
+        const colors = Object.assign({}, SEASON_COLORS[year], saved?.colors, ...sorted.map(r => colorsByRound.get(r.round)));
+        const output = { season: year, updatedAt: new Date().toISOString(), races: sorted, colors, ...(tests.length ? { tests } : {}) };
         fs.writeFileSync(partialPath, JSON.stringify(output, null, 2) + '\n', 'utf-8');
     }
 
@@ -206,7 +214,12 @@ async function buildYear(year, { requireComplete = false } = {}) {
             const i = nextIndex++;
             if (i >= races.length) return;
             const race = races[i];
-            const entry = await buildRaceEntry(year, race, raceSessions);
+            const colors = {}, entry = await buildRaceEntry(year, race, raceSessions, colors);
+            const before = saved?.races.find(r => r.circuit === entry.circuit)?.results || {};
+            for (const [key, rows] of Object.entries(entry.results)) {
+                if (rows) entry.results[key] = keepTyres(rows, before[key], key === 'race' || key === 'sprintRace');
+            }
+            colorsByRound.set(entry.round, colors);
             resultsByRound.set(entry.round, entry);
             console.log(`Round ${entry.round} - ${entry.circuit}: ${entry.winner ? `${entry.winner.driver} (${entry.winner.team})` : 'nessun vincitore trovato'}`);
             writePartial();
@@ -244,35 +257,37 @@ async function refreshRaceResults(year) {
     const sessions = await openf1RaceSessions(year);
     if (!sessions.length) return;
     const names = knownDriverNames(history.races.flatMap(r => [...(r.results?.race || []), ...(r.results?.qualy || [])]).map(r => r.driver));
+    const colors = { ...history.colors };
     let changed = 0;
     for (const race of history.races) {
         const session = findRaceSession(sessions, race.circuit, race.date);
         if (!session) continue;
         let fromOpenF1 = null;
-        try { fromOpenF1 = await openf1RaceResults(session, names); }
+        try { fromOpenF1 = await openf1RaceResults(session, names, colors); }
         catch (err) { console.warn(`⚠️  ${year} ${race.circuit}: ${err.message}`); continue; }
         if (!fromOpenF1) continue;
         const before = race.results.race || [];
         const diffs = fromOpenF1.filter((r, i) => !before[i] || before[i].driver !== r.driver || before[i].time !== r.time || before[i].retired !== r.retired);
         const moved = fromOpenF1.filter((r, i) => before[i] && before[i].driver !== r.driver).map(r => `P${r.position} ${r.driver}`);
-        race.results.race = fromOpenF1;
+        race.results.race = keepTyres(fromOpenF1, before, true);
         race.winner = { driver: fromOpenF1[0].driver, team: fromOpenF1[0].team };
         race.raceSource = 'openf1';
         changed++;
         const qSession = findRaceSession(sessions, race.circuit, race.date, 'Qualifying');
         if (qSession) {
             try {
-                const q = await openf1QualyResults(qSession, names);
+                const q = await openf1QualyResults(qSession, names, colors);
                 if (q) {
                     const qMoved = q.filter((r, i) => race.results.qualy?.[i] && race.results.qualy[i].driver !== r.driver).map(r => `P${r.position} ${r.driver}`);
                     if (qMoved.length) console.log(`${year} ${race.circuit}: qualifica - ordine: ${qMoved.join(', ')}`);
-                    race.results.qualy = q;
+                    race.results.qualy = keepTyres(q, race.results.qualy);
                     race.qualySource = 'openf1';
                 }
             } catch (err) { console.warn(`⚠️  ${year} ${race.circuit} qualifica: ${err.message}`); }
         }
         console.log(`${year} ${race.circuit}: ${diffs.length} righe cambiate${moved.length ? ` - ordine: ${moved.join(', ')}` : ''}`);
     }
+    history.colors = colors;
     history.updatedAt = new Date().toISOString();
     fs.writeFileSync(file, JSON.stringify(history, null, 2) + '\n', 'utf-8');
     console.log(`✅ history/${year}.json: ${changed} gare con risultati OpenF1.`);
@@ -301,7 +316,7 @@ async function addSprints(year) {
         // 2026-11-10 venivano sostituite con null.
         if (!s.sprintQualy && oldSq) console.warn(`⚠️  ${year} ${race.circuit}: Qualifiche Sprint non scaricate, tengo quelle già salvate.`);
         if (!s.sprintRace && oldSr) console.warn(`⚠️  ${year} ${race.circuit}: Sprint non scaricata, tengo quella già salvata.`);
-        race.results = { fp1, fp2, fp3, sprintQualy: s.sprintQualy || oldSq, sprintRace: s.sprintRace || oldSr, qualy, race: raceRows };
+        race.results = { fp1, fp2, fp3, sprintQualy: s.sprintQualy ? keepTyres(s.sprintQualy, oldSq) : oldSq, sprintRace: s.sprintRace ? keepTyres(s.sprintRace, oldSr, true) : oldSr, qualy, race: raceRows };
         added++;
         console.log(`${year} ${race.circuit}: Qualifiche Sprint ${s.sprintQualy ? `${s.sprintQualy.length} piloti` : 'non scaricate'}, Sprint ${s.sprintRace ? `vinta da ${s.sprintRace[0].driver}` : 'non scaricata'}`);
     }

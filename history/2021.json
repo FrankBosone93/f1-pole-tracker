@@ -6924,5 +6924,17 @@
         ]
       }
     }
-  ]
+  ],
+  "colors": {
+    "Alfa Romeo": "#900000",
+    "AlphaTauri": "#2B4562",
+    "Alpine": "#0090FF",
+    "Aston Martin": "#006F62",
+    "Ferrari": "#DC0004",
+    "Haas": "#FFFFFF",
+    "McLaren": "#FF9800",
+    "Mercedes": "#00D2BE",
+    "Red Bull": "#0600EF",
+    "Williams": "#005AFF"
+  }
 }
