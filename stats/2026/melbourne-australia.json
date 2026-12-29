@@ -37,7 +37,7 @@
     },
     {
       "icon": "🔧",
-      "text": "**Strategia più usata**: 1 sosta (8 piloti su 16 classificati)."
+      "text": "**Strategia più usata**: 1 sosta (9 piloti su 16 classificati)."
     },
     {
       "icon": "💨",
@@ -77,6 +77,6 @@
   "story": {
     "text": "Melbourne apre il 2026 nel segno della Mercedes: George Russell, poleman in 1:18.518, trasforma la pole in vittoria con una sola sosta, da Medium a Hard. Andrea Kimi Antonelli chiude secondo a 2,974 s e completa la doppietta. Charles Leclerc e Lewis Hamilton portano la Ferrari al terzo e quarto posto, mentre Max Verstappen rimonta dal 20° al 6° posto firmando il giro più veloce in 1:22.091. Giornata da dimenticare per Isack Hadjar, terzo in griglia e poi ritirato, e per Oscar Piastri, che non è partito.",
     "model": "claude-opus-5-5",
-    "hash": "8ac5118f25b98a38"
+    "hash": "c95ce17626252d55"
   }
 }

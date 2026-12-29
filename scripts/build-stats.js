@@ -144,7 +144,8 @@ function raceFacts(race, pole) {
 }
 
 // Giro più veloce, strategia del vincitore e strategia più usata, dal file del
-// passo gara (giri per numero di gara, stint, ingressi ai box).
+// passo gara (giri per numero di gara, treni di gomme, soste: solo i passaggi
+// ai box con cambio gomme, dal 2026-12-29).
 function paceFacts(year, circuit, results) {
     const entry = (readJson('pace/index.json')?.races?.[year] || []).find(r => r.circuit === circuit);
     const pace = entry && readJson(entry.file);
@@ -162,8 +163,8 @@ function paceFacts(year, circuit, results) {
 
     const winner = pace.drivers.find(d => d.pos === 1);
     if (winner) {
-        const stops = (pace.pitIn?.[winner.n] || []).length;
-        // Sequenza delle gomme solo se OpenF1 ha la mescola di ogni stint
+        const stops = (pace.stops?.[winner.n] || []).length;
+        // Sequenza delle gomme solo se OpenF1 ha la mescola di ogni treno
         // (Melbourne 2026: primo stint senza mescola, usciva "( → Hard)").
         const stints = pace.stints?.[winner.n] || [];
         const tyres = stints.every(st => st[2]) ? stints.map(st => TYRES[st[2]] || st[2]).join(' → ') : '';
@@ -171,7 +172,7 @@ function paceFacts(year, circuit, results) {
     }
     const finishers = pace.drivers.filter(d => d.pos);
     const byStops = {};
-    finishers.forEach(d => { const s = (pace.pitIn?.[d.n] || []).length; byStops[s] = (byStops[s] || 0) + 1; });
+    finishers.forEach(d => { const s = (pace.stops?.[d.n] || []).length; byStops[s] = (byStops[s] || 0) + 1; });
     const common = Object.entries(byStops).sort((a, b) => b[1] - a[1])[0];
     if (common && finishers.length) facts.push({ icon: '🔧', text: `**Strategia più usata**: ${common[0] === '1' ? '1 sosta' : `${common[0]} soste`} (${common[1]} piloti su ${finishers.length} classificati).` });
     return facts;

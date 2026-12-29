@@ -25,11 +25,11 @@
     },
     {
       "icon": "🛞",
-      "text": "**Andrea Kimi Antonelli** ha vinto con 4 soste (Medium → Hard → Soft → Soft → Soft)."
+      "text": "**Andrea Kimi Antonelli** ha vinto con 3 soste (Medium → Hard → Soft → Soft)."
     },
     {
       "icon": "🔧",
-      "text": "**Strategia più usata**: 5 soste (7 piloti su 16 classificati)."
+      "text": "**Strategia più usata**: 2 soste (9 piloti su 16 classificati)."
     },
     {
       "icon": "💨",
@@ -95,8 +95,8 @@
     }
   ],
   "story": {
-    "text": "Andrea Kimi Antonelli ha trasformato in vittoria la pole di Monaco, firmando anche il giro più veloce in 1:13.481 e vincendo con 4 soste in una gara segnata da due safety car e dalla bandiera rossa al giro 68. Lewis Hamilton, partito terzo e penalizzato di 5 secondi al giro 34, ha chiuso secondo a 6,271 s, davanti a Isack Hadjar a 23,394 s. Si sono ritirati Max Verstappen e Charles Leclerc, scattati secondo e quarto. Notevole la rimonta di Fernando Alonso, da 21° a 10°.",
+    "text": "Andrea Kimi Antonelli ha trasformato in vittoria la pole di Monaco, firmando anche il giro più veloce in 1:13.481 e vincendo con 3 soste in una gara segnata da due safety car e dalla bandiera rossa al giro 68. Lewis Hamilton, partito terzo e penalizzato di 5 secondi al giro 34, ha chiuso secondo a 6,271 s, davanti a Isack Hadjar a 23,394 s. Si sono ritirati Max Verstappen e Charles Leclerc, scattati secondo e quarto. Notevole la rimonta di Fernando Alonso, da 21° a 10°.",
     "model": "claude-opus-5-5",
-    "hash": "8911572c9333ea6e"
+    "hash": "04c35c53f708b5db"
   }
 }

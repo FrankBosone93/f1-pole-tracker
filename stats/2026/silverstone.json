@@ -37,7 +37,7 @@
     },
     {
       "icon": "🔧",
-      "text": "**Strategia più usata**: 2 soste (16 piloti su 20 classificati)."
+      "text": "**Strategia più usata**: 2 soste (17 piloti su 20 classificati)."
     },
     {
       "icon": "💨",
@@ -103,8 +103,8 @@
     }
   ],
   "story": {
-    "text": "Charles Leclerc vince a Silverstone partendo 2°, davanti a George Russell (+0,427 s) e Lewis Hamilton (+0,772 s), terzo nonostante una penalità di 5 secondi per falsa partenza. Giornata amara per Andrea Kimi Antonelli, autore della pole in 1:28.111: chiude 15° pur firmando il giro più veloce in 1:31.777. Leclerc ha vinto con 2 soste, la strategia più usata (16 piloti su 20 classificati), mentre la rimonta più ampia è di Franco Colapinto, da 19° a 9°.",
+    "text": "Charles Leclerc vince a Silverstone partendo 2°, davanti a George Russell (+0,427 s) e Lewis Hamilton (+0,772 s), terzo nonostante una penalità di 5 secondi per falsa partenza. Giornata amara per Andrea Kimi Antonelli, autore della pole in 1:28.111: chiude 15° pur firmando il giro più veloce in 1:31.777. Leclerc ha vinto con 2 soste, la strategia più usata (17 piloti su 20 classificati), mentre la rimonta più ampia è di Franco Colapinto, da 19° a 9°.",
     "model": "claude-opus-5-5",
-    "hash": "8396ae3ba5028b2e"
+    "hash": "e1caa2fd07e97089"
   }
 }

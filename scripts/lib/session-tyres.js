@@ -66,28 +66,71 @@ function cleanStints(stints, pitIn, totalLaps) {
     return out;
 }
 
-// Gli stessi per il passo gara: numero -> [[primo giro, ultimo giro, mescola], ...].
-const stintsFrom = (...args) => Object.fromEntries(Object.entries(cleanStints(...args))
-    .map(([n, list]) => [n, list.map(s => [s.from, s.to, s.compound])]));
+// Gomme e soste di ogni pilota in gara: numero -> { sets, stops }. sets = i
+// treni usati, in ordine ([{ from, to, compound }]); stops = i giri delle
+// soste, cioè degli ingressi ai box con cambio gomme.
+// OpenF1 apre uno stint a ogni passaggio dalla corsia dei box, anche se l'auto
+// non cambia gomme (dietro la safety car, per una penalità): fino al
+// 2026-12-29 contavano tutti come soste (Baku 2026: 2 per 15 piloti invece di
+// 1). Il treno è lo stesso di prima se la mescola è uguale e:
+// - l'età delle gomme è cresciuta dei giri tra i due passaggi, o di uno in meno
+//   (a volte OpenF1 non conta un giro; con gomme nuove vale solo dopo la prima
+//   sosta, perché con un danno al primo giro se ne montano altre nuove);
+// - oppure l'auto è rimasta in corsia oltre 1,3 s meno della sosta più veloce
+//   della gara (tra quelle in cui cambia la mescola), cioè non si è fermata.
+//   Nelle 93 gare fino al 2026 le soste vere arrivano a 0,8 s in meno
+//   (Interlagos 2024), i passaggi senza fermarsi partono da 1,7 (Melbourne 2025);
+// - oppure è il giro dopo una sosta con la gara sospesa: è la coda in corsia
+//   alla ripartenza (Monaco 2026, giro 68).
+// Il cambio a volte è segnato nel giro sbagliato (Miami 2025, Sepang 2026),
+// quindi stint e passaggi si abbinano in ordine. Uno stint in più dei passaggi
+// è un doppione (Spa 2025: tre stint con una sosta); un passaggio in più, se
+// l'auto si è fermata, è una sosta di cui mancano le gomme.
+function raceTyres(stints, pitIn, pits, totalLaps) {
+    const lane = new Map(pits.map(p => [`${p.driver_number}:${p.lap_number}`, p.lane_duration ?? p.pit_duration]));
+    const drivers = Object.entries(cleanStints(stints, pitIn, totalLaps)).map(([n, list]) => {
+        // Uno stint di un giro senza mescola è un buco dei dati (Qatar 2024,
+        // Ocon e Colapinto).
+        const known = list.filter(s => LETTERS[s.compound] || s.to > s.from);
+        return { n, laps: pitIn[n] || [], list: known.length ? known : list.slice(0, 1) };
+    });
+    const sure = drivers.flatMap(({ n, laps, list }) => (list.length === laps.length + 1
+        ? laps.filter((_, i) => list[i].compound !== list[i + 1].compound).map(lap => lane.get(`${n}:${lap}`)) : []))
+        .filter(t => t > 0 && t < 60); // non quelle con la gara sospesa
+    const fastest = sure.length >= 5 ? Math.min(...sure) : 0;
 
-// Treni di gomme usati in gara da ogni pilota, in ordine: numero -> "MHS".
-// - OpenF1 divide in più stint lo stesso treno quando l'auto passa dalla corsia
-//   dei box senza cambiarlo (dietro la safety car, con la bandiera rossa): lì
-//   l'età delle gomme continua, con un giro di tolleranza. Sprint di Miami
-//   2024: tre stint a testa per 18 piloti, tutti con un treno solo.
-// - Se al passaggio hanno tenuto le gomme almeno 10 piloti, vale anche per chi
-//   ha l'età sbagliata e aveva appena fatto un giro (Melbourne 2025, Stroll).
-// - Uno stint di un giro senza mescola è un buco dei dati, non un cambio
-//   (Qatar 2024, Ocon e Colapinto).
-function tyreSets(cleaned) {
-    const goesOn = (a, b) => a.compound === b.compound && b.age > 0 && Math.abs(b.age - (a.age + a.to - a.from + 1)) <= 1;
-    const kept = {};
-    for (const list of Object.values(cleaned)) list.forEach((s, i) => { if (i && goesOn(list[i - 1], s)) kept[s.from] = (kept[s.from] || 0) + 1; });
-    return Object.fromEntries(Object.entries(cleaned).map(([n, list]) => {
-        const known = list.filter(s => LETTERS[s.compound] || s.to > s.from || list.length === 1);
-        const isNew = (s, i) => !i || !(goesOn(known[i - 1], s)
-            || (s.compound === known[i - 1].compound && known[i - 1].from === known[i - 1].to && kept[s.from] >= 10));
-        return [n, known.filter(isNew).map(s => LETTERS[s.compound] || '?').join('')];
+    return Object.fromEntries(drivers.map(({ n, laps, list }) => {
+        const passing = lap => lane.get(`${n}:${lap}`) < fastest - 1.3 || lane.get(`${n}:${lap - 1}`) > 600;
+        const last = list[list.length - 1].to;
+        // Età sbagliata in uno stint solo: quello dopo riprende il conto di prima
+        // (Bortoleto, Sprint di Singapore 2026: 2, 0, 4 giri).
+        list.forEach((s, i) => {
+            const a = list[i - 1], b = list[i + 1];
+            if (a && b && a.compound === s.compound && s.compound === b.compound && b.age === a.age + b.from - a.from) s.age = a.age + s.from - a.from;
+        });
+        while (list.length > laps.length + 1) {
+            const k = list.findIndex((s, i) => i && s.compound === list[i - 1].compound && s.age === list[i - 1].age);
+            if (k < 0) break;
+            list.splice(k, 1);
+        }
+        // Passaggi in più: prima quelli senza fermarsi, poi i più lontani da un cambio.
+        const far = lap => Math.min(totalLaps, ...list.slice(1).map(s => Math.abs(s.from - 1 - lap)));
+        const extra = laps.slice().sort((x, y) => passing(y) - passing(x) || far(y) - far(x)).slice(0, Math.max(0, laps.length - list.length + 1));
+        const paired = laps.filter(lap => !extra.includes(lap));
+        const lapOf = i => (!i ? 0 : paired.length === list.length - 1 ? paired[i - 1] : list[i].from - 1);
+
+        const sets = [], stops = extra.filter(lap => !passing(lap));
+        list.forEach((s, i) => {
+            const before = list[i - 1], lap = lapOf(i);
+            if (before && s.compound === before.compound) {
+                const missing = before.age + lap - lapOf(i - 1) - s.age; // giri che mancano all'età attesa
+                if (missing === 0 || (missing === 1 && (s.age > 0 || i > 1)) || passing(lap)) return;
+            }
+            if (i) stops.push(lap);
+            sets.push({ from: i ? lap + 1 : s.from, compound: s.compound });
+        });
+        sets.forEach((s, i) => { s.to = sets[i + 1] ? sets[i + 1].from - 1 : last; });
+        return [n, { sets, stops: stops.sort((x, y) => x - y) }];
     }));
 }
 
@@ -125,8 +168,8 @@ const sessionRaceTyres = (session, results) => orNone(async () => {
     const stints = await openf1List('stints', session), laps = await openf1List('laps', session), pits = await openf1List('pit', session);
     const lapsDone = new Map(results.filter(r => typeof r.number_of_laps === 'number').map(r => [r.driver_number, r.number_of_laps]));
     const totalLaps = Math.max(...lapsDone.values());
-    const sets = tyreSets(cleanStints(stints, pitLapsFrom(laps, pits, totalLaps, lapsDone).pitIn, totalLaps));
-    return n => sets[n];
+    const tyres = raceTyres(stints, pitLapsFrom(laps, pits, totalLaps, lapsDone).pitIn, pits, totalLaps);
+    return n => tyres[n]?.sets.map(s => LETTERS[s.compound] || '?').join('');
 });
 
 // Risultati riscaricati senza le gomme (richiesta non riuscita): restano quelle
@@ -139,4 +182,4 @@ function keepTyres(rows, saved, race = false) {
     });
 }
 
-module.exports = { pitLapsFrom, cleanStints, stintsFrom, lapTyre, tyreSets, sessionLapTyres, sessionRaceTyres, keepTyres };
+module.exports = { pitLapsFrom, raceTyres, lapTyre, sessionLapTyres, sessionRaceTyres, keepTyres };

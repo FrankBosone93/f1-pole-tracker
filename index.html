@@ -5491,12 +5491,17 @@ void main() {
             return base.filter(t => t <= median * 1.10);
         }
 
+        // Giri delle soste: gli ingressi ai box con cambio gomme (dal 2026-12-29,
+        // vedi raceTyres in scripts/lib/session-tyres.js). Una copia salvata
+        // prima per l'uso offline ha solo pitIn, con tutti i passaggi.
+        const paceStops = (race, n) => (race.stops || race.pitIn)[n] || [];
+
         function paceStats(race, drv, neutral) {
             const clean = paceLapTimes(race, drv.n, neutral);
             const valid = (race.laps[drv.n] || []).filter(t => typeof t === 'number');
             const mean = clean.length ? clean.reduce((s, t) => s + t, 0) / clean.length : null;
             const sd = clean.length > 1 ? Math.sqrt(clean.reduce((s, t) => s + (t - mean) ** 2, 0) / (clean.length - 1)) : null;
-            const pits = race.pitIn[drv.n] || [];
+            const pits = paceStops(race, drv.n);
             return { mean, best: valid.length ? Math.min(...valid) : null, sd, pits, clean: clean.length };
         }
 
@@ -5638,7 +5643,7 @@ void main() {
                         legend: { display: false },
                         paceOverlay: {
                             periods: race.periods, redFlags: race.redFlags, labels: true,
-                            pits: drivers.map((d, i) => ({ laps: race.pitIn[d.n] || [], color: colors[i] })),
+                            pits: drivers.map((d, i) => ({ laps: paceStops(race, d.n), color: colors[i] })),
                             stints: drivers.map((d, i) => ({ stints: race.stints[d.n] || [], code: d.code, color: colors[i] })),
                         },
                         tooltip: {
@@ -5651,7 +5656,8 @@ void main() {
                                 label: c => {
                                     const drv = drivers[c.datasetIndex];
                                     const lap = c.parsed.x;
-                                    const box = (race.pitIn[drv.n] || []).includes(lap) ? ' · ai box' : (race.pitOut[drv.n] || []).includes(lap) ? ' · uscita box' : '';
+                                    // Passa dai box = corsia attraversata senza cambiare gomme.
+                                    const box = paceStops(race, drv.n).includes(lap) ? ' · ai box' : (race.pitIn[drv.n] || []).includes(lap) ? ' · passa dai box' : (race.pitOut[drv.n] || []).includes(lap) ? ' · uscita box' : '';
                                     const comp = compoundAtLap(race, drv.n, lap);
                                     return ` ${drv.code} ${formatLapTime(c.parsed.y)}${comp ? ' · ' + compoundOf(comp).label : ''}${box}`;
                                 },

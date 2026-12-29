@@ -7,8 +7,9 @@
 //   pace/index.json               elenco delle gare disponibili per anno
 //
 // Per ogni gara: classifica ufficiale (session_result), piloti, tempo di ogni
-// giro, soste (giro di ingresso e di uscita dai box), stint con le mescole e
-// periodi di safety car / virtual safety car e bandiere rosse.
+// giro, passaggi ai box (giro di ingresso e di uscita), soste (quelli con un
+// cambio gomme), treni di gomme con le mescole e periodi di safety car /
+// virtual safety car e bandiere rosse.
 // 6 richieste per gara, distanziate per il rate limit (vedi lib/openf1.js).
 //
 // Le gare già presenti nell'indice non vengono riscaricate: ogni run scarica
@@ -33,7 +34,7 @@ const { openf1Json, openf1Sessions, CIRCUIT_MAP, circuitSlug } = require('./lib/
 const { HttpError } = require('./lib/http');
 const { knownDriverNames, siteDriverName } = require('./lib/driver-names');
 const { matchTeam } = require('./lib/f1-mapping');
-const { pitLapsFrom, stintsFrom } = require('./lib/session-tyres');
+const { pitLapsFrom, raceTyres } = require('./lib/session-tyres');
 
 // Dati accessori che OpenF1 non ha per tutte le gare (es. le soste di alcune
 // gare 2023 danno 404): mancanti = elenco vuoto, non una gara scartata.
@@ -300,12 +301,20 @@ async function buildRace(session, season, circuit) {
         }),
         laps: lapTimesFrom(laps, totalLaps, lapsDone), // numero pilota -> [tempo giro 1, giro 2, ...] (null = mancante)
         ...pitLapsFrom(laps, pits, totalLaps, lapsDone), // (lib/session-tyres.js) pitIn / pitOut: numero pilota -> giri di ingresso / uscita dai box
-        stints: {}, // vedi stintsFrom (lib/session-tyres.js), dopo pitIn
+        stops: {}, // numero pilota -> giri delle soste (vedi sotto)
+        stints: {}, // numero pilota -> treni di gomme [[primo giro, ultimo giro, mescola], ...]
         lap1End: lap1EndFrom(laps), // numero pilota -> distacco a fine giro 1 (s)
         ...neutralizedPeriods(raceControl, totalLaps),
     };
 
-    out.stints = stintsFrom(stints, out.pitIn, totalLaps);
+    // Soste = passaggi ai box con cambio gomme (raceTyres). Senza stint su
+    // OpenF1 non si sa: contano tutti i passaggi.
+    const tyres = raceTyres(stints, out.pitIn, pits, totalLaps);
+    for (const n in tyres) out.stints[n] = tyres[n].sets.map(s => [s.from, s.to, s.compound]);
+    for (const n in out.pitIn) {
+        const stops = tyres[n] ? tyres[n].stops : out.pitIn[n];
+        if (stops.length) out.stops[n] = stops;
+    }
     out.periods = out.periods.filter(p => p.from <= totalLaps).map(p => ({ ...p, to: Math.min(p.to, totalLaps) }));
     out.redFlags = out.redFlags.filter(l => l <= totalLaps);
     return out;

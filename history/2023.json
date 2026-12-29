@@ -910,7 +910,7 @@
             "team": "McLaren",
             "time": "+5.382",
             "retired": null,
-            "tyres": "MHSSS"
+            "tyres": "MHSS"
           },
           {
             "position": 9,
@@ -918,7 +918,7 @@
             "team": "Alfa Romeo",
             "time": "+5.713",
             "retired": null,
-            "tyres": "SHSS"
+            "tyres": "SHS"
           },
           {
             "position": 10,
@@ -6310,7 +6310,7 @@
             "team": "Red Bull",
             "time": null,
             "retired": "Ritirato",
-            "tyres": "MHSS"
+            "tyres": "MHS"
           },
           {
             "position": 20,
@@ -8484,7 +8484,7 @@
             "team": "Aston Martin",
             "time": "+40.845",
             "retired": null,
-            "tyres": "SMS"
+            "tyres": "SSMS"
           },
           {
             "position": 6,
@@ -8548,7 +8548,7 @@
             "team": "AlphaTauri",
             "time": "+1 giro",
             "retired": null,
-            "tyres": "SMS"
+            "tyres": "SSMS"
           },
           {
             "position": 14,

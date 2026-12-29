@@ -3076,7 +3076,7 @@
             "team": "RB",
             "time": "+26.553",
             "retired": null,
-            "tyres": "MSSS"
+            "tyres": "MSS"
           },
           {
             "position": 6,
@@ -3084,7 +3084,7 @@
             "team": "RB",
             "time": "+29.010",
             "retired": null,
-            "tyres": "MSS"
+            "tyres": "MS"
           },
           {
             "position": 7,
@@ -3148,7 +3148,7 @@
             "team": "Alpine",
             "time": "+48.964",
             "retired": null,
-            "tyres": "MHSS"
+            "tyres": "MHS"
           },
           {
             "position": 15,
@@ -3156,7 +3156,7 @@
             "team": "Cadillac",
             "time": "+49.153",
             "retired": null,
-            "tyres": "SMSSS"
+            "tyres": "SMSS"
           },
           {
             "position": 16,
@@ -5968,7 +5968,7 @@
             "team": "Ferrari",
             "time": "+16.755",
             "retired": null,
-            "tyres": "SHS"
+            "tyres": "SSHS"
           },
           {
             "position": 5,
@@ -6016,7 +6016,7 @@
             "team": "Alpine",
             "time": "+1 giro",
             "retired": null,
-            "tyres": "MHM"
+            "tyres": "MMHM"
           },
           {
             "position": 11,
@@ -6032,7 +6032,7 @@
             "team": "RB",
             "time": "+1 giro",
             "retired": null,
-            "tyres": "SMMH"
+            "tyres": "SMH"
           },
           {
             "position": 13,
@@ -6104,7 +6104,7 @@
             "team": "Haas",
             "time": null,
             "retired": "Ritirato",
-            "tyres": "S"
+            "tyres": "SS"
           },
           {
             "position": 22,
@@ -7597,7 +7597,7 @@
             "team": "Cadillac",
             "time": null,
             "retired": "Ritirato",
-            "tyres": "SS"
+            "tyres": "S"
           }
         ]
       },
@@ -8927,7 +8927,7 @@
             "team": "RB",
             "time": "+20.899",
             "retired": null,
-            "tyres": "MSS"
+            "tyres": "MSSS"
           },
           {
             "position": 8,
@@ -8975,7 +8975,7 @@
             "team": "McLaren",
             "time": "+29.475",
             "retired": null,
-            "tyres": "SMSS"
+            "tyres": "SMS"
           },
           {
             "position": 14,

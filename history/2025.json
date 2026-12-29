@@ -275,7 +275,7 @@
             "team": "Haas",
             "time": "+33.161",
             "retired": null,
-            "tyres": "IMI"
+            "tyres": "IIMI"
           },
           {
             "position": 14,
@@ -283,7 +283,7 @@
             "team": "Haas",
             "time": "+40.351",
             "retired": null,
-            "tyres": "IMI"
+            "tyres": "IIMI"
           },
           {
             "position": 15,
@@ -291,7 +291,7 @@
             "team": "Red Bull",
             "time": null,
             "retired": "Ritirato",
-            "tyres": "IM"
+            "tyres": "IIM"
           },
           {
             "position": 16,
@@ -2232,7 +2232,7 @@
             "team": "Mercedes",
             "time": "+5.635",
             "retired": null,
-            "tyres": "IIM"
+            "tyres": "IM"
           },
           {
             "position": 8,
@@ -5158,7 +5158,7 @@
             "team": "McLaren",
             "time": "1:25:22.601",
             "retired": null,
-            "tyres": "IMM"
+            "tyres": "IM"
           },
           {
             "position": 2,
@@ -5166,7 +5166,7 @@
             "team": "McLaren",
             "time": "+3.415",
             "retired": null,
-            "tyres": "IHH"
+            "tyres": "IH"
           },
           {
             "position": 3,
@@ -5174,7 +5174,7 @@
             "team": "Ferrari",
             "time": "+20.185",
             "retired": null,
-            "tyres": "IMM"
+            "tyres": "IM"
           },
           {
             "position": 4,
@@ -5182,7 +5182,7 @@
             "team": "Red Bull",
             "time": "+21.731",
             "retired": null,
-            "tyres": "IMM"
+            "tyres": "IM"
           },
           {
             "position": 5,
@@ -5190,7 +5190,7 @@
             "team": "Mercedes",
             "time": "+34.863",
             "retired": null,
-            "tyres": "IMM"
+            "tyres": "IM"
           },
           {
             "position": 6,
@@ -5198,7 +5198,7 @@
             "team": "Williams",
             "time": "+39.926",
             "retired": null,
-            "tyres": "IMM"
+            "tyres": "IM"
           },
           {
             "position": 7,
@@ -5206,7 +5206,7 @@
             "team": "Ferrari",
             "time": "+40.679",
             "retired": null,
-            "tyres": "IMM"
+            "tyres": "IM"
           },
           {
             "position": 8,
@@ -5214,7 +5214,7 @@
             "team": "RB",
             "time": "+52.033",
             "retired": null,
-            "tyres": "IMM"
+            "tyres": "IM"
           },
           {
             "position": 9,
@@ -5222,7 +5222,7 @@
             "team": "Kick Sauber",
             "time": "+56.434",
             "retired": null,
-            "tyres": "IMM"
+            "tyres": "IM"
           },
           {
             "position": 10,
@@ -5230,7 +5230,7 @@
             "team": "Alpine",
             "time": "+1:12.714",
             "retired": null,
-            "tyres": "IMM"
+            "tyres": "IM"
           },
           {
             "position": 11,
@@ -5238,7 +5238,7 @@
             "team": "Haas",
             "time": "+1:13.145",
             "retired": null,
-            "tyres": "IMM"
+            "tyres": "IM"
           },
           {
             "position": 12,
@@ -5254,7 +5254,7 @@
             "team": "Red Bull",
             "time": "+1:15.395",
             "retired": null,
-            "tyres": "IMM"
+            "tyres": "IM"
           },
           {
             "position": 14,
@@ -5262,7 +5262,7 @@
             "team": "Aston Martin",
             "time": "+1:19.831",
             "retired": null,
-            "tyres": "IMM"
+            "tyres": "IM"
           },
           {
             "position": 15,
@@ -5270,7 +5270,7 @@
             "team": "Haas",
             "time": "+1:26.063",
             "retired": null,
-            "tyres": "IMM"
+            "tyres": "IM"
           },
           {
             "position": 16,
@@ -5951,7 +5951,7 @@
             "team": "Mercedes",
             "time": "+22.029",
             "retired": null,
-            "tyres": "MHS"
+            "tyres": "MHSS"
           },
           {
             "position": 17,
@@ -8796,7 +8796,7 @@
             "team": "Mercedes",
             "time": "+23.546",
             "retired": null,
-            "tyres": "MHH"
+            "tyres": "MH"
           },
           {
             "position": 3,

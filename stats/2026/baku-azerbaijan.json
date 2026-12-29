@@ -25,11 +25,11 @@
     },
     {
       "icon": "🛞",
-      "text": "**George Russell** ha vinto con 2 soste (Medium → Soft → Soft)."
+      "text": "**George Russell** ha vinto con 1 sosta (Medium → Soft)."
     },
     {
       "icon": "🔧",
-      "text": "**Strategia più usata**: 2 soste (15 piloti su 16 classificati)."
+      "text": "**Strategia più usata**: 1 sosta (14 piloti su 16 classificati)."
     },
     {
       "icon": "💨",
@@ -61,6 +61,6 @@
   "story": {
     "text": "A Baku, quindicesima gara del 2026, George Russell ha trasformato la pole in vittoria con la Mercedes, firmando anche il giro più veloce in 1:44.916 e precedendo di appena 0,196 s Max Verstappen, risalito dall'ottava casella. Completa il podio Isack Hadjar con l'altra Red Bull, mentre Charles Leclerc, partito secondo, chiude quarto. In una gara con due safety car, ai giri 31 e 36, spicca la rimonta di Andrea Kimi Antonelli, da 16° a 5°. Sette i ritirati, tra cui Lando Norris.",
     "model": "claude-opus-5-5",
-    "hash": "a9bfd139a8db93d4"
+    "hash": "60c97795d5004dcb"
   }
 }
