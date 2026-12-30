@@ -11,7 +11,8 @@
             "Le trovi così in Prossimo GP, Calendario e Stagioni. Colori e distacchi ci sono per tutte le stagioni dal 2021, le gomme dal 2023.",
             "In qualifica la gomma è quella del giro migliore. In gara ci sono tutti i treni usati, in ordine.",
             "Nelle **Sprint** dal 2023 il tempo del vincitore non ha più uno zero davanti: a Baku 2023, per esempio, si legge 33:17.667.",
-            "**Sergio Pérez** è scritto con l'accento in tutto il sito."
+            "**Sergio Pérez** è scritto con l'accento in tutto il sito.",
+            "**Nico Hülkenberg** è scritto con la dieresi in tutto il sito."
           ]
         },
         {
@@ -25,7 +26,11 @@
           "title": "Statistiche",
           "items": [
             "Corrette soste e strategie di cinque GP del 2026: **Melbourne, Monaco, Silverstone, Baku e Città del Messico**.",
-            "Se due strategie sono state usate dallo stesso numero di piloti, ora sono indicate **entrambe**."
+            "Se due strategie sono state usate dallo stesso numero di piloti, ora sono indicate **entrambe**.",
+            "Ora si possono rileggere anche i GP **dal 2021 al 2025**: 114 gare con pole, vincitore, posizioni guadagnate e perse, giro più veloce e situazione del mondiale. Dal 2023 ci sono anche soste, gomme e velocità massima. Il racconto scritto con l'IA resta solo per il 2026.",
+            "La scheda della gara si chiama **«Il racconto del GP»**, con round e data sotto il titolo. Il GP che scegli resta anche se ricarichi la pagina.",
+            "Le **posizioni guadagnate e perse** si contano dalla griglia di partenza vera, compresi i cambi dell'ultimo momento. Corretti i GP di **Monaco e Austin 2026**.",
+            "Se più piloti guadagnano o perdono lo stesso numero di posizioni, ora la scheda lo dice."
           ]
         },
         {
@@ -34,7 +39,9 @@
             "Il grafico del **distacco** si legge anche nelle gare con **bandiera rossa**. Prima un picco altissimo schiacciava tutto il resto.",
             "Toccando un giro si distingue chi si ferma, chi **passa dai box** senza cambiare gomme e chi è fermo con la **gara sospesa**.",
             "Sui telefoni più stretti il riquadro con i dati del giro resta sempre dentro il grafico.",
-            "Corretti i tempi dei giri 4 e 5 di nove piloti a Città del Messico 2026."
+            "Corretti i tempi dei giri 4 e 5 di nove piloti a Città del Messico 2026.",
+            "L'**anno** si sceglie con un tasto per ogni stagione. Sono spenti gli anni in cui su quel circuito non si è corso.",
+            "Su tablet in verticale la classifica della gara sta sotto il grafico, così i nomi si leggono per intero."
           ]
         },
         {
@@ -43,14 +50,17 @@
             "Per riceverle ora basta toccare la **campanella** e attivarle: ti arriva subito un messaggio di benvenuto. Non c'è più nessun codice da mandare.",
             "Puoi **disattivarle** quando vuoi, dalla stessa finestra.",
             "Su iPhone trovi le istruzioni **passo per passo** per aggiungere il sito alla schermata Home.",
-            "Se il telefono perde l'iscrizione, il sito la **rinnova da solo** quando lo riapri."
+            "Se il telefono perde l'iscrizione, il sito la **rinnova da solo** quando lo riapri.",
+            "Il titolo della notifica dopo la gara distingue se chi era in pole si è ritirato, è stato **squalificato** o **non è partito**. Prima parlava sempre di ritiro."
           ]
         },
         {
           "title": "Dati dopo ogni sessione",
           "items": [
             "Dal 2027 i **risultati** arrivano circa **mezz'ora dopo la fine** di ogni sessione, a qualsiasi ora. Lo stesso vale per le statistiche e per le notifiche di pole e gara. Prima potevano volerci anche diverse ore.",
-            "Con **bandiere rosse o ritardi** il sito aspetta la fine vera della sessione."
+            "Con **bandiere rosse o ritardi** il sito aspetta la fine vera della sessione.",
+            "Se una fonte è in ritardo o non risponde, **Classifica e Calendario** restano quelli più aggiornati. Prima la classifica poteva tornare a quella della gara precedente.",
+            "Se la pole passa a un altro pilota, anche la **telemetria** passa al suo giro."
           ]
         },
         {
@@ -73,7 +83,52 @@
           "title": "In cima alla pagina",
           "items": [
             "Il titolo è in corsivo e sotto c'è la descrizione «Qualifiche, gare e statistiche di F1 dal 2021».",
-            "Accanto alla data dei dati una **spunta verde** dice che è tutto aggiornato, un **punto esclamativo rosso** che qualcosa non va. Mentre si caricano gira un anello."
+            "Accanto alla data dei dati una **spunta verde** dice che è tutto aggiornato, un **punto esclamativo rosso** che qualcosa non va. Mentre si caricano gira un anello.",
+            "Senza connessione un **trattino grigio** avvisa che stai vedendo i dati salvati. Prima la riga diventava tutta rossa."
+          ]
+        },
+        {
+          "title": "Circuito e anno",
+          "items": [
+            "Il tasto per scegliere il **circuito** è lo stesso in Qualifiche, Passo gara e Statistiche, su telefono e computer. Prima, in Passo gara e Statistiche, stava dentro il riquadro.",
+            "Il circuito scelto in una sezione **ti segue nelle altre**. Se lo scegli in Qualifiche, le altre due si aprono sul suo ultimo GP.",
+            "Anche l'**anno** ti segue tra Statistiche e Passo gara: se scegli Imola 2024 nelle Statistiche, il Passo gara si apre su Imola 2024, e viceversa.",
+            "Nelle Statistiche il tasto apre l'elenco dei GP **divisi per anno**, con il numero del round.",
+            "Il passo gara parte dal 2023: per i GP del 2021 e 2022 un messaggio ti invita a scegliere un altro anno.",
+            "Nella scheda del GP non ci sono più i tasti «Qualifiche →» e «Passo gara →»: per cambiare sezione basta la barra."
+          ]
+        },
+        {
+          "title": "Su computer",
+          "items": [
+            "La parte alta della pagina è **uguale in tutte le sezioni**. Circuito, barra delle sezioni, Classifica, Calendario, Stagioni e News stanno su una sola riga.",
+            "Il riquadro del **prossimo GP** è più basso e largo, si vede in tutte le sezioni e i risultati si aprono larghi quanto la pagina.",
+            "Tenendo premuto Cmd o Ctrl e cliccando sul titolo, il sito si apre in un'altra scheda."
+          ]
+        },
+        {
+          "title": "Telemetria",
+          "items": [
+            "L'avviso sui **dati mancanti** è più preciso: conta tutti i tratti vuoti e i secondi in totale. Nel riepilogo del giro si legge anche «dati parziali».",
+            "Se manca proprio il punto più veloce, la **velocità massima** è quella ufficiale: a Suzuka 2026 è 328 km/h, non 321.",
+            "L'**anno** del giro si legge accanto al nome del pilota ed è anche nel link che condividi.",
+            "Nel confronto tra un anno e l'altro, se il circuito ha una sola pole lo dice un messaggio. I decimali hanno la virgola."
+          ]
+        },
+        {
+          "title": "Calendario, Stagioni e note",
+          "items": [
+            "A stagione finita restano visibili le **prove libere** dell'ultimo GP.",
+            "In Stagioni le **date dei weekend** partono dal primo giorno di prove. Prima quasi tutte partivano dal giorno della qualifica.",
+            "Una nota ricorda che Leclerc, in pole a **Monaco 2021**, non è partito. Dal 2027 queste note compaiono da sole dopo la gara.",
+            "Le date sono scritte in modo corretto, come «all'8» e «all'11», e seguono sempre l'ora italiana."
+          ]
+        },
+        {
+          "title": "Finestre e uso senza rete",
+          "items": [
+            "Le finestre si usano meglio con la **tastiera** e con la **lettura dello schermo**.",
+            "**Senza connessione** la web app apre l'ultima versione che hai visto. Prima poteva aprirne una vecchia."
           ]
         }
       ]
