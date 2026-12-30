@@ -854,7 +854,7 @@
             "team": "Red Bull",
             "time": "2:32:38.371",
             "retired": null,
-            "tyres": "MHS"
+            "tyres": "MHSS"
           },
           {
             "position": 2,
@@ -878,7 +878,7 @@
             "team": "Aston Martin",
             "time": "+3.082",
             "retired": null,
-            "tyres": "MHS"
+            "tyres": "MHSS"
           },
           {
             "position": 5,
@@ -910,7 +910,7 @@
             "team": "McLaren",
             "time": "+5.382",
             "retired": null,
-            "tyres": "MHSS"
+            "tyres": "MHSSS"
           },
           {
             "position": 9,
@@ -918,7 +918,7 @@
             "team": "Alfa Romeo",
             "time": "+5.713",
             "retired": null,
-            "tyres": "SHS"
+            "tyres": "SHSS"
           },
           {
             "position": 10,
@@ -5173,7 +5173,7 @@
             "team": "Aston Martin",
             "time": "+3.744",
             "retired": null,
-            "tyres": "SISSI"
+            "tyres": "SISSII"
           },
           {
             "position": 3,
@@ -5181,7 +5181,7 @@
             "team": "Alpine",
             "time": "+7.058",
             "retired": null,
-            "tyres": "SISSI"
+            "tyres": "SISSII"
           },
           {
             "position": 4,
@@ -5285,7 +5285,7 @@
             "team": "Haas",
             "time": "+31.410",
             "retired": null,
-            "tyres": "SISMI"
+            "tyres": "SISMII"
           },
           {
             "position": 17,
@@ -6310,7 +6310,7 @@
             "team": "Red Bull",
             "time": null,
             "retired": "Ritirato",
-            "tyres": "MHS"
+            "tyres": "MHSSS"
           },
           {
             "position": 20,
@@ -6837,7 +6837,7 @@
             "team": "Mercedes",
             "time": "+34.119",
             "retired": null,
-            "tyres": "MMHS"
+            "tyres": "MMMHS"
           },
           {
             "position": 5,
@@ -8500,7 +8500,7 @@
             "team": "Alpine",
             "time": "+56.093",
             "retired": null,
-            "tyres": "SMS"
+            "tyres": "SSMS"
           },
           {
             "position": 8,

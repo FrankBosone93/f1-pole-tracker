@@ -305,7 +305,7 @@
             "team": "Williams",
             "time": "+2 giri",
             "retired": null,
-            "tyres": "SHMS"
+            "tyres": "SHSS"
           },
           {
             "position": 16,
@@ -3581,7 +3581,7 @@
             "team": "Aston Martin",
             "time": null,
             "retired": "Ritirato",
-            "tyres": "H"
+            "tyres": "M"
           }
         ]
       },
@@ -6096,7 +6096,7 @@
             "team": "Aston Martin",
             "time": null,
             "retired": "Ritirato",
-            "tyres": "SSHH"
+            "tyres": "SSMH"
           },
           {
             "position": 21,
@@ -7469,7 +7469,7 @@
             "team": "McLaren",
             "time": "+9.454",
             "retired": null,
-            "tyres": "MIHMH"
+            "tyres": "MIHHM"
           },
           {
             "position": 7,
@@ -8887,7 +8887,7 @@
             "team": "Ferrari",
             "time": "+0.799",
             "retired": null,
-            "tyres": "SMS"
+            "tyres": "SMSS"
           },
           {
             "position": 3,
@@ -8919,7 +8919,7 @@
             "team": "Mercedes",
             "time": "+12.263",
             "retired": null,
-            "tyres": "SMS"
+            "tyres": "SMSS"
           },
           {
             "position": 7,
@@ -8951,7 +8951,7 @@
             "team": "Haas",
             "time": "+25.373",
             "retired": null,
-            "tyres": "MSSS"
+            "tyres": "MSSSS"
           },
           {
             "position": 11,
@@ -8983,7 +8983,7 @@
             "team": "Audi",
             "time": "+29.977",
             "retired": null,
-            "tyres": "MSS"
+            "tyres": "MSSS"
           },
           {
             "position": 15,
@@ -9007,7 +9007,7 @@
             "team": "Alpine",
             "time": "+51.483",
             "retired": null,
-            "tyres": "SMS"
+            "tyres": "SMSS"
           },
           {
             "position": 18,
@@ -9039,7 +9039,7 @@
             "team": "Aston Martin",
             "time": null,
             "retired": "Ritirato",
-            "tyres": "S?"
+            "tyres": "SS"
           },
           {
             "position": 22,

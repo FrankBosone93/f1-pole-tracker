@@ -5657,9 +5657,18 @@ void main() {
                                     const drv = drivers[c.datasetIndex];
                                     const lap = c.parsed.x;
                                     // Passa dai box = corsia attraversata senza cambiare gomme.
-                                    const box = paceStops(race, drv.n).includes(lap) ? ' · ai box' : (race.pitIn[drv.n] || []).includes(lap) ? ' · passa dai box' : (race.pitOut[drv.n] || []).includes(lap) ? ' · uscita box' : '';
+                                    // Oltre 10 minuti era fermo lì: con la gara sospesa o, senza
+                                    // bandiera rossa, in garage (Melbourne 2026, Alonso).
+                                    const still = () => (race.redFlags || []).some(r => Math.abs(r - lap) <= 2) ? 'gara sospesa' : 'fermo ai box';
+                                    const box = paceStops(race, drv.n).includes(lap) ? 'ai box'
+                                        : (race.pitIn[drv.n] || []).includes(lap) ? (c.parsed.y > 600 ? still() : 'passa dai box')
+                                        : (race.pitOut[drv.n] || []).includes(lap) ? 'uscita box' : '';
                                     const comp = compoundAtLap(race, drv.n, lap);
-                                    return ` ${drv.code} ${formatLapTime(c.parsed.y)}${comp ? ' · ' + compoundOf(comp).label : ''}${box}`;
+                                    const text = ` ${drv.code} ${formatLapTime(c.parsed.y)}${comp ? ' · ' + compoundOf(comp).label : ''}`;
+                                    // Sugli schermi sotto i 360 px la riga intera (fino a 310) è
+                                    // più larga del grafico: la nota va a capo.
+                                    if (box.length > 6 && c.chart.width < 310) return [text, ` ${box}`];
+                                    return box ? `${text} · ${box}` : text;
                                 },
                             },
                         },
@@ -5704,10 +5713,21 @@ void main() {
             } else {
                 while (start < race.totalLaps && !both(start)) start++;
             }
+            // Gara sospesa: l'attesa in corsia cade in un giro per uno e in quello
+            // dopo per l'altro, secondo da che parte del traguardo si sono fermati.
+            // In mezzo il distacco sarebbe di migliaia di secondi e schiaccerebbe
+            // il resto del grafico (Melbourne 2023, i primi due: 910 s al giro 8):
+            // quei giri si saltano.
+            const waits = (laps, i) => laps[i] > 600;
+            let waiting = false;
             let k = start;
             for (; k < race.totalLaps && both(k); k++) {
                 ca += la[k]; cb += lb[k];
-                points.push({ x: k + 1, y: Math.round((cb - ca) * 1000) / 1000 });
+                if (waits(la, k) !== waits(lb, k)) {
+                    const other = waits(la, k) ? lb : la;
+                    waiting = !waiting && (waits(other, k + 1) || waits(other, k + 2));
+                }
+                if (!waiting) points.push({ x: k + 1, y: Math.round((cb - ca) * 1000) / 1000 });
             }
             const notes = [];
             if (!points.length) notes.push('nessun giro con il tempo di entrambi');

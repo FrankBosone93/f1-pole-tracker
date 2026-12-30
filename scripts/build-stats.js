@@ -173,8 +173,12 @@ function paceFacts(year, circuit, results) {
     const finishers = pace.drivers.filter(d => d.pos);
     const byStops = {};
     finishers.forEach(d => { const s = (pace.stops?.[d.n] || []).length; byStops[s] = (byStops[s] || 0) + 1; });
-    const common = Object.entries(byStops).sort((a, b) => b[1] - a[1])[0];
-    if (common && finishers.length) facts.push({ icon: '🔧', text: `**Strategia più usata**: ${common[0] === '1' ? '1 sosta' : `${common[0]} soste`} (${common[1]} piloti su ${finishers.length} classificati).` });
+    // A pari merito si dicono tutte (Città del Messico 2026: 8 piloti con 2 soste
+    // e 8 con 3).
+    const most = Math.max(0, ...Object.values(byStops));
+    const common = Object.keys(byStops).filter(s => byStops[s] === most);
+    if (common.length === 1) facts.push({ icon: '🔧', text: `**Strategia più usata**: ${common[0] === '1' ? '1 sosta' : `${common[0]} soste`} (${most} piloti su ${finishers.length} classificati).` });
+    else if (common.length) facts.push({ icon: '🔧', text: `**Strategie più usate**: ${common.slice(0, -1).join(', ')} e ${common[common.length - 1]} soste (${most} piloti ciascuna su ${finishers.length} classificati).` });
     return facts;
 }
 

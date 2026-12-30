@@ -8,8 +8,10 @@
 // Fonte OpenF1, quindi dal 2023: le stagioni prima non hanno il campo.
 
 const { openf1Json } = require('./openf1');
+const TYRE_FIXES = require('./tyre-fixes');
 
 const LETTERS = { SOFT: 'S', MEDIUM: 'M', HARD: 'H', INTERMEDIATE: 'I', WET: 'W' };
+const COMPOUNDS = Object.fromEntries(Object.entries(LETTERS).map(([name, letter]) => [letter, name]));
 
 // Soste: il giro prima di ogni giro di uscita dai box (is_pit_out_lap di
 // /laps; il giro 1 è la partenza, anche dalla pit lane). Le soste di OpenF1
@@ -73,21 +75,26 @@ function cleanStints(stints, pitIn, totalLaps) {
 // non cambia gomme (dietro la safety car, per una penalità): fino al
 // 2026-12-29 contavano tutti come soste (Baku 2026: 2 per 15 piloti invece di
 // 1). Il treno è lo stesso di prima se la mescola è uguale e:
-// - l'età delle gomme è cresciuta dei giri tra i due passaggi, o di uno in meno
-//   (a volte OpenF1 non conta un giro; con gomme nuove vale solo dopo la prima
-//   sosta, perché con un danno al primo giro se ne montano altre nuove);
+// - l'età delle gomme è cresciuta esattamente dei giri tra i due passaggi. Un
+//   giro in meno vuol dire altre gomme: nella prima versione bastava, e a Città
+//   del Messico 2026 mancava una sosta a Hamilton, Gasly e Hirakawa, passati con
+//   la gara sospesa da soft usate di 3 giri ad altre soft usate di 3 giri;
 // - oppure l'auto è rimasta in corsia oltre 1,3 s meno della sosta più veloce
 //   della gara (tra quelle in cui cambia la mescola), cioè non si è fermata.
 //   Nelle 93 gare fino al 2026 le soste vere arrivano a 0,8 s in meno
 //   (Interlagos 2024), i passaggi senza fermarsi partono da 1,7 (Melbourne 2025);
 // - oppure è il giro dopo una sosta con la gara sospesa: è la coda in corsia
-//   alla ripartenza (Monaco 2026, giro 68).
+//   alla ripartenza (Monaco 2026, giro 68). Gara sospesa = almeno 5 piloti in
+//   corsia per più di 10 minuti (uno solo è in garage: Suzuka 2023, Pérez).
 // Il cambio a volte è segnato nel giro sbagliato (Miami 2025, Sepang 2026),
 // quindi stint e passaggi si abbinano in ordine. Uno stint in più dei passaggi
 // è un doppione (Spa 2025: tre stint con una sosta); un passaggio in più, se
 // l'auto si è fermata, è una sosta di cui mancano le gomme.
+// Dove OpenF1 sbaglia proprio le gomme valgono quelle di Pirelli (tyre-fixes.js).
 function raceTyres(stints, pitIn, pits, totalLaps) {
     const lane = new Map(pits.map(p => [`${p.driver_number}:${p.lap_number}`, p.lane_duration ?? p.pit_duration]));
+    const suspended = [...lane.values()].filter(t => t > 600).length >= 5;
+    const fixes = TYRE_FIXES[stints[0]?.session_key] || {};
     const drivers = Object.entries(cleanStints(stints, pitIn, totalLaps)).map(([n, list]) => {
         // Uno stint di un giro senza mescola è un buco dei dati (Qatar 2024,
         // Ocon e Colapinto).
@@ -100,7 +107,11 @@ function raceTyres(stints, pitIn, pits, totalLaps) {
     const fastest = sure.length >= 5 ? Math.min(...sure) : 0;
 
     return Object.fromEntries(drivers.map(({ n, laps, list }) => {
-        const passing = lap => lane.get(`${n}:${lap}`) < fastest - 1.3 || lane.get(`${n}:${lap - 1}`) > 600;
+        if (fixes[n]) {
+            const sets = fixes[n].split(' ').map((s, i, all) => ({ from: i ? Number(all[i - 1].slice(1)) + 1 : 1, to: Number(s.slice(1)), compound: COMPOUNDS[s[0]] }));
+            return [n, { sets, stops: sets.slice(0, -1).map(s => s.to) }];
+        }
+        const passing = lap => lane.get(`${n}:${lap}`) < fastest - 1.3 || (suspended && lane.get(`${n}:${lap - 1}`) > 600);
         const last = list[list.length - 1].to;
         // Età sbagliata in uno stint solo: quello dopo riprende il conto di prima
         // (Bortoleto, Sprint di Singapore 2026: 2, 0, 4 giri).
@@ -123,11 +134,10 @@ function raceTyres(stints, pitIn, pits, totalLaps) {
         list.forEach((s, i) => {
             const before = list[i - 1], lap = lapOf(i);
             if (before && s.compound === before.compound) {
-                const missing = before.age + lap - lapOf(i - 1) - s.age; // giri che mancano all'età attesa
-                if (missing === 0 || (missing === 1 && (s.age > 0 || i > 1)) || passing(lap)) return;
+                if (s.age === before.age + lap - lapOf(i - 1) || passing(lap)) return;
             }
             if (i) stops.push(lap);
-            sets.push({ from: i ? lap + 1 : s.from, compound: s.compound });
+            sets.push({ from: i ? lap + 1 : 1, compound: s.compound });
         });
         sets.forEach((s, i) => { s.to = sets[i + 1] ? sets[i + 1].from - 1 : last; });
         return [n, { sets, stops: stops.sort((x, y) => x - y) }];
