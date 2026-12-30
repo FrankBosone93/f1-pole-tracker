@@ -1,0 +1,51 @@
+{
+  "round": 24,
+  "circuit": "Abu Dhabi (Yas Marina)",
+  "date": "2024-12-08",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** ad Abu Dhabi (Yas Marina) con le regole 2022-2025 fino a quel momento: 1:22.595, 0,850 s meglio di Max Verstappen nel 2023."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Lando Norris."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Charles Leclerc, da 19° a 3° (+16)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Oscar Piastri, da 2° a 10° (-8)."
+    },
+    {
+      "icon": "🔒",
+      "text": "**Prima fila** tutta McLaren."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Kevin Magnussen in 1:25.637 (giro 57)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Lando Norris** ha vinto con 1 sosta (Medium → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (12 piloti su 17 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 324 km/h (2023: 329 km/h)."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Max Verstappen** è già Campione del Mondo 2024: titolo deciso a Las Vegas, con 2 gare d'anticipo."
+    },
+    {
+      "icon": "🏆",
+      "text": "**McLaren** è Campione del Mondo Costruttori 2024."
+    }
+  ]
+}

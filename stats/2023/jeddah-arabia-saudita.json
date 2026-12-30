@@ -1,0 +1,47 @@
+{
+  "round": 2,
+  "circuit": "Jeddah (Arabia Saudita)",
+  "date": "2023-03-19",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:28.265**: 0,065 s più lenta della pole 2022 (Sergio Pérez)."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Sergio Pérez."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Max Verstappen, da 15° a 2° (+13)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Oscar Piastri, da 8° a 15° (-7)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta Red Bull**: Pérez davanti a Verstappen."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:31.906 (giro 50)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Sergio Pérez** ha vinto con 1 sosta (Medium → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (15 piloti su 18 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 338 km/h."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 1 punto su Sergio Pérez (-6 in questo GP)."
+    }
+  ]
+}

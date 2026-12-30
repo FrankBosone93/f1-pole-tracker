@@ -1,0 +1,39 @@
+{
+  "round": 22,
+  "circuit": "Abu Dhabi (Yas Marina)",
+  "date": "2022-11-20",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:23.824**: 1,715 s più lenta della pole 2021 (Max Verstappen), prima stagione qui con le regole 2022-2025."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Lance Stroll, da 14° a 8°, e Alex Albon, da 19° a 13° (+6)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Mick Schumacher, da 12° a 16° (-4)."
+    },
+    {
+      "icon": "🔒",
+      "text": "**Prima fila** tutta Red Bull."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lando Norris in 1:28.391 (giro 44)."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Max Verstappen** è già Campione del Mondo 2022: titolo deciso a Suzuka, con 4 gare d'anticipo."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Red Bull** è già Campione del Mondo Costruttori 2022: titolo deciso ad Austin, con 3 gare d'anticipo."
+    }
+  ]
+}

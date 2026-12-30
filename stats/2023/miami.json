@@ -1,0 +1,51 @@
+{
+  "round": 5,
+  "circuit": "Miami",
+  "date": "2023-05-07",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** a Miami con le regole 2022-2025 fino a quel momento: 1:26.841, 1,955 s meglio di Charles Leclerc nel 2022."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Sergio Pérez**, autore della pole, chiude 2°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 9°: rimonta di 8 posizioni."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Max Verstappen, da 9° a 1° (+8)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Kevin Magnussen, da 4° a 10° (-6)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta Red Bull**: Verstappen davanti a Pérez."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:29.708 (giro 56)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 1 sosta (Hard → Medium)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (20 piloti su 20 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 340 km/h."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 14 punti su Sergio Pérez (+8 in questo GP)."
+    }
+  ]
+}

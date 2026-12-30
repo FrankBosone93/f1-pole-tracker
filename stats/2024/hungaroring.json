@@ -1,0 +1,55 @@
+{
+  "round": 13,
+  "circuit": "Hungaroring",
+  "date": "2024-07-21",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** all'Hungaroring con le regole 2022-2025: 1:15.227 su pista umida, 1,382 s meglio di Lewis Hamilton nel 2023."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Lando Norris**, autore della pole, chiude 2°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Oscar Piastri** vince partendo 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Sergio Pérez, da 16° a 7°, e George Russell, da 17° a 8° (+9)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Fernando Alonso, da 7° a 11°, e Valtteri Bottas, da 12° a 16° (-4)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta McLaren**: Piastri davanti a Norris."
+    },
+    {
+      "icon": "🔒",
+      "text": "**Prima fila** tutta McLaren."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: George Russell in 1:20.305 (giro 55)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Oscar Piastri** ha vinto con 2 soste (Medium → Hard → Medium)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (16 piloti su 19 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 313 km/h (2023: 311 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 76 punti su Lando Norris (-8 in questo GP)."
+    }
+  ]
+}

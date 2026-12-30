@@ -1,0 +1,39 @@
+{
+  "round": 5,
+  "circuit": "Miami",
+  "date": "2022-05-08",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Charles Leclerc in 1:28.796, la prima a Miami nei nostri dati (dal 2021)."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Charles Leclerc**, autore della pole, chiude 2°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 3°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Esteban Ocon, da 20° a 8° (+12)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Yuki Tsunoda, da 9° a 12° (-3)."
+    },
+    {
+      "icon": "🔒",
+      "text": "**Prima fila** tutta Ferrari."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:31.361 (giro 54)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Charles Leclerc** guida il mondiale con 19 punti su Max Verstappen (-8 in questo GP)."
+    }
+  ]
+}

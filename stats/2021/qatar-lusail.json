@@ -1,0 +1,31 @@
+{
+  "round": 20,
+  "circuit": "Qatar (Lusail)",
+  "date": "2021-11-21",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Lewis Hamilton in 1:20.827."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Lewis Hamilton."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Sergio Pérez, da 11° a 4° (+7)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Pierre Gasly, da 2° a 11° (-9)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:23.196 (giro 57)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 8 punti su Lewis Hamilton (-6 in questo GP)."
+    }
+  ]
+}

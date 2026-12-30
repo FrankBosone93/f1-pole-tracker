@@ -1,0 +1,43 @@
+{
+  "round": 17,
+  "circuit": "Baku (Azerbaijan)",
+  "date": "2024-09-15",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:41.365**: 1,162 s più lenta della pole 2023 (Charles Leclerc)."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Charles Leclerc**, autore della pole, chiude 2°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Oscar Piastri** vince partendo 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Lando Norris, da 15° a 4° (+11)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lando Norris in 1:45.255 (giro 42)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Oscar Piastri** ha vinto con 1 sosta (Medium → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (17 piloti su 19 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 339 km/h (2023: 334 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 59 punti su Lando Norris (-3 in questo GP)."
+    }
+  ]
+}

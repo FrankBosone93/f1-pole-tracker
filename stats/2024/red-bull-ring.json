@@ -1,0 +1,51 @@
+{
+  "round": 11,
+  "circuit": "Red Bull Ring",
+  "date": "2024-06-30",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** al Red Bull Ring con le regole 2022-2025 fino a quel momento: 1:04.314, 0,077 s meglio di Max Verstappen nel 2023."
+    },
+    {
+      "icon": "🏃",
+      "text": "**Sprint**: vince Verstappen davanti a Piastri e Norris."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Max Verstappen**, autore della pole, chiude 5°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**George Russell** vince partendo 3°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Oscar Piastri, da 7° a 2° (+5)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Lando Norris, da 2° a 20° (-18)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Fernando Alonso in 1:07.694 (giro 70)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**George Russell** ha vinto con 2 soste (Medium → Medium → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (16 piloti su 20 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 324 km/h (2023: 325 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 81 punti su Lando Norris (+12 in questo weekend)."
+    }
+  ]
+}

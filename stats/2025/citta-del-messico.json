@@ -1,0 +1,47 @@
+{
+  "round": 20,
+  "circuit": "Città del Messico",
+  "date": "2025-10-26",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** a Città del Messico con le regole 2022-2025: 1:15.586, 0,360 s meglio di Carlos Sainz nel 2024."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Lando Norris."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Gabriel Bortoleto, da 16° a 10° (+6)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Lewis Hamilton, da 3° a 8°, e Isack Hadjar, da 8° a 13° (-5)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: George Russell in 1:20.052 (giro 50)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Lando Norris** ha vinto con 1 sosta (Soft → Medium)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (10 piloti su 17 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 351 km/h (2024: 349 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Lando Norris** guida il mondiale con 1 punto su Oscar Piastri (+15 in questo GP)."
+    },
+    {
+      "icon": "🏆",
+      "text": "**McLaren** è già Campione del Mondo Costruttori 2025: titolo deciso a Singapore, con 6 gare d'anticipo."
+    }
+  ]
+}

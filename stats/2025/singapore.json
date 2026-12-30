@@ -1,0 +1,47 @@
+{
+  "round": 18,
+  "circuit": "Singapore",
+  "date": "2025-10-05",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** a Singapore con le regole 2022-2025: 1:29.158, 0,367 s meglio di Lando Norris nel 2024."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: George Russell."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Carlos Sainz, da 18° a 10° (+8)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Nico Hülkenberg, da 11° a 20° (-9)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lewis Hamilton in 1:33.808 (giro 48)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**George Russell** ha vinto con 1 sosta (Medium → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (17 piloti su 20 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 316 km/h (2024: 313 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Oscar Piastri** guida il mondiale con 22 punti su Lando Norris (-3 in questo GP)."
+    },
+    {
+      "icon": "🏆",
+      "text": "**McLaren** è matematicamente Campione del Mondo Costruttori 2025, con 6 gare d'anticipo."
+    }
+  ]
+}

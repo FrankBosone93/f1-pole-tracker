@@ -1,0 +1,43 @@
+{
+  "round": 16,
+  "circuit": "Monza",
+  "date": "2025-09-07",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** a Monza con le regole 2022-2025: 1:18.792, 0,535 s meglio di Lando Norris nel 2024."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Isack Hadjar, dalla pit lane a 10°."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Yuki Tsunoda, da 9° a 13° (-4)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lando Norris in 1:20.901 (giro 53)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 1 sosta (Medium → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (18 piloti su 18 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 348 km/h (2024: 347 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Oscar Piastri** guida il mondiale con 31 punti su Lando Norris (-3 in questo GP)."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "round": 14,
+  "circuit": "Spa-Francorchamps",
+  "date": "2022-08-28",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Max Verstappen in 1:43.665, non confrontabile con quella del 2021, sul bagnato."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen, partito però 14°: rimonta di 13 posizioni."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Max Verstappen, da 14° a 1° (+13)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Daniel Ricciardo, da 7° a 15° (-8)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta Red Bull**: Verstappen davanti a Pérez."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:49.354 (giro 32)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 93 punti su Sergio Pérez (+8 in questo GP)."
+    }
+  ]
+}

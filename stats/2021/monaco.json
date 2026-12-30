@@ -1,0 +1,31 @@
+{
+  "round": 5,
+  "circuit": "Monaco",
+  "date": "2021-05-23",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Charles Leclerc in 1:10.346."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Charles Leclerc**, autore della pole: non partito."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Sergio Pérez, da 9° a 4°, e Lance Stroll, da 13° a 8° (+5)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lewis Hamilton in 1:12.909 (giro 69)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 4 punti su Lewis Hamilton (+18 in questo GP)."
+    }
+  ]
+}

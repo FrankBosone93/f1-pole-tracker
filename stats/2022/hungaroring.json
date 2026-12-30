@@ -1,0 +1,35 @@
+{
+  "round": 13,
+  "circuit": "Hungaroring",
+  "date": "2022-07-31",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:17.377**: 1,958 s più lenta della pole 2021 (Lewis Hamilton), prima stagione qui con le regole 2022-2025."
+    },
+    {
+      "icon": "🏁",
+      "text": "**George Russell**, autore della pole, chiude 3°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 10°: rimonta di 9 posizioni."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Max Verstappen, da 10° a 1° (+9)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Daniel Ricciardo, da 9° a 15° (-6)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lewis Hamilton in 1:21.386 (giro 57)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 80 punti su Charles Leclerc (+17 in questo GP)."
+    }
+  ]
+}

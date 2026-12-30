@@ -1,0 +1,51 @@
+{
+  "round": 20,
+  "circuit": "Interlagos (San Paolo)",
+  "date": "2023-11-05",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** ad Interlagos (San Paolo) con le regole 2022-2025 fino a quel momento: 1:10.727, 0,947 s meglio di Kevin Magnussen nel 2022 (pista umida)."
+    },
+    {
+      "icon": "🏃",
+      "text": "**Sprint**: vince Verstappen davanti a Norris e Pérez."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Pierre Gasly, da 15° a 7°, e Logan Sargeant, da 19° a 11° (+8)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Oscar Piastri, da 10° a 14° (-4)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lando Norris in 1:12.486 (giro 61)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 3 soste (Soft → Soft → Medium → Soft)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 3 soste (11 piloti su 14 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 328 km/h."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Max Verstappen** è già Campione del Mondo 2023: titolo deciso in Qatar, con 5 gare d'anticipo."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Red Bull** è già Campione del Mondo Costruttori 2023: titolo deciso a Suzuka, con 6 gare d'anticipo."
+    }
+  ]
+}

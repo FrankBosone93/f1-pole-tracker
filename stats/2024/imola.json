@@ -1,0 +1,43 @@
+{
+  "round": 7,
+  "circuit": "Imola",
+  "date": "2024-05-19",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:14.746**: 0,335 s più lenta della pole 2021 (Lewis Hamilton, con le regole precedenti); quella del 2022 era sul bagnato."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Kevin Magnussen, da 18° a 12° (+6)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Daniel Ricciardo, da 9° a 13° (-4)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: George Russell in 1:18.589 (giro 54)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 1 sosta (Medium → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (16 piloti su 19 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 340 km/h."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 48 punti su Charles Leclerc (+10 in questo GP)."
+    }
+  ]
+}

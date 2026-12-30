@@ -1,0 +1,47 @@
+{
+  "round": 15,
+  "circuit": "Zandvoort",
+  "date": "2025-08-31",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** a Zandvoort con le regole 2022-2025: 1:08.662, 1,011 s meglio di Lando Norris nel 2024."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Oscar Piastri."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Oliver Bearman, dalla pit lane a 6°."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Andrea Kimi Antonelli, da 11° a 16° (-5)."
+    },
+    {
+      "icon": "🔒",
+      "text": "**Prima fila** tutta McLaren."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Oscar Piastri in 1:12.271 (giro 60)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Oscar Piastri** ha vinto con 2 soste (Medium → Hard → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (11 piloti su 18 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 326 km/h (2024: 329 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Oscar Piastri** guida il mondiale con 34 punti su Lando Norris (+25 in questo GP)."
+    }
+  ]
+}

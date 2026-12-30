@@ -1,0 +1,31 @@
+{
+  "round": 13,
+  "circuit": "Zandvoort",
+  "date": "2021-09-05",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Max Verstappen in 1:08.885."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Sergio Pérez, dalla pit lane a 8°."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Antonio Giovinazzi, da 7° a 14° (-7)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lewis Hamilton in 1:11.097 (giro 72)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 3 punti su Lewis Hamilton (+6 in questo GP)."
+    }
+  ]
+}

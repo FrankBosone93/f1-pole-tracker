@@ -1,0 +1,35 @@
+{
+  "round": 21,
+  "circuit": "Jeddah (Arabia Saudita)",
+  "date": "2021-12-05",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Lewis Hamilton in 1:27.511."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Lewis Hamilton."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Carlos Sainz, da 15° a 8°, e Lance Stroll, da 18° a 11° (+7)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Yuki Tsunoda, da 8° a 14° (-6)."
+    },
+    {
+      "icon": "🔒",
+      "text": "**Prima fila** tutta Mercedes."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lewis Hamilton in 1:30.734 (giro 47)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** e Lewis Hamilton guidano il mondiale a pari punti, 369,5 ciascuno."
+    }
+  ]
+}

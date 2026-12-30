@@ -1,0 +1,51 @@
+{
+  "round": 19,
+  "circuit": "Austin (COTA)",
+  "date": "2025-10-19",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:32.510**: 0,180 s più lenta della pole 2024 (Lando Norris)."
+    },
+    {
+      "icon": "🏃",
+      "text": "**Sprint**: vince Verstappen davanti a Russell e Sainz."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Lance Stroll, da 19° a 12° (+7)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Andrea Kimi Antonelli, da 7° a 13° (-6)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Andrea Kimi Antonelli in 1:37.577 (giro 33)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 1 sosta (Medium → Soft)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (17 piloti su 19 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 324 km/h (2024: 327 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Oscar Piastri** guida il mondiale con 14 punti su Lando Norris (-8 in questo weekend)."
+    },
+    {
+      "icon": "🏆",
+      "text": "**McLaren** è già Campione del Mondo Costruttori 2025: titolo deciso a Singapore, con 6 gare d'anticipo."
+    }
+  ]
+}

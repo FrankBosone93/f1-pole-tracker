@@ -1,0 +1,23 @@
+{
+  "round": 12,
+  "circuit": "Spa-Francorchamps",
+  "date": "2021-08-29",
+  "facts": [
+    {
+      "icon": "🌧️",
+      "text": "**Pole sul bagnato** per Max Verstappen (1:59.765): tempo non confrontabile con le qualifiche asciutte."
+    },
+    {
+      "icon": "🌧️",
+      "text": "**Punteggio dimezzato**: gara fermata per la pioggia, con la classifica presa dopo un solo giro dietro la safety car."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📊",
+      "text": "**Lewis Hamilton** guida il mondiale con 3 punti su Max Verstappen (-5 in questo GP)."
+    }
+  ]
+}

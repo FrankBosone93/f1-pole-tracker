@@ -1,0 +1,39 @@
+{
+  "round": 18,
+  "circuit": "Città del Messico",
+  "date": "2021-11-07",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Valtteri Bottas in 1:15.875."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Valtteri Bottas**, autore della pole, chiude 15°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 3°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Lando Norris, da 18° a 10° (+8)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Valtteri Bottas, da 1° a 15° (-14)."
+    },
+    {
+      "icon": "🔒",
+      "text": "**Prima fila** tutta Mercedes."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Valtteri Bottas in 1:17.774 (giro 69)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 19 punti su Lewis Hamilton (+7 in questo GP)."
+    }
+  ]
+}

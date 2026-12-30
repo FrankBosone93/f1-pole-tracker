@@ -1,0 +1,35 @@
+{
+  "round": 2,
+  "circuit": "Jeddah (Arabia Saudita)",
+  "date": "2022-03-27",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:28.200**: 0,689 s più lenta della pole 2021 (Lewis Hamilton), prima stagione qui con le regole 2022-2025."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Sergio Pérez**, autore della pole, chiude 4°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 4°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Lewis Hamilton, da 15° a 10°, e Nico Hülkenberg, da 17° a 12° (+5)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Sergio Pérez, da 1° a 4° (-3)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Charles Leclerc in 1:31.634 (giro 48)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Charles Leclerc** guida il mondiale con 12 punti su Carlos Sainz (+4 in questo GP)."
+    }
+  ]
+}

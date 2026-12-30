@@ -1,0 +1,35 @@
+{
+  "round": 2,
+  "circuit": "Imola",
+  "date": "2021-04-18",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Lewis Hamilton in 1:14.411."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Lewis Hamilton**, autore della pole, chiude 2°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 3°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Yuki Tsunoda, da 20° a 12° (+8)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Sergio Pérez, da 2° a 11° (-9)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lewis Hamilton in 1:16.702 (giro 60)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Lewis Hamilton** guida il mondiale con 1 punto su Max Verstappen (-6 in questo GP)."
+    }
+  ]
+}

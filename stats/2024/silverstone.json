@@ -1,0 +1,51 @@
+{
+  "round": 12,
+  "circuit": "Silverstone",
+  "date": "2024-07-07",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** a Silverstone con le regole 2022-2025 fino a quel momento: 1:25.819, 0,901 s meglio di Max Verstappen nel 2023 (pista umida)."
+    },
+    {
+      "icon": "🏁",
+      "text": "**George Russell**, autore della pole: ritirato."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Lewis Hamilton** vince partendo 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Kevin Magnussen, da 17° a 12° (+5)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Guanyu Zhou, da 14° a 18° (-4)."
+    },
+    {
+      "icon": "🔒",
+      "text": "**Prima fila** tutta Mercedes."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Carlos Sainz in 1:28.293 (giro 52)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Lewis Hamilton** ha vinto con 2 soste (Medium → Intermedia → Soft)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (13 piloti su 18 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 325 km/h (2023: 328 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 84 punti su Lando Norris (+3 in questo GP)."
+    }
+  ]
+}

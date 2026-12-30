@@ -1,0 +1,43 @@
+{
+  "round": 8,
+  "circuit": "Montreal (Canada)",
+  "date": "2023-06-18",
+  "facts": [
+    {
+      "icon": "🌧️",
+      "text": "**Pole sul bagnato** per Max Verstappen (1:25.858): tempo non confrontabile con le qualifiche asciutte."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Lance Stroll, da 16° a 9° (+7)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Nico Hülkenberg, da 5° a 15° (-10)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Sergio Pérez in 1:14.481 (giro 70)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 2 soste (Medium → Hard → Medium)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (14 piloti su 18 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 303 km/h."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 69 punti su Sergio Pérez (+16 in questo GP)."
+    }
+  ]
+}

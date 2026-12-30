@@ -1,0 +1,35 @@
+{
+  "round": 19,
+  "circuit": "Interlagos (San Paolo)",
+  "date": "2021-11-14",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Lewis Hamilton in 1:07.934."
+    },
+    {
+      "icon": "🏃",
+      "text": "**Sprint**: vince Bottas davanti a Verstappen e Sainz."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Lewis Hamilton, partito però 10°: rimonta di 9 posizioni."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Lewis Hamilton, da 10° a 1° (+9)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Lando Norris, da 5° a 10° (-5)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Sergio Pérez in 1:11.010 (giro 71)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 14 punti su Lewis Hamilton (-5 in questo weekend)."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "round": 14,
+  "circuit": "Monza",
+  "date": "2021-09-12",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Valtteri Bottas in 1:19.555."
+    },
+    {
+      "icon": "🏃",
+      "text": "**Sprint**: vince Bottas davanti a Verstappen e Ricciardo."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Valtteri Bottas**, autore della pole ma partito 19°, chiude 3°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Daniel Ricciardo** vince partendo 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Valtteri Bottas, da 19° a 3° (+16)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Antonio Giovinazzi, da 7° a 13° (-6)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta McLaren**: Ricciardo davanti a Norris."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Daniel Ricciardo in 1:24.812 (giro 53)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 5 punti su Lewis Hamilton (+2 in questo weekend)."
+    }
+  ]
+}

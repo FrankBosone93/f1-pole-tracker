@@ -1,0 +1,51 @@
+{
+  "round": 16,
+  "circuit": "Monza",
+  "date": "2024-09-01",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** a Monza con le regole 2022-2025 fino a quel momento: 1:19.327, 0,834 s meglio di Charles Leclerc nel 2022."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Lando Norris**, autore della pole, chiude 3°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Charles Leclerc** vince partendo 4°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Franco Colapinto, da 18° a 12° (+6)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Nico Hülkenberg, da 10° a 17° (-7)."
+    },
+    {
+      "icon": "🔒",
+      "text": "**Prima fila** tutta McLaren."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lando Norris in 1:21.432 (giro 53)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Charles Leclerc** ha vinto con 1 sosta (Medium → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategie più usate**: 1 e 2 soste (9 piloti ciascuna su 19 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 347 km/h (2023: 350 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 62 punti su Lando Norris (-8 in questo GP)."
+    }
+  ]
+}

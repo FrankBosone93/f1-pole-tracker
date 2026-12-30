@@ -1,0 +1,39 @@
+{
+  "round": 17,
+  "circuit": "Baku (Azerbaijan)",
+  "date": "2025-09-21",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:41.117** su pista umida: 0,248 s più veloce della pole 2024 (Charles Leclerc); il riferimento con le regole 2022-2025 era 1:40.203 di Charles Leclerc (2023)."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Alex Albon, da 19° a 13°, ed Esteban Ocon, da 20° a 14° (+6)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Fernando Alonso, da 11° a 15° (-4)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:43.388 (giro 50)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 1 sosta (Hard → Medium)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (17 piloti su 19 classificati)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Oscar Piastri** guida il mondiale con 25 punti su Lando Norris (-6 in questo GP)."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "round": 10,
+  "circuit": "Barcellona",
+  "date": "2024-06-23",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** a Barcellona con le regole 2022-2025: 1:11.383, 0,889 s meglio di Max Verstappen nel 2023 (pista umida)."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Lando Norris**, autore della pole, chiude 2°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Sergio Pérez, da 11° a 8°, e Daniel Ricciardo, da 18° a 15° (+3)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Valtteri Bottas, da 12° a 16° (-4)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lando Norris in 1:17.115 (giro 51)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 2 soste (Soft → Medium → Soft)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (18 piloti su 20 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 325 km/h (2023: 330 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 69 punti su Lando Norris (+6 in questo GP)."
+    }
+  ]
+}

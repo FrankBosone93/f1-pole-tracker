@@ -1,0 +1,39 @@
+{
+  "round": 3,
+  "circuit": "Portimão (Portogallo)",
+  "date": "2021-05-02",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Valtteri Bottas in 1:18.348."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Valtteri Bottas**, autore della pole, chiude 3°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Lewis Hamilton** vince partendo 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Daniel Ricciardo, da 16° a 9° (+7)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Carlos Sainz, da 5° a 11° (-6)."
+    },
+    {
+      "icon": "🔒",
+      "text": "**Prima fila** tutta Mercedes."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Valtteri Bottas in 1:19.865 (giro 65)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Lewis Hamilton** guida il mondiale con 8 punti su Max Verstappen (+7 in questo GP)."
+    }
+  ]
+}

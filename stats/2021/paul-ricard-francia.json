@@ -1,0 +1,31 @@
+{
+  "round": 7,
+  "circuit": "Paul Ricard (Francia)",
+  "date": "2021-06-20",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Max Verstappen in 1:29.990."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Lance Stroll, da 19° a 10° (+9)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Charles Leclerc, da 7° a 16° (-9)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:36.404 (giro 35)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 12 punti su Lewis Hamilton (+8 in questo GP)."
+    }
+  ]
+}

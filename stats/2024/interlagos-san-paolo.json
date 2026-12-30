@@ -1,0 +1,51 @@
+{
+  "round": 21,
+  "circuit": "Interlagos (San Paolo)",
+  "date": "2024-11-03",
+  "facts": [
+    {
+      "icon": "🌧️",
+      "text": "**Pole sul bagnato** per Lando Norris (1:23.405): tempo non confrontabile con le qualifiche asciutte."
+    },
+    {
+      "icon": "🏃",
+      "text": "**Sprint**: vince Norris davanti a Piastri e Leclerc."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Lando Norris**, autore della pole, chiude 6°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 17°: rimonta di 16 posizioni."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Max Verstappen, da 17° a 1° (+16)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Lando Norris, da 1° a 6°, e Fernando Alonso, da 9° a 14° (-5)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:20.472 (giro 67)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 1 sosta (Intermedia → Intermedia)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (10 piloti su 15 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 308 km/h (2023: 328 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 62 punti su Lando Norris (+15 in questo weekend)."
+    }
+  ]
+}

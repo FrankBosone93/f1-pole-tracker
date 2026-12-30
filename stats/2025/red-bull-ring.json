@@ -1,0 +1,47 @@
+{
+  "round": 11,
+  "circuit": "Red Bull Ring",
+  "date": "2025-06-29",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** al Red Bull Ring con le regole 2022-2025: 1:03.971, 0,343 s meglio di Max Verstappen nel 2024."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Lando Norris."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Nico Hülkenberg, da 20° a 9° (+11)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Pierre Gasly, da 10° a 13° (-3)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta McLaren**: Norris davanti a Piastri."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Oscar Piastri in 1:07.924 (giro 59)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Lando Norris** ha vinto con 2 soste (Medium → Hard → Medium)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (13 piloti su 16 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 324 km/h (2024: 324 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Oscar Piastri** guida il mondiale con 15 punti su Lando Norris (-7 in questo GP)."
+    }
+  ]
+}

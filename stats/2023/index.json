@@ -1,0 +1,397 @@
+{
+  "year": 2023,
+  "updatedAt": "2026-12-30T16:02:26.960Z",
+  "lastGp": {
+    "round": 22,
+    "circuit": "Abu Dhabi (Yas Marina)",
+    "date": "2023-11-26",
+    "facts": [
+      {
+        "icon": "⏱️",
+        "text": "**Pole più veloce** ad Abu Dhabi (Yas Marina) con le regole 2022-2025 fino a quel momento: 1:23.445, 0,379 s meglio di Max Verstappen nel 2022."
+      },
+      {
+        "icon": "🏁",
+        "text": "**Pole e vittoria**: Max Verstappen."
+      },
+      {
+        "icon": "📈",
+        "text": "**Più posizioni guadagnate**: Sergio Pérez, da 9° a 4° (+5)."
+      },
+      {
+        "icon": "📉",
+        "text": "**Più posizioni perse**: Nico Hülkenberg, da 8° a 15° (-7)."
+      },
+      {
+        "icon": "⚡",
+        "text": "**Giro più veloce**: Max Verstappen in 1:26.993 (giro 45)."
+      },
+      {
+        "icon": "🛞",
+        "text": "**Max Verstappen** ha vinto con 2 soste (Medium → Hard → Hard)."
+      },
+      {
+        "icon": "🔧",
+        "text": "**Strategia più usata**: 2 soste (17 piloti su 20 classificati)."
+      },
+      {
+        "icon": "💨",
+        "text": "**Velocità massima** nel giro di pole: 329 km/h."
+      },
+      {
+        "icon": "🏆",
+        "text": "**Max Verstappen** è già Campione del Mondo 2023: titolo deciso in Qatar, con 5 gare d'anticipo."
+      },
+      {
+        "icon": "🏆",
+        "text": "**Red Bull** è già Campione del Mondo Costruttori 2023: titolo deciso a Suzuka, con 6 gare d'anticipo."
+      }
+    ]
+  },
+  "gps": [
+    {
+      "round": 1,
+      "circuit": "Bahrain (Sakhir)",
+      "file": "stats/2023/bahrain-sakhir.json"
+    },
+    {
+      "round": 2,
+      "circuit": "Jeddah (Arabia Saudita)",
+      "file": "stats/2023/jeddah-arabia-saudita.json"
+    },
+    {
+      "round": 3,
+      "circuit": "Melbourne (Australia)",
+      "file": "stats/2023/melbourne-australia.json"
+    },
+    {
+      "round": 4,
+      "circuit": "Baku (Azerbaijan)",
+      "file": "stats/2023/baku-azerbaijan.json"
+    },
+    {
+      "round": 5,
+      "circuit": "Miami",
+      "file": "stats/2023/miami.json"
+    },
+    {
+      "round": 6,
+      "circuit": "Monaco",
+      "file": "stats/2023/monaco.json"
+    },
+    {
+      "round": 7,
+      "circuit": "Barcellona",
+      "file": "stats/2023/barcellona.json"
+    },
+    {
+      "round": 8,
+      "circuit": "Montreal (Canada)",
+      "file": "stats/2023/montreal-canada.json"
+    },
+    {
+      "round": 9,
+      "circuit": "Red Bull Ring",
+      "file": "stats/2023/red-bull-ring.json"
+    },
+    {
+      "round": 10,
+      "circuit": "Silverstone",
+      "file": "stats/2023/silverstone.json"
+    },
+    {
+      "round": 11,
+      "circuit": "Hungaroring",
+      "file": "stats/2023/hungaroring.json"
+    },
+    {
+      "round": 12,
+      "circuit": "Spa-Francorchamps",
+      "file": "stats/2023/spa-francorchamps.json"
+    },
+    {
+      "round": 13,
+      "circuit": "Zandvoort",
+      "file": "stats/2023/zandvoort.json"
+    },
+    {
+      "round": 14,
+      "circuit": "Monza",
+      "file": "stats/2023/monza.json"
+    },
+    {
+      "round": 15,
+      "circuit": "Singapore",
+      "file": "stats/2023/singapore.json"
+    },
+    {
+      "round": 16,
+      "circuit": "Suzuka",
+      "file": "stats/2023/suzuka.json"
+    },
+    {
+      "round": 17,
+      "circuit": "Qatar (Lusail)",
+      "file": "stats/2023/qatar-lusail.json"
+    },
+    {
+      "round": 18,
+      "circuit": "Austin (COTA)",
+      "file": "stats/2023/austin-cota.json"
+    },
+    {
+      "round": 19,
+      "circuit": "Città del Messico",
+      "file": "stats/2023/citta-del-messico.json"
+    },
+    {
+      "round": 20,
+      "circuit": "Interlagos (San Paolo)",
+      "file": "stats/2023/interlagos-san-paolo.json"
+    },
+    {
+      "round": 21,
+      "circuit": "Las Vegas",
+      "file": "stats/2023/las-vegas.json"
+    },
+    {
+      "round": 22,
+      "circuit": "Abu Dhabi (Yas Marina)",
+      "file": "stats/2023/abu-dhabi-yas-marina.json"
+    }
+  ],
+  "season": {
+    "racesDone": 22,
+    "racesTotal": 22,
+    "winners": 3,
+    "poleSitters": 5,
+    "poleToWin": {
+      "converted": 15,
+      "of": 22
+    },
+    "frontRowLockouts": 2,
+    "sprints": 6,
+    "wetQualifyings": 1,
+    "drivers": [
+      {
+        "name": "Max Verstappen",
+        "team": "Red Bull",
+        "wins": 19,
+        "podiums": 21,
+        "poles": 13,
+        "sprintWins": 4
+      },
+      {
+        "name": "Sergio Pérez",
+        "team": "Red Bull",
+        "wins": 2,
+        "podiums": 9,
+        "poles": 2,
+        "sprintWins": 1
+      },
+      {
+        "name": "Carlos Sainz",
+        "team": "Ferrari",
+        "wins": 1,
+        "podiums": 3,
+        "poles": 2,
+        "sprintWins": 0
+      },
+      {
+        "name": "Fernando Alonso",
+        "team": "Aston Martin",
+        "wins": 0,
+        "podiums": 8,
+        "poles": 0,
+        "sprintWins": 0
+      },
+      {
+        "name": "Lando Norris",
+        "team": "McLaren",
+        "wins": 0,
+        "podiums": 7,
+        "poles": 0,
+        "sprintWins": 0
+      },
+      {
+        "name": "Charles Leclerc",
+        "team": "Ferrari",
+        "wins": 0,
+        "podiums": 6,
+        "poles": 4,
+        "sprintWins": 0
+      },
+      {
+        "name": "Lewis Hamilton",
+        "team": "Mercedes",
+        "wins": 0,
+        "podiums": 6,
+        "poles": 1,
+        "sprintWins": 0
+      },
+      {
+        "name": "George Russell",
+        "team": "Mercedes",
+        "wins": 0,
+        "podiums": 2,
+        "poles": 0,
+        "sprintWins": 0
+      },
+      {
+        "name": "Oscar Piastri",
+        "team": "McLaren",
+        "wins": 0,
+        "podiums": 2,
+        "poles": 0,
+        "sprintWins": 1
+      },
+      {
+        "name": "Esteban Ocon",
+        "team": "Alpine",
+        "wins": 0,
+        "podiums": 1,
+        "poles": 0,
+        "sprintWins": 0
+      },
+      {
+        "name": "Pierre Gasly",
+        "team": "Alpine",
+        "wins": 0,
+        "podiums": 1,
+        "poles": 0,
+        "sprintWins": 0
+      }
+    ],
+    "teams": [
+      {
+        "name": "Red Bull",
+        "wins": 21,
+        "podiums": 30,
+        "poles": 15,
+        "sprintWins": 5
+      },
+      {
+        "name": "Ferrari",
+        "wins": 1,
+        "podiums": 9,
+        "poles": 6,
+        "sprintWins": 0
+      },
+      {
+        "name": "McLaren",
+        "wins": 0,
+        "podiums": 9,
+        "poles": 0,
+        "sprintWins": 1
+      },
+      {
+        "name": "Mercedes",
+        "wins": 0,
+        "podiums": 8,
+        "poles": 1,
+        "sprintWins": 0
+      },
+      {
+        "name": "Aston Martin",
+        "wins": 0,
+        "podiums": 8,
+        "poles": 0,
+        "sprintWins": 0
+      },
+      {
+        "name": "Alpine",
+        "wins": 0,
+        "podiums": 2,
+        "poles": 0,
+        "sprintWins": 0
+      }
+    ],
+    "qualyDuels": [
+      {
+        "team": "Alfa Romeo",
+        "a": "Valtteri Bottas",
+        "b": "Guanyu Zhou",
+        "aAhead": 16,
+        "bAhead": 6
+      },
+      {
+        "team": "Alpine",
+        "a": "Pierre Gasly",
+        "b": "Esteban Ocon",
+        "aAhead": 14,
+        "bAhead": 8
+      },
+      {
+        "team": "Aston Martin",
+        "a": "Fernando Alonso",
+        "b": "Lance Stroll",
+        "aAhead": 19,
+        "bAhead": 3
+      },
+      {
+        "team": "Ferrari",
+        "a": "Charles Leclerc",
+        "b": "Carlos Sainz",
+        "aAhead": 15,
+        "bAhead": 7
+      },
+      {
+        "team": "Haas",
+        "a": "Nico Hülkenberg",
+        "b": "Kevin Magnussen",
+        "aAhead": 15,
+        "bAhead": 7
+      },
+      {
+        "team": "McLaren",
+        "a": "Lando Norris",
+        "b": "Oscar Piastri",
+        "aAhead": 15,
+        "bAhead": 7
+      },
+      {
+        "team": "Mercedes",
+        "a": "George Russell",
+        "b": "Lewis Hamilton",
+        "aAhead": 11,
+        "bAhead": 11
+      },
+      {
+        "team": "Red Bull",
+        "a": "Max Verstappen",
+        "b": "Sergio Pérez",
+        "aAhead": 20,
+        "bAhead": 2
+      },
+      {
+        "team": "Williams",
+        "a": "Alex Albon",
+        "b": "Logan Sargeant",
+        "aAhead": 22,
+        "bAhead": 0
+      },
+      {
+        "team": "AlphaTauri",
+        "a": "Yuki Tsunoda",
+        "b": "Nyck de Vries",
+        "aAhead": 8,
+        "bAhead": 2
+      },
+      {
+        "team": "AlphaTauri",
+        "a": "Yuki Tsunoda",
+        "b": "Daniel Ricciardo",
+        "aAhead": 4,
+        "bAhead": 3
+      },
+      {
+        "team": "AlphaTauri",
+        "a": "Yuki Tsunoda",
+        "b": "Liam Lawson",
+        "aAhead": 4,
+        "bAhead": 1
+      }
+    ],
+    "progress": []
+  }
+}

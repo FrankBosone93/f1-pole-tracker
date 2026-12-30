@@ -1,0 +1,51 @@
+{
+  "round": 22,
+  "circuit": "Las Vegas",
+  "date": "2025-11-23",
+  "facts": [
+    {
+      "icon": "🌧️",
+      "text": "**Pole sul bagnato** per Lando Norris (1:47.934): tempo non confrontabile con le qualifiche asciutte."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Lando Norris**, autore della pole: squalificato."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Andrea Kimi Antonelli, da 17° a 3° (+14)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Liam Lawson, da 6° a 14° (-8)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:33.365 (giro 50)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 1 sosta (Medium → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (13 piloti su 15 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 331 km/h (2024: 347 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Lando Norris** guida il mondiale con 24 punti su Oscar Piastri e Max Verstappen."
+    },
+    {
+      "icon": "🏆",
+      "text": "**McLaren** è già Campione del Mondo Costruttori 2025: titolo deciso a Singapore, con 6 gare d'anticipo."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "round": 15,
+  "circuit": "Singapore",
+  "date": "2023-09-17",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Carlos Sainz in 1:30.984: tracciato modificato, tempo non confrontabile con quelli di prima."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Carlos Sainz."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Oscar Piastri, da 17° a 7° (+10)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Fernando Alonso, da 7° a 15° (-8)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lewis Hamilton in 1:35.867 (giro 47)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Carlos Sainz** ha vinto con 1 sosta (Medium → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (9 piloti su 16 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 315 km/h."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 151 punti su Sergio Pérez (+6 in questo GP)."
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "round": 6,
+  "circuit": "Miami",
+  "date": "2025-05-04",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** a Miami con le regole 2022-2025: 1:26.204, 0,637 s meglio di Sergio Pérez nel 2023."
+    },
+    {
+      "icon": "🏃",
+      "text": "**Sprint**: vince Norris davanti a Piastri e Hamilton."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Max Verstappen**, autore della pole, chiude 4°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Oscar Piastri** vince partendo 4°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Pierre Gasly, dalla pit lane a 13°."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Max Verstappen, da 1° a 4°, e altri 3 piloti (-3)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta McLaren**: Piastri davanti a Norris."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lando Norris in 1:29.746 (giro 36)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Oscar Piastri** ha vinto con 1 sosta (Medium → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (16 piloti su 16 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 340 km/h (2024: 338 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Oscar Piastri** guida il mondiale con 16 punti su Lando Norris (+6 in questo weekend)."
+    }
+  ]
+}

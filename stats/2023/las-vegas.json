@@ -1,0 +1,51 @@
+{
+  "round": 21,
+  "circuit": "Las Vegas",
+  "date": "2023-11-19",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Charles Leclerc in 1:32.726, la prima a Las Vegas nei nostri dati (dal 2021)."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Charles Leclerc**, autore della pole, chiude 2°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Lance Stroll, da 19° a 5° (+14)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Logan Sargeant, da 6° a 16°, e Valtteri Bottas, da 7° a 17° (-10)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Oscar Piastri in 1:35.490 (giro 47)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 2 soste (Medium → Hard → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (12 piloti su 19 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 346 km/h."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Max Verstappen** è già Campione del Mondo 2023: titolo deciso in Qatar, con 5 gare d'anticipo."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Red Bull** è già Campione del Mondo Costruttori 2023: titolo deciso a Suzuka, con 6 gare d'anticipo."
+    }
+  ]
+}

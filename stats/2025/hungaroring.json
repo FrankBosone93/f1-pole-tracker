@@ -1,0 +1,51 @@
+{
+  "round": 14,
+  "circuit": "Hungaroring",
+  "date": "2025-08-03",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:15.372**: 0,145 s più lenta della pole 2024 (Lando Norris, su pista umida)."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Charles Leclerc**, autore della pole, chiude 4°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Lando Norris** vince partendo 3°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Andrea Kimi Antonelli, da 15° a 10°, e Nico Hülkenberg, da 18° a 13° (+5)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Franco Colapinto, da 14° a 18° (-4)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta McLaren**: Norris davanti a Piastri."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: George Russell in 1:19.409 (giro 45)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Lando Norris** ha vinto con 1 sosta (Medium → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (10 piloti su 19 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 315 km/h (2024: 313 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Oscar Piastri** guida il mondiale con 9 punti su Lando Norris (-7 in questo GP)."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "round": 17,
+  "circuit": "Qatar (Lusail)",
+  "date": "2023-10-08",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:23.778**: 2,951 s più lenta della pole 2021 (Lewis Hamilton), prima stagione qui con le regole 2022-2025."
+    },
+    {
+      "icon": "🏃",
+      "text": "**Sprint**: vince Piastri davanti a Verstappen e Norris."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Guanyu Zhou, da 19° a 9° (+10), e Sergio Pérez, dalla pit lane a 10°."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Pierre Gasly, da 7° a 12° (-5)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:24.319 (giro 56)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 3 soste (Medium → Medium → Hard → Medium)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 3 soste (16 piloti su 17 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 322 km/h."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Max Verstappen** è matematicamente Campione del Mondo 2023, con 5 gare d'anticipo: titolo deciso già nella Sprint."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Red Bull** è già Campione del Mondo Costruttori 2023: titolo deciso a Suzuka, con 6 gare d'anticipo."
+    }
+  ]
+}

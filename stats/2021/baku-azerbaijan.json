@@ -1,0 +1,35 @@
+{
+  "round": 6,
+  "circuit": "Baku (Azerbaijan)",
+  "date": "2021-06-06",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Charles Leclerc in 1:41.218."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Charles Leclerc**, autore della pole, chiude 4°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Sergio Pérez** vince partendo 6°: rimonta di 5 posizioni."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Sebastian Vettel, da 11° a 2°, e Antonio Giovinazzi, da 20° a 11° (+9)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Lewis Hamilton, da 2° a 15° (-13)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:44.481 (giro 44)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 4 punti su Lewis Hamilton."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "round": 11,
+  "circuit": "Red Bull Ring",
+  "date": "2022-07-10",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:04.984**: 1,264 s più lenta della pole 2021 (Max Verstappen), prima stagione qui con le regole 2022-2025."
+    },
+    {
+      "icon": "🏃",
+      "text": "**Sprint**: vince Verstappen davanti a Leclerc e Sainz."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Max Verstappen**, autore della pole, chiude 2°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Charles Leclerc** vince partendo 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Fernando Alonso, da 19° a 10° (+9), e Valtteri Bottas, dalla pit lane a 11°."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:07.275 (giro 62)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 38 punti su Charles Leclerc (-5 in questo weekend)."
+    }
+  ]
+}

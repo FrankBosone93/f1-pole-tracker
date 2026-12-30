@@ -1,0 +1,31 @@
+{
+  "round": 1,
+  "circuit": "Bahrain (Sakhir)",
+  "date": "2021-03-28",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Max Verstappen in 1:28.997."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Max Verstappen**, autore della pole, chiude 2°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Lewis Hamilton** vince partendo 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Sergio Pérez, dalla pit lane a 5°."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Valtteri Bottas in 1:32.090 (giro 56)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Lewis Hamilton** guida il mondiale con 7 punti su Max Verstappen."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "round": 9,
+  "circuit": "Red Bull Ring",
+  "date": "2023-07-02",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** al Red Bull Ring con le regole 2022-2025 fino a quel momento: 1:04.391, 0,593 s meglio di Max Verstappen nel 2022."
+    },
+    {
+      "icon": "🏃",
+      "text": "**Sprint**: vince Verstappen davanti a Pérez e Sainz."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Sergio Pérez, da 15° a 3° (+12)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Carlos Sainz, da 3° a 6°, e altri 4 piloti (-3)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:07.012 (giro 71)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 3 soste (Medium → Hard → Medium → Soft)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (14 piloti su 19 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 325 km/h."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 81 punti su Sergio Pérez (+12 in questo weekend)."
+    }
+  ]
+}

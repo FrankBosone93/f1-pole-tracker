@@ -1,0 +1,51 @@
+{
+  "round": 18,
+  "circuit": "Austin (COTA)",
+  "date": "2023-10-22",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:34.723**: 0,367 s più lenta della pole 2022 (Carlos Sainz)."
+    },
+    {
+      "icon": "🏃",
+      "text": "**Sprint**: vince Verstappen davanti a Hamilton e Leclerc."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Charles Leclerc**, autore della pole: squalificato."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 6°: rimonta di 5 posizioni."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Lance Stroll, dalla pit lane a 7°."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Yuki Tsunoda in 1:38.139 (giro 56)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 2 soste (Medium → Medium → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (14 piloti su 15 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 327 km/h."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Max Verstappen** è già Campione del Mondo 2023: titolo deciso in Qatar, con 5 gare d'anticipo."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Red Bull** è già Campione del Mondo Costruttori 2023: titolo deciso a Suzuka, con 6 gare d'anticipo."
+    }
+  ]
+}

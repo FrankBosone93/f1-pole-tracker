@@ -1415,5 +1415,602 @@
       "hash": "2560e6b2e73a228f"
     }
   },
-  "pastSeasons": []
+  "pastSeasons": [
+    {
+      "year": 2025,
+      "gps": [
+        {
+          "round": 1,
+          "circuit": "Melbourne (Australia)",
+          "file": "stats/2025/melbourne-australia.json"
+        },
+        {
+          "round": 2,
+          "circuit": "Shanghai (Cina)",
+          "file": "stats/2025/shanghai-cina.json"
+        },
+        {
+          "round": 3,
+          "circuit": "Suzuka",
+          "file": "stats/2025/suzuka.json"
+        },
+        {
+          "round": 4,
+          "circuit": "Bahrain (Sakhir)",
+          "file": "stats/2025/bahrain-sakhir.json"
+        },
+        {
+          "round": 5,
+          "circuit": "Jeddah (Arabia Saudita)",
+          "file": "stats/2025/jeddah-arabia-saudita.json"
+        },
+        {
+          "round": 6,
+          "circuit": "Miami",
+          "file": "stats/2025/miami.json"
+        },
+        {
+          "round": 7,
+          "circuit": "Imola",
+          "file": "stats/2025/imola.json"
+        },
+        {
+          "round": 8,
+          "circuit": "Monaco",
+          "file": "stats/2025/monaco.json"
+        },
+        {
+          "round": 9,
+          "circuit": "Barcellona",
+          "file": "stats/2025/barcellona.json"
+        },
+        {
+          "round": 10,
+          "circuit": "Montreal (Canada)",
+          "file": "stats/2025/montreal-canada.json"
+        },
+        {
+          "round": 11,
+          "circuit": "Red Bull Ring",
+          "file": "stats/2025/red-bull-ring.json"
+        },
+        {
+          "round": 12,
+          "circuit": "Silverstone",
+          "file": "stats/2025/silverstone.json"
+        },
+        {
+          "round": 13,
+          "circuit": "Spa-Francorchamps",
+          "file": "stats/2025/spa-francorchamps.json"
+        },
+        {
+          "round": 14,
+          "circuit": "Hungaroring",
+          "file": "stats/2025/hungaroring.json"
+        },
+        {
+          "round": 15,
+          "circuit": "Zandvoort",
+          "file": "stats/2025/zandvoort.json"
+        },
+        {
+          "round": 16,
+          "circuit": "Monza",
+          "file": "stats/2025/monza.json"
+        },
+        {
+          "round": 17,
+          "circuit": "Baku (Azerbaijan)",
+          "file": "stats/2025/baku-azerbaijan.json"
+        },
+        {
+          "round": 18,
+          "circuit": "Singapore",
+          "file": "stats/2025/singapore.json"
+        },
+        {
+          "round": 19,
+          "circuit": "Austin (COTA)",
+          "file": "stats/2025/austin-cota.json"
+        },
+        {
+          "round": 20,
+          "circuit": "Città del Messico",
+          "file": "stats/2025/citta-del-messico.json"
+        },
+        {
+          "round": 21,
+          "circuit": "Interlagos (San Paolo)",
+          "file": "stats/2025/interlagos-san-paolo.json"
+        },
+        {
+          "round": 22,
+          "circuit": "Las Vegas",
+          "file": "stats/2025/las-vegas.json"
+        },
+        {
+          "round": 23,
+          "circuit": "Qatar (Lusail)",
+          "file": "stats/2025/qatar-lusail.json"
+        },
+        {
+          "round": 24,
+          "circuit": "Abu Dhabi (Yas Marina)",
+          "file": "stats/2025/abu-dhabi-yas-marina.json"
+        }
+      ]
+    },
+    {
+      "year": 2024,
+      "gps": [
+        {
+          "round": 1,
+          "circuit": "Bahrain (Sakhir)",
+          "file": "stats/2024/bahrain-sakhir.json"
+        },
+        {
+          "round": 2,
+          "circuit": "Jeddah (Arabia Saudita)",
+          "file": "stats/2024/jeddah-arabia-saudita.json"
+        },
+        {
+          "round": 3,
+          "circuit": "Melbourne (Australia)",
+          "file": "stats/2024/melbourne-australia.json"
+        },
+        {
+          "round": 4,
+          "circuit": "Suzuka",
+          "file": "stats/2024/suzuka.json"
+        },
+        {
+          "round": 5,
+          "circuit": "Shanghai (Cina)",
+          "file": "stats/2024/shanghai-cina.json"
+        },
+        {
+          "round": 6,
+          "circuit": "Miami",
+          "file": "stats/2024/miami.json"
+        },
+        {
+          "round": 7,
+          "circuit": "Imola",
+          "file": "stats/2024/imola.json"
+        },
+        {
+          "round": 8,
+          "circuit": "Monaco",
+          "file": "stats/2024/monaco.json"
+        },
+        {
+          "round": 9,
+          "circuit": "Montreal (Canada)",
+          "file": "stats/2024/montreal-canada.json"
+        },
+        {
+          "round": 10,
+          "circuit": "Barcellona",
+          "file": "stats/2024/barcellona.json"
+        },
+        {
+          "round": 11,
+          "circuit": "Red Bull Ring",
+          "file": "stats/2024/red-bull-ring.json"
+        },
+        {
+          "round": 12,
+          "circuit": "Silverstone",
+          "file": "stats/2024/silverstone.json"
+        },
+        {
+          "round": 13,
+          "circuit": "Hungaroring",
+          "file": "stats/2024/hungaroring.json"
+        },
+        {
+          "round": 14,
+          "circuit": "Spa-Francorchamps",
+          "file": "stats/2024/spa-francorchamps.json"
+        },
+        {
+          "round": 15,
+          "circuit": "Zandvoort",
+          "file": "stats/2024/zandvoort.json"
+        },
+        {
+          "round": 16,
+          "circuit": "Monza",
+          "file": "stats/2024/monza.json"
+        },
+        {
+          "round": 17,
+          "circuit": "Baku (Azerbaijan)",
+          "file": "stats/2024/baku-azerbaijan.json"
+        },
+        {
+          "round": 18,
+          "circuit": "Singapore",
+          "file": "stats/2024/singapore.json"
+        },
+        {
+          "round": 19,
+          "circuit": "Austin (COTA)",
+          "file": "stats/2024/austin-cota.json"
+        },
+        {
+          "round": 20,
+          "circuit": "Città del Messico",
+          "file": "stats/2024/citta-del-messico.json"
+        },
+        {
+          "round": 21,
+          "circuit": "Interlagos (San Paolo)",
+          "file": "stats/2024/interlagos-san-paolo.json"
+        },
+        {
+          "round": 22,
+          "circuit": "Las Vegas",
+          "file": "stats/2024/las-vegas.json"
+        },
+        {
+          "round": 23,
+          "circuit": "Qatar (Lusail)",
+          "file": "stats/2024/qatar-lusail.json"
+        },
+        {
+          "round": 24,
+          "circuit": "Abu Dhabi (Yas Marina)",
+          "file": "stats/2024/abu-dhabi-yas-marina.json"
+        }
+      ]
+    },
+    {
+      "year": 2023,
+      "gps": [
+        {
+          "round": 1,
+          "circuit": "Bahrain (Sakhir)",
+          "file": "stats/2023/bahrain-sakhir.json"
+        },
+        {
+          "round": 2,
+          "circuit": "Jeddah (Arabia Saudita)",
+          "file": "stats/2023/jeddah-arabia-saudita.json"
+        },
+        {
+          "round": 3,
+          "circuit": "Melbourne (Australia)",
+          "file": "stats/2023/melbourne-australia.json"
+        },
+        {
+          "round": 4,
+          "circuit": "Baku (Azerbaijan)",
+          "file": "stats/2023/baku-azerbaijan.json"
+        },
+        {
+          "round": 5,
+          "circuit": "Miami",
+          "file": "stats/2023/miami.json"
+        },
+        {
+          "round": 6,
+          "circuit": "Monaco",
+          "file": "stats/2023/monaco.json"
+        },
+        {
+          "round": 7,
+          "circuit": "Barcellona",
+          "file": "stats/2023/barcellona.json"
+        },
+        {
+          "round": 8,
+          "circuit": "Montreal (Canada)",
+          "file": "stats/2023/montreal-canada.json"
+        },
+        {
+          "round": 9,
+          "circuit": "Red Bull Ring",
+          "file": "stats/2023/red-bull-ring.json"
+        },
+        {
+          "round": 10,
+          "circuit": "Silverstone",
+          "file": "stats/2023/silverstone.json"
+        },
+        {
+          "round": 11,
+          "circuit": "Hungaroring",
+          "file": "stats/2023/hungaroring.json"
+        },
+        {
+          "round": 12,
+          "circuit": "Spa-Francorchamps",
+          "file": "stats/2023/spa-francorchamps.json"
+        },
+        {
+          "round": 13,
+          "circuit": "Zandvoort",
+          "file": "stats/2023/zandvoort.json"
+        },
+        {
+          "round": 14,
+          "circuit": "Monza",
+          "file": "stats/2023/monza.json"
+        },
+        {
+          "round": 15,
+          "circuit": "Singapore",
+          "file": "stats/2023/singapore.json"
+        },
+        {
+          "round": 16,
+          "circuit": "Suzuka",
+          "file": "stats/2023/suzuka.json"
+        },
+        {
+          "round": 17,
+          "circuit": "Qatar (Lusail)",
+          "file": "stats/2023/qatar-lusail.json"
+        },
+        {
+          "round": 18,
+          "circuit": "Austin (COTA)",
+          "file": "stats/2023/austin-cota.json"
+        },
+        {
+          "round": 19,
+          "circuit": "Città del Messico",
+          "file": "stats/2023/citta-del-messico.json"
+        },
+        {
+          "round": 20,
+          "circuit": "Interlagos (San Paolo)",
+          "file": "stats/2023/interlagos-san-paolo.json"
+        },
+        {
+          "round": 21,
+          "circuit": "Las Vegas",
+          "file": "stats/2023/las-vegas.json"
+        },
+        {
+          "round": 22,
+          "circuit": "Abu Dhabi (Yas Marina)",
+          "file": "stats/2023/abu-dhabi-yas-marina.json"
+        }
+      ]
+    },
+    {
+      "year": 2022,
+      "gps": [
+        {
+          "round": 1,
+          "circuit": "Bahrain (Sakhir)",
+          "file": "stats/2022/bahrain-sakhir.json"
+        },
+        {
+          "round": 2,
+          "circuit": "Jeddah (Arabia Saudita)",
+          "file": "stats/2022/jeddah-arabia-saudita.json"
+        },
+        {
+          "round": 3,
+          "circuit": "Melbourne (Australia)",
+          "file": "stats/2022/melbourne-australia.json"
+        },
+        {
+          "round": 4,
+          "circuit": "Imola",
+          "file": "stats/2022/imola.json"
+        },
+        {
+          "round": 5,
+          "circuit": "Miami",
+          "file": "stats/2022/miami.json"
+        },
+        {
+          "round": 6,
+          "circuit": "Barcellona",
+          "file": "stats/2022/barcellona.json"
+        },
+        {
+          "round": 7,
+          "circuit": "Monaco",
+          "file": "stats/2022/monaco.json"
+        },
+        {
+          "round": 8,
+          "circuit": "Baku (Azerbaijan)",
+          "file": "stats/2022/baku-azerbaijan.json"
+        },
+        {
+          "round": 9,
+          "circuit": "Montreal (Canada)",
+          "file": "stats/2022/montreal-canada.json"
+        },
+        {
+          "round": 10,
+          "circuit": "Silverstone",
+          "file": "stats/2022/silverstone.json"
+        },
+        {
+          "round": 11,
+          "circuit": "Red Bull Ring",
+          "file": "stats/2022/red-bull-ring.json"
+        },
+        {
+          "round": 12,
+          "circuit": "Paul Ricard (Francia)",
+          "file": "stats/2022/paul-ricard-francia.json"
+        },
+        {
+          "round": 13,
+          "circuit": "Hungaroring",
+          "file": "stats/2022/hungaroring.json"
+        },
+        {
+          "round": 14,
+          "circuit": "Spa-Francorchamps",
+          "file": "stats/2022/spa-francorchamps.json"
+        },
+        {
+          "round": 15,
+          "circuit": "Zandvoort",
+          "file": "stats/2022/zandvoort.json"
+        },
+        {
+          "round": 16,
+          "circuit": "Monza",
+          "file": "stats/2022/monza.json"
+        },
+        {
+          "round": 17,
+          "circuit": "Singapore",
+          "file": "stats/2022/singapore.json"
+        },
+        {
+          "round": 18,
+          "circuit": "Suzuka",
+          "file": "stats/2022/suzuka.json"
+        },
+        {
+          "round": 19,
+          "circuit": "Austin (COTA)",
+          "file": "stats/2022/austin-cota.json"
+        },
+        {
+          "round": 20,
+          "circuit": "Città del Messico",
+          "file": "stats/2022/citta-del-messico.json"
+        },
+        {
+          "round": 21,
+          "circuit": "Interlagos (San Paolo)",
+          "file": "stats/2022/interlagos-san-paolo.json"
+        },
+        {
+          "round": 22,
+          "circuit": "Abu Dhabi (Yas Marina)",
+          "file": "stats/2022/abu-dhabi-yas-marina.json"
+        }
+      ]
+    },
+    {
+      "year": 2021,
+      "gps": [
+        {
+          "round": 1,
+          "circuit": "Bahrain (Sakhir)",
+          "file": "stats/2021/bahrain-sakhir.json"
+        },
+        {
+          "round": 2,
+          "circuit": "Imola",
+          "file": "stats/2021/imola.json"
+        },
+        {
+          "round": 3,
+          "circuit": "Portimão (Portogallo)",
+          "file": "stats/2021/portimao-portogallo.json"
+        },
+        {
+          "round": 4,
+          "circuit": "Barcellona",
+          "file": "stats/2021/barcellona.json"
+        },
+        {
+          "round": 5,
+          "circuit": "Monaco",
+          "file": "stats/2021/monaco.json"
+        },
+        {
+          "round": 6,
+          "circuit": "Baku (Azerbaijan)",
+          "file": "stats/2021/baku-azerbaijan.json"
+        },
+        {
+          "round": 7,
+          "circuit": "Paul Ricard (Francia)",
+          "file": "stats/2021/paul-ricard-francia.json"
+        },
+        {
+          "round": 8,
+          "circuit": "Red Bull Ring",
+          "name": "Red Bull Ring (Stiria)",
+          "file": "stats/2021/red-bull-ring-stiria.json"
+        },
+        {
+          "round": 9,
+          "circuit": "Red Bull Ring",
+          "file": "stats/2021/red-bull-ring.json"
+        },
+        {
+          "round": 10,
+          "circuit": "Silverstone",
+          "file": "stats/2021/silverstone.json"
+        },
+        {
+          "round": 11,
+          "circuit": "Hungaroring",
+          "file": "stats/2021/hungaroring.json"
+        },
+        {
+          "round": 12,
+          "circuit": "Spa-Francorchamps",
+          "file": "stats/2021/spa-francorchamps.json"
+        },
+        {
+          "round": 13,
+          "circuit": "Zandvoort",
+          "file": "stats/2021/zandvoort.json"
+        },
+        {
+          "round": 14,
+          "circuit": "Monza",
+          "file": "stats/2021/monza.json"
+        },
+        {
+          "round": 15,
+          "circuit": "Sochi (Russia)",
+          "file": "stats/2021/sochi-russia.json"
+        },
+        {
+          "round": 16,
+          "circuit": "Istanbul (Turchia)",
+          "file": "stats/2021/istanbul-turchia.json"
+        },
+        {
+          "round": 17,
+          "circuit": "Austin (COTA)",
+          "file": "stats/2021/austin-cota.json"
+        },
+        {
+          "round": 18,
+          "circuit": "Città del Messico",
+          "file": "stats/2021/citta-del-messico.json"
+        },
+        {
+          "round": 19,
+          "circuit": "Interlagos (San Paolo)",
+          "file": "stats/2021/interlagos-san-paolo.json"
+        },
+        {
+          "round": 20,
+          "circuit": "Qatar (Lusail)",
+          "file": "stats/2021/qatar-lusail.json"
+        },
+        {
+          "round": 21,
+          "circuit": "Jeddah (Arabia Saudita)",
+          "file": "stats/2021/jeddah-arabia-saudita.json"
+        },
+        {
+          "round": 22,
+          "circuit": "Abu Dhabi (Yas Marina)",
+          "file": "stats/2021/abu-dhabi-yas-marina.json"
+        }
+      ]
+    }
+  ]
 }

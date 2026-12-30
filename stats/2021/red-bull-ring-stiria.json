@@ -1,0 +1,28 @@
+{
+  "round": 8,
+  "circuit": "Red Bull Ring",
+  "name": "Red Bull Ring (Stiria)",
+  "date": "2021-06-27",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Max Verstappen in 1:03.841."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Kimi Räikkönen, da 18° a 11° (+7)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lewis Hamilton in 1:07.058 (giro 71)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 18 punti su Lewis Hamilton (+6 in questo GP)."
+    }
+  ]
+}

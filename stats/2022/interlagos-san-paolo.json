@@ -1,0 +1,51 @@
+{
+  "round": 21,
+  "circuit": "Interlagos (San Paolo)",
+  "date": "2022-11-13",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:11.674** su pista umida: 3,740 s più lenta della pole 2021 (Lewis Hamilton), prima stagione qui con le regole 2022-2025."
+    },
+    {
+      "icon": "🏃",
+      "text": "**Sprint**: vince Russell davanti a Sainz e Hamilton."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Kevin Magnussen**, autore della pole ma partito 8°: ritirato."
+    },
+    {
+      "icon": "🚀",
+      "text": "**George Russell** vince partendo dal primo posto in griglia."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Fernando Alonso, da 17° a 5° (+12)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Pierre Gasly, da 10° a 14° (-4)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta Mercedes**: Russell davanti a Hamilton."
+    },
+    {
+      "icon": "🔒",
+      "text": "**Prima fila** tutta Mercedes."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: George Russell in 1:13.785 (giro 61)."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Max Verstappen** è già Campione del Mondo 2022: titolo deciso a Suzuka, con 4 gare d'anticipo."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Red Bull** è già Campione del Mondo Costruttori 2022: titolo deciso ad Austin, con 3 gare d'anticipo."
+    }
+  ]
+}

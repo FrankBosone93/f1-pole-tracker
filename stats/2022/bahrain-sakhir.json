@@ -1,0 +1,31 @@
+{
+  "round": 1,
+  "circuit": "Bahrain (Sakhir)",
+  "date": "2022-03-20",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:30.558**: 1,561 s più lenta della pole 2021 (Max Verstappen), prima stagione qui con le regole 2022-2025."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Charles Leclerc."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Yuki Tsunoda, da 16° a 8° (+8)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta Ferrari**: Leclerc davanti a Sainz."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Charles Leclerc in 1:34.570 (giro 51)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Charles Leclerc** guida il mondiale con 8 punti su Carlos Sainz."
+    }
+  ]
+}

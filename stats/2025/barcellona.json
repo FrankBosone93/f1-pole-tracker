@@ -1,0 +1,51 @@
+{
+  "round": 9,
+  "circuit": "Barcellona",
+  "date": "2025-06-01",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:11.546**: 0,163 s più lenta della pole 2024 (Lando Norris)."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Oscar Piastri."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Nico Hülkenberg, da 15° a 5° (+10)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Max Verstappen, da 3° a 10° (-7)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta McLaren**: Piastri davanti a Norris."
+    },
+    {
+      "icon": "🔒",
+      "text": "**Prima fila** tutta McLaren."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Oscar Piastri in 1:15.743 (giro 61)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Oscar Piastri** ha vinto con 3 soste (Soft → Medium → Soft → Soft)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 3 soste (12 piloti su 17 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 328 km/h (2024: 325 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Oscar Piastri** guida il mondiale con 10 punti su Lando Norris (+7 in questo GP)."
+    }
+  ]
+}

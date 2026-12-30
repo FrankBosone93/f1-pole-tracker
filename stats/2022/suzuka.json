@@ -1,0 +1,35 @@
+{
+  "round": 18,
+  "circuit": "Suzuka",
+  "date": "2022-10-09",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Max Verstappen in 1:29.304, la prima a Suzuka nei nostri dati (dal 2021)."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Nicholas Latifi, da 19° a 9° (+10)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Valtteri Bottas, da 12° a 15° (-3)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta Red Bull**: Verstappen davanti a Pérez."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Guanyu Zhou in 1:44.411 (giro 20)."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Max Verstappen** è matematicamente Campione del Mondo 2022, con 4 gare d'anticipo."
+    }
+  ]
+}

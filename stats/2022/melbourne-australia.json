@@ -1,0 +1,31 @@
+{
+  "round": 3,
+  "circuit": "Melbourne (Australia)",
+  "date": "2022-04-10",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Charles Leclerc in 1:17.868, la prima a Melbourne (Australia) nei nostri dati (dal 2021)."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Charles Leclerc."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Alex Albon, da 20° a 10° (+10)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Fernando Alonso, da 10° a 17° (-7)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Charles Leclerc in 1:20.260 (giro 58)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Charles Leclerc** guida il mondiale con 34 punti su George Russell (+11 in questo GP)."
+    }
+  ]
+}

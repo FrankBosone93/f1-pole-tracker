@@ -1,0 +1,31 @@
+{
+  "round": 15,
+  "circuit": "Zandvoort",
+  "date": "2022-09-04",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:10.342**: 1,457 s più lenta della pole 2021 (Max Verstappen), prima stagione qui con le regole 2022-2025."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Fernando Alonso, da 13° a 6° (+7)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Carlos Sainz, da 3° a 8°, e Mick Schumacher, da 8° a 13° (-5)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:13.652 (giro 62)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 109 punti su Charles Leclerc e Sergio Pérez."
+    }
+  ]
+}

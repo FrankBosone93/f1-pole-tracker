@@ -1,0 +1,31 @@
+{
+  "round": 10,
+  "circuit": "Silverstone",
+  "date": "2022-07-03",
+  "facts": [
+    {
+      "icon": "🌧️",
+      "text": "**Pole sul bagnato** per Carlos Sainz (1:40.983): tempo non confrontabile con le qualifiche asciutte."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Carlos Sainz."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Mick Schumacher, da 19° a 8° (+11)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Max Verstappen, da 2° a 7° (-5)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lewis Hamilton in 1:30.510 (giro 52)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 34 punti su Sergio Pérez (-12 in questo GP)."
+    }
+  ]
+}

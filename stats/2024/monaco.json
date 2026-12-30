@@ -1,0 +1,39 @@
+{
+  "round": 8,
+  "circuit": "Monaco",
+  "date": "2024-05-26",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** a Monaco con le regole 2022-2025 fino a quel momento: 1:10.270, 1,095 s meglio di Max Verstappen nel 2023."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Charles Leclerc."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Valtteri Bottas, da 17° a 13° (+4)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lewis Hamilton in 1:14.165 (giro 63)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Charles Leclerc** ha vinto con 1 sosta (Medium → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (11 piloti su 16 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 288 km/h (2023: 290 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 31 punti su Charles Leclerc (-17 in questo GP)."
+    }
+  ]
+}

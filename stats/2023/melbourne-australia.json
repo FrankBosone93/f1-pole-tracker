@@ -1,0 +1,43 @@
+{
+  "round": 3,
+  "circuit": "Melbourne (Australia)",
+  "date": "2023-04-02",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** a Melbourne (Australia) con le regole 2022-2025 fino a quel momento: 1:16.732, 1,136 s meglio di Charles Leclerc nel 2022."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Sergio Pérez, dalla pit lane a 5°."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Carlos Sainz, da 5° a 12° (-7)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Sergio Pérez in 1:20.235 (giro 53)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 3 soste (Medium → Hard → Soft → Soft)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 3 soste (9 piloti su 17 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 326 km/h."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 15 punti su Sergio Pérez (+14 in questo GP)."
+    }
+  ]
+}

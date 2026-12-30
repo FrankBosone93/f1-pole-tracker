@@ -1,0 +1,47 @@
+{
+  "round": 12,
+  "circuit": "Spa-Francorchamps",
+  "date": "2023-07-30",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:46.168**: 2,503 s più lenta della pole 2022 (Max Verstappen)."
+    },
+    {
+      "icon": "🏃",
+      "text": "**Sprint**: vince Verstappen davanti a Piastri e Gasly."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen, partito però 6°: rimonta di 5 posizioni."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Esteban Ocon, da 14° a 8° (+6)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta Red Bull**: Verstappen davanti a Pérez."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lewis Hamilton in 1:47.305 (giro 44)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 2 soste (Soft → Medium → Soft)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (12 piloti su 18 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 339 km/h."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 125 punti su Sergio Pérez (+15 in questo weekend)."
+    }
+  ]
+}

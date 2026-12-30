@@ -1,0 +1,35 @@
+{
+  "round": 15,
+  "circuit": "Sochi (Russia)",
+  "date": "2021-09-26",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Lando Norris in 1:41.993 su pista umida."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Lando Norris**, autore della pole, chiude 7°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Lewis Hamilton** vince partendo 4°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Max Verstappen, da 20° a 2° (+18)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: George Russell, da 3° a 10° (-7)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lando Norris in 1:37.423 (giro 39)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Lewis Hamilton** guida il mondiale con 2 punti su Max Verstappen (+7 in questo GP)."
+    }
+  ]
+}

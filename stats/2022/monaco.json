@@ -1,0 +1,39 @@
+{
+  "round": 7,
+  "circuit": "Monaco",
+  "date": "2022-05-29",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:11.376**: 1,030 s più lenta della pole 2021 (Charles Leclerc), prima stagione qui con le regole 2022-2025."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Charles Leclerc**, autore della pole, chiude 4°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Sergio Pérez** vince partendo 3°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Pierre Gasly, da 17° a 11° (+6)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Yuki Tsunoda, da 11° a 17° (-6)."
+    },
+    {
+      "icon": "🔒",
+      "text": "**Prima fila** tutta Ferrari."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lando Norris in 1:14.693 (giro 55)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 9 punti su Charles Leclerc (+3 in questo GP)."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "round": 5,
+  "circuit": "Shanghai (Cina)",
+  "date": "2024-04-21",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Max Verstappen in 1:33.660, la prima a Shanghai (Cina) nei nostri dati (dal 2021)."
+    },
+    {
+      "icon": "🏃",
+      "text": "**Sprint**: vince Verstappen davanti a Hamilton e Pérez."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Lewis Hamilton, da 18° a 9° (+9)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Fernando Alonso, da 3° a 7°, e Lance Stroll, da 11° a 15° (-4)."
+    },
+    {
+      "icon": "🔒",
+      "text": "**Prima fila** tutta Red Bull."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Fernando Alonso in 1:37.810 (giro 45)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 2 soste (Medium → Hard → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (10 piloti su 17 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 336 km/h."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 25 punti su Sergio Pérez (+12 in questo weekend)."
+    }
+  ]
+}

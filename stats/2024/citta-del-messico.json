@@ -1,0 +1,43 @@
+{
+  "round": 20,
+  "circuit": "Città del Messico",
+  "date": "2024-10-27",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** a Città del Messico con le regole 2022-2025 fino a quel momento: 1:15.946, 1,220 s meglio di Charles Leclerc nel 2023."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Carlos Sainz."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Oscar Piastri, da 17° a 8° (+9)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Max Verstappen, da 2° a 6°, e Liam Lawson, da 12° a 16° (-4)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Charles Leclerc in 1:18.336 (giro 71)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Carlos Sainz** ha vinto con 1 sosta (Medium → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (14 piloti su 17 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 349 km/h (2023: 351 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 47 punti su Lando Norris (-10 in questo GP)."
+    }
+  ]
+}

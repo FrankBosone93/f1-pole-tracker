@@ -1,0 +1,47 @@
+{
+  "round": 22,
+  "circuit": "Las Vegas",
+  "date": "2024-11-24",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** a Las Vegas con le regole 2022-2025: 1:32.312, 0,414 s meglio di Charles Leclerc nel 2023."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: George Russell."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Lewis Hamilton, da 10° a 2° (+8)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Esteban Ocon, da 11° a 17° (-6)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta Mercedes**: Russell davanti a Hamilton."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lando Norris in 1:34.876 (giro 50)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**George Russell** ha vinto con 2 soste (Medium → Hard → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (16 piloti su 18 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 347 km/h (2023: 346 km/h)."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Max Verstappen** è matematicamente Campione del Mondo 2024, con 2 gare d'anticipo."
+    }
+  ]
+}

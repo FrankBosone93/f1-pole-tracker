@@ -1,0 +1,47 @@
+{
+  "round": 11,
+  "circuit": "Hungaroring",
+  "date": "2023-07-23",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** all'Hungaroring con le regole 2022-2025 fino a quel momento: 1:16.609, 0,768 s meglio di George Russell nel 2022."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Lewis Hamilton**, autore della pole, chiude 4°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: George Russell, da 18° a 6° (+12)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Guanyu Zhou, da 5° a 16° (-11)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:20.504 (giro 53)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 2 soste (Medium → Hard → Medium)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (18 piloti su 18 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 311 km/h."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 110 punti su Sergio Pérez (+11 in questo GP)."
+    }
+  ]
+}

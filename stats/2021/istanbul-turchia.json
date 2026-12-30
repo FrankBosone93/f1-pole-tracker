@@ -1,0 +1,35 @@
+{
+  "round": 16,
+  "circuit": "Istanbul (Turchia)",
+  "date": "2021-10-10",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Lewis Hamilton in 1:22.868."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Lewis Hamilton**, autore della pole ma partito 11°, chiude 5°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Valtteri Bottas** vince partendo dal primo posto in griglia."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Carlos Sainz, da 19° a 8° (+11)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Fernando Alonso, da 5° a 16° (-11)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Valtteri Bottas in 1:30.432 (giro 58)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 6 punti su Lewis Hamilton (+8 in questo GP)."
+    }
+  ]
+}

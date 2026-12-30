@@ -1,0 +1,47 @@
+{
+  "round": 9,
+  "circuit": "Montreal (Canada)",
+  "date": "2024-06-09",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di George Russell in 1:12.000 su pista umida, non confrontabile con quelle del 2022 e del 2023, sul bagnato."
+    },
+    {
+      "icon": "🏁",
+      "text": "**George Russell**, autore della pole, chiude 3°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Esteban Ocon, da 18° a 10° (+8)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Yuki Tsunoda, da 8° a 14° (-6)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lewis Hamilton in 1:14.856 (giro 70)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 2 soste (Intermedia → Intermedia → Medium)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (7 piloti su 15 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 334 km/h (2023: 303 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 56 punti su Charles Leclerc (+25 in questo GP)."
+    }
+  ]
+}

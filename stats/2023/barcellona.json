@@ -1,0 +1,43 @@
+{
+  "round": 7,
+  "circuit": "Barcellona",
+  "date": "2023-06-04",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Max Verstappen in 1:12.272 su pista umida: tracciato modificato, tempo non confrontabile con quelli di prima."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: George Russell, da 12° a 3° (+9)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Lando Norris, da 3° a 17° (-14)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:16.330 (giro 61)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 2 soste (Medium → Hard → Soft)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (17 piloti su 20 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 330 km/h."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 53 punti su Sergio Pérez (+14 in questo GP)."
+    }
+  ]
+}

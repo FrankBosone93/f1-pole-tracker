@@ -1,0 +1,51 @@
+{
+  "round": 14,
+  "circuit": "Monza",
+  "date": "2023-09-03",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:20.294**: 0,133 s più lenta della pole 2022 (Charles Leclerc)."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Carlos Sainz**, autore della pole, chiude 3°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Valtteri Bottas, da 14° a 10°, e Lance Stroll, da 20° a 16° (+4)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Oscar Piastri, da 7° a 12° (-5)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta Red Bull**: Verstappen davanti a Pérez."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Oscar Piastri in 1:25.072 (giro 43)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 1 sosta (Medium → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (12 piloti su 18 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 350 km/h."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 145 punti su Sergio Pérez (+7 in questo GP)."
+    }
+  ]
+}

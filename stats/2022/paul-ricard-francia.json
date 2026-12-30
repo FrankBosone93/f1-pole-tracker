@@ -1,0 +1,35 @@
+{
+  "round": 12,
+  "circuit": "Paul Ricard (Francia)",
+  "date": "2022-07-24",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:30.872**: 0,882 s più lenta della pole 2021 (Max Verstappen), prima stagione qui con le regole 2022-2025."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Charles Leclerc**, autore della pole: ritirato."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Carlos Sainz, da 19° a 5° (+14)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Valtteri Bottas, da 11° a 14° (-3)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Carlos Sainz in 1:35.781 (giro 51)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 63 punti su Charles Leclerc (+25 in questo GP)."
+    }
+  ]
+}

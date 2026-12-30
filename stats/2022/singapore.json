@@ -1,0 +1,35 @@
+{
+  "round": 17,
+  "circuit": "Singapore",
+  "date": "2022-10-02",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Charles Leclerc in 1:49.412 su pista umida, la prima a Singapore nei nostri dati (dal 2021)."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Charles Leclerc**, autore della pole, chiude 2°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Sergio Pérez** vince partendo 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Daniel Ricciardo, da 16° a 5° (+11)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Lewis Hamilton, da 3° a 9° (-6)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: George Russell in 1:46.458 (giro 54)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 104 punti su Charles Leclerc (-12 in questo GP)."
+    }
+  ]
+}

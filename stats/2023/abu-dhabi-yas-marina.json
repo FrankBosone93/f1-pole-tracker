@@ -1,0 +1,47 @@
+{
+  "round": 22,
+  "circuit": "Abu Dhabi (Yas Marina)",
+  "date": "2023-11-26",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** ad Abu Dhabi (Yas Marina) con le regole 2022-2025 fino a quel momento: 1:23.445, 0,379 s meglio di Max Verstappen nel 2022."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Sergio Pérez, da 9° a 4° (+5)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Nico Hülkenberg, da 8° a 15° (-7)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:26.993 (giro 45)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 2 soste (Medium → Hard → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (17 piloti su 20 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 329 km/h."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Max Verstappen** è già Campione del Mondo 2023: titolo deciso in Qatar, con 5 gare d'anticipo."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Red Bull** è già Campione del Mondo Costruttori 2023: titolo deciso a Suzuka, con 6 gare d'anticipo."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "round": 12,
+  "circuit": "Silverstone",
+  "date": "2025-07-06",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** a Silverstone con le regole 2022-2025: 1:24.892, 0,927 s meglio di George Russell nel 2024."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Max Verstappen**, autore della pole, chiude 5°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Lando Norris** vince partendo 3°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Nico Hülkenberg, da 19° a 3° (+16)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Charles Leclerc, da 6° a 14° (-8)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta McLaren**: Norris davanti a Piastri."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Oscar Piastri in 1:29.337 (giro 51)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Lando Norris** ha vinto con 2 soste (Intermedia → Intermedia → Medium)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (14 piloti su 15 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 324 km/h (2024: 325 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Oscar Piastri** guida il mondiale con 8 punti su Lando Norris (-7 in questo GP)."
+    }
+  ]
+}

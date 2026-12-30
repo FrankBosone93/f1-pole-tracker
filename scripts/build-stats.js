@@ -679,6 +679,15 @@ const writeJsonIfChanged = (rel, data) => {
     fs.writeFileSync(p, json, 'utf-8');
 };
 
+// Stagioni già in archivio diverse da quella in corso, dalla più recente: anno
+// ed elenco dei GP, per il menu del sito.
+const pastSeasons = season => fs.readdirSync(path.join(ROOT, 'stats'))
+    .filter(y => /^\d{4}$/.test(y) && Number(y) !== season)
+    .map(y => readJson(`stats/${y}/index.json`))
+    .filter(Boolean)
+    .sort((a, b) => b.year - a.year)
+    .map(p => ({ year: p.year, gps: p.gps || [] }));
+
 async function main() {
     const calendar = readJson('calendar.json');
     if (!calendar) throw new Error('calendar.json non trovato');
@@ -806,13 +815,7 @@ async function main() {
     // pastSeasons (anno ed elenco dei GP di ogni stagione passata).
     const payload = { year: season, updatedAt: new Date().toISOString(), lastGp, gps, season: stats };
     writeStatsFile(`stats/${season}/index.json`, payload);
-    const pastSeasons = fs.readdirSync(path.join(ROOT, 'stats'))
-        .filter(y => /^\d{4}$/.test(y) && Number(y) !== season)
-        .map(y => readJson(`stats/${y}/index.json`))
-        .filter(Boolean)
-        .sort((a, b) => b.year - a.year)
-        .map(p => ({ year: p.year, gps: p.gps || [] }));
-    writeStatsFile('stats.json', { ...payload, pastSeasons });
+    writeStatsFile('stats.json', { ...payload, pastSeasons: pastSeasons(season) });
     console.log(`Ultimo GP: ${lastGp ? `${lastGp.circuit} (${lastGp.facts.length} fatti)` : 'nessuno'}`);
     if (lastGp?.story) console.log(`  📝 ${lastGp.story.text}`);
     (lastGp?.facts || []).forEach(f => console.log(`  ${f.icon} ${f.text}`));
@@ -847,10 +850,15 @@ async function main() {
     }
 }
 
-main()
-    .then(() => writeStatus('stats', true))
-    .catch(err => {
-        console.error('❌ Errore nel calcolo delle statistiche:', err.message);
-        writeStatus('stats', false, err.message);
-        process.exit(1);
-    });
+if (require.main === module) {
+    main()
+        .then(() => writeStatus('stats', true))
+        .catch(err => {
+            console.error('❌ Errore nel calcolo delle statistiche:', err.message);
+            writeStatus('stats', false, err.message);
+            process.exit(1);
+        });
+}
+
+// Per le stagioni prima del 2026 (build-stats-archive.js).
+module.exports = { REGULATION_ERAS, eraOf, isWet, same, secs, readJson, writeStatsFile, writeJsonIfChanged, sprintFact, raceFacts, paceFacts, topSpeedFact, seasonStats, qualyDuels, pastSeasons };

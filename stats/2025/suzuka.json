@@ -1,0 +1,43 @@
+{
+  "round": 3,
+  "circuit": "Suzuka",
+  "date": "2025-04-06",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** a Suzuka con le regole 2022-2025: 1:26.983, 1,214 s meglio di Max Verstappen nel 2024."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Jack Doohan, da 19° a 15° (+4)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Liam Lawson, da 13° a 17° (-4)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Andrea Kimi Antonelli in 1:30.965 (giro 50)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 1 sosta (Medium → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (19 piloti su 20 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 325 km/h (2024: 324 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Lando Norris** guida il mondiale con 1 punto su Max Verstappen (-7 in questo GP)."
+    }
+  ]
+}

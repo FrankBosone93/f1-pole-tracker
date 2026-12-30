@@ -1,0 +1,35 @@
+{
+  "round": 16,
+  "circuit": "Monza",
+  "date": "2022-09-11",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:20.161**: 0,606 s più lenta della pole 2021 (Valtteri Bottas), prima stagione qui con le regole 2022-2025."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Charles Leclerc**, autore della pole, chiude 2°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 7°: rimonta di 6 posizioni."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Carlos Sainz, da 18° a 4°, e Lewis Hamilton, da 19° a 5° (+14)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Nicholas Latifi, da 10° a 15° (-5)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Sergio Pérez in 1:24.030 (giro 46)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 116 punti su Charles Leclerc (+7 in questo GP)."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "round": 6,
+  "circuit": "Miami",
+  "date": "2024-05-05",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:27.241**: 0,400 s più lenta della pole 2023 (Sergio Pérez)."
+    },
+    {
+      "icon": "🏃",
+      "text": "**Sprint**: vince Verstappen davanti a Leclerc e Pérez."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Max Verstappen**, autore della pole, chiude 2°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Lando Norris** vince partendo 5°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Fernando Alonso, da 15° a 9° (+6)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Oscar Piastri, da 6° a 13° (-7)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Oscar Piastri in 1:30.634 (giro 43)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Lando Norris** ha vinto con 1 sosta (Medium → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (12 piloti su 19 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 338 km/h (2023: 340 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 33 punti su Sergio Pérez (+8 in questo weekend)."
+    }
+  ]
+}

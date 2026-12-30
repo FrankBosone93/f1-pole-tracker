@@ -1,0 +1,43 @@
+{
+  "round": 10,
+  "circuit": "Montreal (Canada)",
+  "date": "2025-06-15",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** a Montreal (Canada) con le regole 2022-2025: 1:10.899, 1,101 s meglio di George Russell nel 2024 (pista umida)."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: George Russell."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Carlos Sainz, da 16° a 10°, e Yuki Tsunoda, da 18° a 12° (+6)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Isack Hadjar, da 12° a 16° (-4)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: George Russell in 1:14.119 (giro 63)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**George Russell** ha vinto con 2 soste (Medium → Hard → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (9 piloti su 18 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 332 km/h (2024: 334 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Oscar Piastri** guida il mondiale con 22 punti su Lando Norris (+12 in questo GP)."
+    }
+  ]
+}

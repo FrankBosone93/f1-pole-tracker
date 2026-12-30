@@ -1,0 +1,31 @@
+{
+  "round": 9,
+  "circuit": "Montreal (Canada)",
+  "date": "2022-06-19",
+  "facts": [
+    {
+      "icon": "🌧️",
+      "text": "**Pole sul bagnato** per Max Verstappen (1:21.299): tempo non confrontabile con le qualifiche asciutte."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Charles Leclerc, da 19° a 5° (+14)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Kevin Magnussen, da 5° a 17° (-12)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Carlos Sainz in 1:15.749 (giro 63)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 46 punti su Sergio Pérez (+25 in questo GP)."
+    }
+  ]
+}

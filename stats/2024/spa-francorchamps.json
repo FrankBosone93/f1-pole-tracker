@@ -1,0 +1,47 @@
+{
+  "round": 14,
+  "circuit": "Spa-Francorchamps",
+  "date": "2024-07-28",
+  "facts": [
+    {
+      "icon": "🌧️",
+      "text": "**Pole sul bagnato** per Max Verstappen (1:53.159): tempo non confrontabile con le qualifiche asciutte."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Max Verstappen**, autore della pole ma partito 11°, chiude 4°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Lewis Hamilton** vince partendo 3°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Max Verstappen, da 11° a 4° (+7)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Sergio Pérez, da 2° a 7° (-5)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Sergio Pérez in 1:44.701 (giro 44)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Lewis Hamilton** ha vinto con 2 soste (Medium → Hard → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (13 piloti su 18 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 319 km/h (2023: 339 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 78 punti su Lando Norris (+2 in questo GP)."
+    }
+  ]
+}

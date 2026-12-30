@@ -1,0 +1,35 @@
+{
+  "round": 20,
+  "circuit": "Città del Messico",
+  "date": "2022-10-30",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:17.775**: 1,900 s più lenta della pole 2021 (Valtteri Bottas), prima stagione qui con le regole 2022-2025."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Alex Albon, da 17° a 12°, e Lance Stroll, da 20° a 15° (+5)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Valtteri Bottas, da 6° a 10° (-4)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: George Russell in 1:20.153 (giro 71)."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Max Verstappen** è già Campione del Mondo 2022: titolo deciso a Suzuka, con 4 gare d'anticipo."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Red Bull** è già Campione del Mondo Costruttori 2022: titolo deciso ad Austin, con 3 gare d'anticipo."
+    }
+  ]
+}

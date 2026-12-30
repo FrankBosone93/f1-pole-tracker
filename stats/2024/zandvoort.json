@@ -1,0 +1,43 @@
+{
+  "round": 15,
+  "circuit": "Zandvoort",
+  "date": "2024-08-25",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** a Zandvoort con le regole 2022-2025 fino a quel momento: 1:09.673, 0,669 s meglio di Max Verstappen nel 2022."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Lando Norris."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Lewis Hamilton, da 14° a 8° (+6)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Yuki Tsunoda, da 11° a 17° (-6)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lando Norris in 1:13.817 (giro 72)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Lando Norris** ha vinto con 1 sosta (Medium → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (14 piloti su 20 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 329 km/h (2023: 326 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 70 punti su Lando Norris (-8 in questo GP)."
+    }
+  ]
+}

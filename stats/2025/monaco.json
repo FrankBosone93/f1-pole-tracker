@@ -1,0 +1,43 @@
+{
+  "round": 8,
+  "circuit": "Monaco",
+  "date": "2025-05-25",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** a Monaco con le regole 2022-2025: 1:09.954, 0,316 s meglio di Charles Leclerc nel 2024."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Lando Norris."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Oliver Bearman, da 20° a 12° (+8)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Yuki Tsunoda, da 12° a 17° (-5)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lando Norris in 1:13.221 (giro 78)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Lando Norris** ha vinto con 2 soste (Medium → Hard → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (17 piloti su 18 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 289 km/h (2024: 288 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Oscar Piastri** guida il mondiale con 3 punti su Lando Norris (-10 in questo GP)."
+    }
+  ]
+}

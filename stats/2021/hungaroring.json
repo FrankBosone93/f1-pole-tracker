@@ -1,0 +1,39 @@
+{
+  "round": 11,
+  "circuit": "Hungaroring",
+  "date": "2021-08-01",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Lewis Hamilton in 1:15.419."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Lewis Hamilton**, autore della pole, chiude 2°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Esteban Ocon** vince partendo 8°: rimonta di 7 posizioni."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Carlos Sainz, da 15° a 3° (+12)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Max Verstappen, da 3° a 9° (-6)."
+    },
+    {
+      "icon": "🔒",
+      "text": "**Prima fila** tutta Mercedes."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Pierre Gasly in 1:18.394 (giro 70)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Lewis Hamilton** guida il mondiale con 8 punti su Max Verstappen (+16 in questo GP)."
+    }
+  ]
+}

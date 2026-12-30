@@ -1,0 +1,39 @@
+{
+  "round": 6,
+  "circuit": "Barcellona",
+  "date": "2022-05-22",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:18.750**: 2,009 s più lenta della pole 2021 (Lewis Hamilton), prima stagione qui con le regole 2022-2025."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Charles Leclerc**, autore della pole: ritirato."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Fernando Alonso, da 20° a 9° (+11)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Kevin Magnussen, da 8° a 17° (-9)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta Red Bull**: Verstappen davanti a Pérez."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Sergio Pérez in 1:24.108 (giro 55)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 6 punti su Charles Leclerc (+25 in questo GP)."
+    }
+  ]
+}

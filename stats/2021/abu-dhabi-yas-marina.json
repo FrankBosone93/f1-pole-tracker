@@ -1,0 +1,35 @@
+{
+  "round": 22,
+  "circuit": "Abu Dhabi (Yas Marina)",
+  "date": "2021-12-12",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Max Verstappen in 1:22.109."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Pierre Gasly, da 12° a 5° (+7)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Lando Norris, da 3° a 7° (-4)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:26.103 (giro 39)."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Max Verstappen** è Campione del Mondo 2021."
+    },
+    {
+      "icon": "🏆",
+      "text": "**Mercedes** è Campione del Mondo Costruttori 2021."
+    }
+  ]
+}

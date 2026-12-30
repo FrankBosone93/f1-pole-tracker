@@ -1,0 +1,47 @@
+{
+  "round": 7,
+  "circuit": "Imola",
+  "date": "2025-05-18",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** ad Imola con le regole 2022-2025: 1:14.670, 0,076 s meglio di Max Verstappen nel 2024."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Oscar Piastri**, autore della pole, chiude 3°."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Yuki Tsunoda, dalla pit lane a 10°."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Lance Stroll, da 8° a 15° (-7)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:17.988 (giro 58)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 2 soste (Medium → Hard → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (15 piloti su 18 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 323 km/h (2024: 340 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Oscar Piastri** guida il mondiale con 13 punti su Lando Norris (-3 in questo GP)."
+    }
+  ]
+}

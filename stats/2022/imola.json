@@ -1,0 +1,39 @@
+{
+  "round": 4,
+  "circuit": "Imola",
+  "date": "2022-04-24",
+  "facts": [
+    {
+      "icon": "🌧️",
+      "text": "**Pole sul bagnato** per Max Verstappen (1:27.999): tempo non confrontabile con le qualifiche asciutte."
+    },
+    {
+      "icon": "🏃",
+      "text": "**Sprint**: vince Verstappen davanti a Leclerc e Pérez."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: George Russell, da 11° a 4°, e Alex Albon, da 18° a 11° (+7)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Daniel Ricciardo, da 6° a 18° (-12)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta Red Bull**: Verstappen davanti a Pérez."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:18.446 (giro 55)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Charles Leclerc** guida il mondiale con 27 punti su Max Verstappen (-19 in questo weekend)."
+    }
+  ]
+}

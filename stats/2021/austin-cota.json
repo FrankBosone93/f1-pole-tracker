@@ -1,0 +1,27 @@
+{
+  "round": 17,
+  "circuit": "Austin (COTA)",
+  "date": "2021-10-24",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Max Verstappen in 1:32.910."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Sebastian Vettel, da 18° a 10° (+8)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Lewis Hamilton in 1:38.485 (giro 41)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 12 punti su Lewis Hamilton (+6 in questo GP)."
+    }
+  ]
+}

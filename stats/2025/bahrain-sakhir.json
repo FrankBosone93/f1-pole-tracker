@@ -1,0 +1,43 @@
+{
+  "round": 4,
+  "circuit": "Bahrain (Sakhir)",
+  "date": "2025-04-13",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:29.841**: 0,662 s più lenta della pole 2024 (Max Verstappen)."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Oscar Piastri."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Oliver Bearman, da 20° a 10° (+10)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Andrea Kimi Antonelli, da 5° a 11° (-6)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Oscar Piastri in 1:35.140 (giro 36)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Oscar Piastri** ha vinto con 2 soste (Soft → Medium → Medium)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (17 piloti su 18 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 315 km/h (2024: 322 km/h)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Lando Norris** guida il mondiale con 3 punti su Oscar Piastri (-10 in questo GP)."
+    }
+  ]
+}

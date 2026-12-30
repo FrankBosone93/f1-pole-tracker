@@ -1,0 +1,39 @@
+{
+  "round": 8,
+  "circuit": "Baku (Azerbaijan)",
+  "date": "2022-06-12",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:41.359**: 0,141 s più lenta della pole 2021 (Charles Leclerc), prima stagione qui con le regole 2022-2025."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Charles Leclerc**, autore della pole: ritirato."
+    },
+    {
+      "icon": "🚀",
+      "text": "**Max Verstappen** vince partendo 3°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Mick Schumacher, da 20° a 14° (+6)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Yuki Tsunoda, da 8° a 13° (-5)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta Red Bull**: Verstappen davanti a Pérez."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Sergio Pérez in 1:46.046 (giro 36)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 21 punti su Sergio Pérez (+6 in questo GP)."
+    }
+  ]
+}

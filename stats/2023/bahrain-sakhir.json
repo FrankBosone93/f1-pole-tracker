@@ -1,0 +1,51 @@
+{
+  "round": 1,
+  "circuit": "Bahrain (Sakhir)",
+  "date": "2023-03-05",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole più veloce** in Bahrain (Sakhir) con le regole 2022-2025 fino a quel momento: 1:29.708, 0,850 s meglio di Charles Leclerc nel 2022."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Pierre Gasly, da 20° a 9° (+11)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Lando Norris, da 11° a 17° (-6)."
+    },
+    {
+      "icon": "🤝",
+      "text": "**Doppietta Red Bull**: Verstappen davanti a Pérez."
+    },
+    {
+      "icon": "🔒",
+      "text": "**Prima fila** tutta Red Bull."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Guanyu Zhou in 1:33.996 (giro 56)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 2 soste (Soft → Soft → Hard)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 2 soste (9 piloti su 17 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 323 km/h."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 7 punti su Sergio Pérez."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "round": 4,
+  "circuit": "Barcellona",
+  "date": "2021-05-09",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Lewis Hamilton in 1:16.741."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Lewis Hamilton."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Kimi Räikkönen, da 17° a 12° (+5)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Fernando Alonso, da 10° a 17° (-7)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:18.149 (giro 62)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Lewis Hamilton** guida il mondiale con 14 punti su Max Verstappen (+6 in questo GP)."
+    }
+  ]
+}

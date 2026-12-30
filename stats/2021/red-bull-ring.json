@@ -1,0 +1,31 @@
+{
+  "round": 9,
+  "circuit": "Red Bull Ring",
+  "date": "2021-07-04",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Max Verstappen in 1:03.720."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Daniel Ricciardo, da 13° a 7° (+6)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Yuki Tsunoda, da 7° a 12° (-5)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:06.200 (giro 62)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 32 punti su Lewis Hamilton (+14 in questo GP)."
+    }
+  ]
+}

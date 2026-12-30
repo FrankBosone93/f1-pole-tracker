@@ -1,0 +1,31 @@
+{
+  "round": 10,
+  "circuit": "Silverstone",
+  "date": "2021-07-18",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole** di Lewis Hamilton in 1:26.134."
+    },
+    {
+      "icon": "🏃",
+      "text": "**Sprint**: vince Verstappen davanti a Hamilton e Bottas."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Lewis Hamilton, partito però 2°."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Lance Stroll, da 14° a 8°, e Yuki Tsunoda, da 16° a 10° (+6)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Sergio Pérez in 1:28.617 (giro 50)."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 8 punti su Lewis Hamilton (-24 in questo weekend)."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "round": 10,
+  "circuit": "Silverstone",
+  "date": "2023-07-09",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:26.720** su pista umida: 0,586 s più lenta della pole 2021 (Lewis Hamilton, con le regole precedenti); quella del 2022 era sul bagnato."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Sergio Pérez, da 15° a 6° (+9)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: Charles Leclerc, da 4° a 9°, e Carlos Sainz, da 5° a 10° (-5)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Max Verstappen in 1:30.275 (giro 42)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 1 sosta (Medium → Soft)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 1 sosta (13 piloti su 18 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 328 km/h."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 99 punti su Sergio Pérez (+18 in questo GP)."
+    }
+  ]
+}

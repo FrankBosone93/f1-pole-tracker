@@ -1,0 +1,43 @@
+{
+  "round": 13,
+  "circuit": "Zandvoort",
+  "date": "2023-08-27",
+  "facts": [
+    {
+      "icon": "⏱️",
+      "text": "**Pole 1:10.567** su pista umida: 0,225 s più lenta della pole 2022 (Max Verstappen)."
+    },
+    {
+      "icon": "🏁",
+      "text": "**Pole e vittoria**: Max Verstappen."
+    },
+    {
+      "icon": "📈",
+      "text": "**Più posizioni guadagnate**: Pierre Gasly, da 12° a 3° (+9)."
+    },
+    {
+      "icon": "📉",
+      "text": "**Più posizioni perse**: George Russell, da 3° a 17° (-14)."
+    },
+    {
+      "icon": "⚡",
+      "text": "**Giro più veloce**: Fernando Alonso in 1:13.837 (giro 56)."
+    },
+    {
+      "icon": "🛞",
+      "text": "**Max Verstappen** ha vinto con 6 soste (Soft → Intermedia → Soft → Soft → Intermedia → Da bagnato → Intermedia)."
+    },
+    {
+      "icon": "🔧",
+      "text": "**Strategia più usata**: 5 soste (8 piloti su 17 classificati)."
+    },
+    {
+      "icon": "💨",
+      "text": "**Velocità massima** nel giro di pole: 326 km/h."
+    },
+    {
+      "icon": "📊",
+      "text": "**Max Verstappen** guida il mondiale con 138 punti su Sergio Pérez (+13 in questo GP)."
+    }
+  ]
+}
