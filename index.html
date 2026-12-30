@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=4c2a9eb2ad">
+    <link rel="stylesheet" href="styles.css?v=4c3a187d58">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -167,7 +167,7 @@
            Qualifiche. Righe della griglia: 1-3 titolo, sottotitolo e righe
            piccole, 4 i comandi, 5 i risultati aperti dal riquadro. Accanto alla
            barra servono 16px: la lente, trascinata fino in fondo, esce di 14. */
-        body.desk header { display: grid; grid-template: auto auto 1fr auto auto / minmax(0, 1fr) 320px minmax(0, 1fr); column-gap: 16px; align-items: start; margin-bottom: 16px; }
+        body.desk header { display: grid; grid-template: auto auto 1fr auto auto / minmax(0, 1fr) 320px minmax(0, 1fr); column-gap: 16px; align-items: start; }
         body.desk header > div { display: contents; }
         body.desk :is(#headTitle, #headSub, #headNotes, #sectionControls) { grid-column: 1; }
         body.desk #headTitle h1 { white-space: nowrap; }
@@ -182,7 +182,6 @@
         /* Tasti bassi 36px, ma si toccano per 46 come quello che hanno accanto. */
         #seasonButtonsDesktopSlot #seasonButtons button { position: relative; height: 36px; padding-top: 0; padding-bottom: 0; font-size: 11px; }
         #seasonButtonsDesktopSlot #seasonButtons button::after { content: ''; position: absolute; inset: -5px 0; }
-        body.desk :is(#paceView, #statsView) { margin-top: 0; }
         /* Riquadro del prossimo GP (gpCardHtml): nome, date e conto alla
            rovescia su una riga; sotto, una colonna per sessione (--n), larga
            almeno quanto le sue scritte. */
@@ -263,12 +262,9 @@
            env(safe-area-inset-top) vale 0 e resta il margine di prima. */
         body { padding-top: calc(.75rem + env(safe-area-inset-top)) !important; }
         @media (min-width: 768px) { body { padding-top: calc(1rem + env(safe-area-inset-top)) !important; } }
-        /* Sul telefono, in Passo gara e Statistiche, niente tasti della
-           stagione né circuito in alto: ci sono solo nelle Qualifiche. */
-        body:not(.desk):is(.pace-mode, .stats-mode) #sectionControls { display: none; }
-        /* Su computer il circuito resta in tutte e tre le sezioni; nelle
-           Statistiche toccandolo si apre l'elenco dei GP (placeGpPicker). */
-        body:not(.desk.stats-mode) #gpPickerSlot { display: none; }
+        /* Sul telefono i tasti della stagione ci sono solo nelle Qualifiche; il
+           circuito, come su computer, in tutte e tre le sezioni. */
+        body:not(.desk):is(.pace-mode, .stats-mode) #seasonButtons { display: none; }
         /* Toccando un anno la pagina scorre fino al grafico: si ferma sotto la
            barra di stato dell'iPhone (web app a tutto schermo), non dietro. */
         #chartCard { scroll-margin-top: calc(env(safe-area-inset-top) + 12px); }
@@ -328,12 +324,9 @@
         #paceView:not(.pace-empty) #paceMessage { display: none; }
         #paceView.pace-empty :is(.pace-driver, #paceHeader, #paceChartContainer, #paceGapWrap, #paceLegend, #paceStatsGrid, #paceNote, #paceResultsCard) { display: none; }
         #paceView.pace-no-list #paceMenus { display: none; }
-        /* Computer (dal 2026-12-30): il circuito è quello della testata e
-           l'anno si sceglie con i tasti (renderPaceYears), sulla riga dei due
-           piloti; sul telefono restano i quattro menu. */
-        body:not(.desk) #paceYearsBox { display: none; }
-        body.desk #paceMenus { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; }
-        body.desk #paceMenus > label:not(.pace-driver) { display: none; }
+        /* Il circuito è quello della testata e l'anno si sceglie con i tasti
+           (renderPaceYears): su computer sulla riga dei due piloti, sul
+           telefono su una riga loro. */
         #paceYears button { flex: 1; height: 32px; padding: 0 11px; font-weight: 600; cursor: pointer; transition: background-color .2s, color .2s; }
         /* Più stretti con cinque anni o in poco spazio: accanto ci devono stare
            sigla e nome del pilota per intero. */
@@ -398,21 +391,16 @@
         body.quali-wide #detailsList > * { flex: 1 1 0; min-width: 0; margin: 0 !important; }
         /* Vista Telemetria (body.telemetry-wide): pilota e tempo centrati. */
         #chartCaption.is-centered, body.telemetry-wide #chartCaption { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
-        /* Statistiche: il titolo del GP è anche il menu per cambiarlo (il
-           select, trasparente, copre tutto il riquadro). */
-        .gp-picker { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px 10px 14px; border-radius: 14px; background: #2C2C2E; }
-        .gp-picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; background: #2C2C2E; color: #fff; }
-        .gp-picker:has(select:hover) { background: #343437; }
-        .gp-picker:has(select:focus-visible) { outline: 2px solid #E10600; outline-offset: 2px; }
-        /* Su computer del riquadro resta solo il menu, trasparente, sopra quello
-           del circuito in testata: si vede lo stesso tasto delle altre sezioni,
-           con il solo nome. La scheda ha un titolo suo, con sotto round e data. */
-        body:not(.desk) #statsGpTitle { display: none; }
+        /* Nelle Statistiche il menu dei GP, trasparente, copre quello del
+           circuito (syncGpMenu): si vede lo stesso tasto delle altre sezioni,
+           con il solo nome, e toccandolo si apre l'elenco dei GP per anno. */
         #qualiSelector { position: relative; }
-        #gpPickerSlot { position: absolute; inset: 0; }
-        #gpPickerSlot .gp-picker { height: 100%; padding: 0; border-radius: var(--radius-lg); background: none; }
-        #gpPickerSlot .gp-picker > :not(select) { display: none; }
-        #gpPickerSlot select { font-size: 14px; font-weight: 500; background: #1C1C1E; }
+        #gpMenu { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; background: #1C1C1E; color: #fff; }
+        body.desk #gpMenu { font-size: 14px; font-weight: 500; }
+        body:not(.stats-mode) #gpMenu { display: none; }
+        /* Contorno per chi usa la tastiera, uguale nelle tre sezioni; sul
+           telefono no: per Safari anche un tocco sul menu è :focus-visible. */
+        @media (hover: hover) { #qualiSelector:has(select:focus-visible) { border-radius: var(--radius-lg); outline: 2px solid #E10600; outline-offset: 2px; } }
         /* Tasti degli anni da confrontare nella telemetria. */
         #telemetryCompare:not(.hidden) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #AEAEB2; white-space: nowrap; }
         #chartHeader + #telemetryCompare { margin: 2px 0 10px; }
@@ -585,7 +573,7 @@
          dispone una griglia (body.desk header nello stile), nell'ordine in
          cui si leggono e si raggiungono con la tastiera. md:flex vale per il
          telefono ruotato, che di larghezza sarebbe un computer. -->
-    <header class="relative mt-2 md:mt-3 mb-1 md:mb-2 md:flex">
+    <header class="relative mt-2 md:mt-3 mb-4 md:flex">
         <div class="text-center md:text-left">
             <!-- Campanella delle notifiche ricevute (dal 2026-12-11, openInbox):
                  sul telefono in alto a destra, su computer accanto al titolo.
@@ -613,7 +601,7 @@
             <!-- Tasti della stagione e scelta del circuito. Su computer i tasti
                  passano in #seasonButtonsDesktopSlot; il circuito vale per
                  tutte e tre le sezioni. -->
-            <div id="sectionControls" class="mt-4 md:mt-6 mb-6 md:mb-0 text-left">
+            <div id="sectionControls" class="mt-4 text-left">
                 <div class="flex flex-col gap-3 md:gap-4 md:w-80">
                     <div id="modeToggle" class="md:flex">
                         <div class="flex md:w-full md:h-10 rounded-lg border border-gray-700 overflow-hidden text-sm md:bg-[#1C1C1E]" role="group" aria-label="Modalità del sito">
@@ -636,7 +624,8 @@
                         <select id="circuitSelect" class="w-full bg-[#1C1C1E] text-white text-base md:text-sm md:font-medium border border-gray-700 rounded-lg p-3 md:py-0 md:px-3 md:h-10 cursor-pointer focus:outline-none focus:border-[#E10600]">
                             <!-- Inseriti automaticamente dallo script -->
                         </select>
-                        <div id="gpPickerSlot"></div>
+                        <!-- Nelle Statistiche: i GP, divisi per anno (syncGpMenu). -->
+                        <select id="gpMenu" aria-label="Scegli il GP" onchange="selectStatsGp(this.value)" hidden></select>
                     </div>
                 </div>
             </div>
@@ -759,21 +748,15 @@
          della gara a destra, da cui scegliere i piloti. Sotto i 1024px (dal
          2026-12-30 anche su iPad in verticale) la classifica sta sotto il
          grafico: di lato era così stretta che i cognomi venivano tagliati. -->
-    <div id="paceView" class="mt-4 md:mt-6">
+    <div id="paceView">
         <div id="paceGrid" class="lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-4 lg:items-start">
             <div id="paceCard" class="bg-[#1C1C1E] px-2 py-3 md:p-4 rounded-xl border border-gray-800 mb-6 lg:mb-0">
-                <div id="paceMenus" class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
-                    <!-- Computer: i tasti degli anni; circuito in testata. -->
-                    <div id="paceYearsBox">
-                        <div class="text-[11px] text-gray-500" aria-hidden="true">Anno</div>
-                        <div id="paceYears" class="segmented flex mt-0.5" role="group" aria-label="Anno"></div>
+                <!-- Anno e piloti; il circuito è quello della testata. -->
+                <div id="paceMenus" class="grid grid-cols-2 md:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-2 md:gap-x-2.5 mb-3">
+                    <div class="col-span-2 md:col-span-1">
+                        <div class="hidden md:block text-[11px] text-gray-500" aria-hidden="true">Anno</div>
+                        <div id="paceYears" class="segmented flex md:mt-0.5" role="group" aria-label="Anno"></div>
                     </div>
-                    <label class="text-[11px] text-gray-500">Anno
-                        <select id="paceYear" onchange="onPaceYearChange()" class="mt-0.5 w-full bg-[#2C2C2E] text-white text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#E10600]"></select>
-                    </label>
-                    <label class="text-[11px] text-gray-500">Circuito
-                        <select id="paceCircuit" onchange="onPaceCircuitChange()" class="mt-0.5 w-full bg-[#2C2C2E] text-white text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#E10600]"></select>
-                    </label>
                     <label class="pace-driver text-[11px] text-gray-500">Pilota A
                         <select id="paceDriverA" onchange="onPaceDriverChange('a', this.value)" class="mt-0.5 w-full bg-[#2C2C2E] text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#E10600]"></select>
                     </label>
@@ -813,7 +796,7 @@
          e stagione in numeri, da stats.json (scripts/build-stats.js,
          ricalcolato dopo ogni aggiornamento dei dati), scaricato solo alla
          prima apertura. -->
-    <div id="statsView" class="mt-4 md:mt-6">
+    <div id="statsView">
         <div id="statsContent" class="flex flex-col md:grid md:grid-cols-2 md:gap-4 md:items-start text-left">
             <p class="text-sm text-gray-500">Caricamento statistiche...</p>
         </div>
@@ -935,7 +918,6 @@
             document.body.classList.toggle('phone-landscape', isPhoneLandscape());
             document.body.classList.toggle('desk', isDesktopLayout());
             placeHeaderControls();
-            placeGpPicker();
         }
         // Tasti Classifica/Calendario/Stagioni/News: su computer in fondo alla
         // riga dei comandi della testata, sul telefono (anche ruotato) sopra
@@ -1668,9 +1650,9 @@
         function buildUrlHash() {
             const p = new URLSearchParams();
             if (siteMode === 'stats') {
-                // Su computer anche il GP, come nelle altre sezioni. Non per
-                // l'ultimo: quell'indirizzo apre sempre il più recente.
-                const gps = statsGps(), gp = isDesktopLayout() && gps.find(g => g.file === statsShown?.file);
+                // Anche il GP, come nelle altre sezioni. Non per l'ultimo:
+                // quell'indirizzo apre sempre il più recente.
+                const gps = statsGps(), gp = gps.find(g => g.file === statsShown?.file);
                 if (!gp || gp === gps[0]) return '#mode=stats';
                 p.set('mode', 'stats');
                 p.set('y', gp.year);
@@ -1810,15 +1792,10 @@
             if (siteMode === 'quali' && chartViewMode === 'line' && select.value === openingCircuit) {
                 try { history.replaceState(null, '', location.pathname + location.search); } catch (err) { /* es. file:// */ }
             }
-            // GP scelto nelle Statistiche sul telefono (su computer è
-            // nell'indirizzo); non se è l'ultimo (il primo del menu), che dopo
-            // può essercene uno più nuovo.
-            const gpMenu = siteMode === 'stats' && !isDesktopLayout() ? document.querySelector('.gp-picker select') : null;
             const view = {
                 at: Date.now(),
                 hash: location.hash,
                 y: window.scrollY,
-                gp: gpMenu && gpMenu.value !== gpMenu.options[0].value ? gpMenu.value : null,
                 results: openResultPanels(),
                 testView,
                 panel: SEASON_PANELS.find(id => !document.getElementById(id).classList.contains('hidden')),
@@ -1836,8 +1813,7 @@
                 return view && view.hash === location.hash && Date.now() - view.at < 60000 ? view : null;
             } catch (e) { return null; }
         }
-        async function restoreView({ y, gp, results, testView = 'times', panel, panelY }) {
-            if (gp) await selectStatsGp(gp);
+        async function restoreView({ y, results, testView = 'times', panel, panelY }) {
             showResultPanels(results);
             showTestView(testView);
             // L'altezza della pagina si assesta in qualche istante (grafici,
@@ -2981,9 +2957,9 @@
             const uniqueCircuits = [...new Set(poleData.map(d => d.circuit))].sort();
             populateCircuitSelectors(uniqueCircuits);
 
-            // Su computer il menu è uno solo per tutte le sezioni. Nelle
-            // Statistiche ha sopra quello dei GP (selectStatsGp) e serve solo
-            // se l'elenco dei GP non è arrivato.
+            // Il menu è uno solo per tutte le sezioni. Nelle Statistiche ha
+            // sopra quello dei GP (selectStatsGp) e serve solo se l'elenco dei
+            // GP non è arrivato.
             select.addEventListener('change', async () => {
                 if (siteMode !== 'stats' && statsShown) statsShown.circuit = null; // le Statistiche ripartono dal suo ultimo GP
                 if (siteMode === 'quali') return updateApp(select.value);
@@ -3044,8 +3020,8 @@
                 const state = parseUrlState();
                 if (state.site === 'pace') { setSiteMode('pace', { state: { year: state.year, circuit: state.circuit, a: state.a, b: state.b } }); return; }
                 if (state.site === 'stats') {
-                    // "Indietro" (es. dopo "Passo gara →" di un GP): com'erano.
-                    if (history.state?.stats && statsView) setSiteMode('stats', { state: isDesktopLayout() ? state : null });
+                    // "Indietro" (es. dopo una notifica della campanella): com'erano.
+                    if (history.state?.stats && statsView) setSiteMode('stats', { state });
                     else reopenStats(state);
                     return;
                 }
@@ -3150,12 +3126,7 @@
                 if (layoutKey !== lastLayoutKey) {
                     lastLayoutKey = layoutKey;
                     if (chartViewMode === 'telemetry') renderChart();
-                    if (siteMode === 'pace' && paceYears().length) {
-                        // Anche i menu: su computer il circuito è in testata.
-                        if (currentPaceRace()) { fillPaceSelectors(); renderPaceCharts(currentPaceRace()); }
-                        else openPaceView(null);
-                    }
-                    if (siteMode === 'stats') syncStatsCircuit();
+                    if (siteMode === 'pace' && currentPaceRace()) renderPaceCharts(currentPaceRace());
                 }
             });
         });
@@ -5015,22 +4986,24 @@ void main() {
         })();
 
         // Parti della pagina che cambiano da una sezione all'altra: quelle che
-        // prima non si vedevano sfumano in entrata invece di comparire di colpo.
+        // prima non si vedevano, o che cambiano posto (sul telefono la scelta
+        // del circuito), sfumano in entrata invece di comparire di colpo.
         const MODE_VIEW_IDS = ['mainGrid', 'qualiSelector', 'seasonButtons', 'featuredRaceWidget', 'paceView', 'statsView'];
 
         async function setSiteMode(mode, { state = null } = {}) {
             const previousMode = siteMode;
-            const visibleViews = () => MODE_VIEW_IDS.map(id => document.getElementById(id)).filter(el => el.getClientRects().length);
-            const before = visibleViews();
+            const views = () => new Map(MODE_VIEW_IDS.map(id => document.getElementById(id)).filter(el => el.getClientRects().length)
+                .map(el => [el, Math.round(el.getBoundingClientRect().top + window.scrollY)]));
+            const before = views();
             siteMode = ['pace', 'stats'].includes(mode) ? mode : 'quali';
             document.body.classList.toggle('pace-mode', siteMode === 'pace');
             document.body.classList.toggle('stats-mode', siteMode === 'stats');
-            placeGpPicker();
+            syncGpMenu();
             if (siteMode !== previousMode) {
                 // La sezione si apre dall'inizio: prima restava il punto in cui
                 // si era scorsa quella di prima.
                 window.scrollTo(0, 0);
-                fadeIn(...visibleViews().filter(el => !before.includes(el)));
+                fadeIn(...[...views()].filter(([el, y]) => before.get(el) !== y).map(([el]) => el));
             }
             applyTelemetryWide();
             updateModeToggle();
@@ -5048,7 +5021,7 @@ void main() {
                 await openPaceView(state);
             } else {
                 applyChartHeight();
-                // Circuito cambiato intanto in un'altra sezione (computer).
+                // Circuito cambiato intanto in un'altra sezione.
                 markPaceCircuits();
                 if (currentFiltered.length && currentFiltered[0].circuit !== select.value) updateApp(select.value);
             }
@@ -5085,12 +5058,12 @@ void main() {
         const statsGps = () => [statsData, ...(statsData?.pastSeasons || [])]
             .flatMap(s => (s?.gps || []).slice().reverse().map(g => ({ ...g, year: s.year })));
         const gpName = gp => gp.name || gp.circuit;
-        // In background dopo la comparsa della pagina e, su computer, cambiando
-        // circuito: la scheda Statistiche si apre senza attese.
+        // In background dopo la comparsa della pagina e cambiando circuito: la
+        // scheda Statistiche si apre senza attese.
         function prefetchStats() {
             (statsData ? Promise.resolve() : fetchStatsData()).then(() => {
                 const gps = statsGps();
-                const gp = (isDesktopLayout() && gps.find(g => g.circuit === select.value)) || gps[0];
+                const gp = gps.find(g => g.circuit === select.value) || gps[0];
                 return gp && Promise.all([statsYearData(gp.year), statsGpData(gp)]);
             }).catch(() => {});
         }
@@ -5110,30 +5083,29 @@ void main() {
             if (state.focus === 'stagione') focusSeasonStory();
         }
 
-        // Su computer il circuito è lo stesso delle altre sezioni (dal
-        // 2026-12-30): si apre l'ultimo GP corso lì, l'anno si cambia dal menu.
-        // Sul telefono, dove in questa sezione il circuito non c'è, l'ultimo GP
-        // disputato. state = da un indirizzo: il suo GP o, senza, l'ultimo.
+        // Il circuito è lo stesso delle altre sezioni (dal 2026-12-30): si apre
+        // l'ultimo GP corso lì, l'anno si cambia dal menu. state = da un
+        // indirizzo: il suo GP o, senza, l'ultimo disputato.
         async function openStatsView(state = null) {
             const box = document.getElementById('statsContent');
             if (!statsData) {
                 try {
                     await fetchStatsData();
                 } catch (err) {
-                    document.getElementById('gpPickerSlot').replaceChildren();
-                    placeGpPicker();
+                    syncGpMenu();
                     box.innerHTML = '<p class="text-sm text-gray-500">Statistiche non disponibili al momento.</p>';
                     return;
                 }
             }
-            const gps = statsGps(), circuit = state ? state.circuit : isDesktopLayout() ? select.value : null;
+            const gps = statsGps(), circuit = state ? state.circuit : select.value;
             const drawn = statsView && statsShown && document.getElementById('statsGpCard');
             const here = gps.filter(g => (state ? gpName(g) : g.circuit) === circuit);
             const gp = here.find(g => g.year === Number(state?.year)) || here[0] || (state || !circuit ? gps[0] : null);
             // Già aperte prima: si ritrovano com'erano, sul GP scelto nel menu
-            // (dal 2026-12-30; prima ripartivano dall'ultimo a ogni ritorno).
-            // Su computer solo se intanto il circuito non è cambiato.
-            if (drawn && (state ? gp?.file === statsShown.file : !circuit || circuit === statsShown.circuit)) {
+            // (dal 2026-12-30; prima ripartivano dall'ultimo a ogni ritorno), se
+            // intanto il circuito non è cambiato.
+            if (drawn && (state ? gp?.file === statsShown.file : circuit === statsShown.circuit)) {
+                if (gp) statsShown.circuit = gp.circuit; // "indietro" dopo un altro circuito scelto altrove
                 document.querySelector('#statsGpCard [data-gp-error]')?.remove();
                 syncStatsCircuit();
                 return;
@@ -5147,9 +5119,10 @@ void main() {
             }
         }
 
-        // Il circuito in testata (computer) segue il GP.
+        // Il circuito in testata segue il GP; non se intanto si è passati a
+        // un'altra sezione (rete lenta), che può averne già uno suo.
         function syncStatsCircuit(gp = statsShown) {
-            if (isDesktopLayout() && [...select.options].some(o => o.value === gp?.circuit)) select.value = gp.circuit;
+            if (siteMode === 'stats' && [...select.options].some(o => o.value === gp?.circuit)) select.value = gp.circuit;
         }
 
         // Link della notifica di fine stagione (#mode=stats&s=stagione): su
@@ -5191,77 +5164,45 @@ void main() {
         const statsCard = (title, body, head = statsTitle(title)) => `<div class="bg-[#1C1C1E] p-4 rounded-xl border border-gray-800 mb-4">
                 <div class="mb-3">${head}</div>${body}</div>`;
 
-        // Nome del GP, sotto stagione e round, e insieme menu per cambiarlo (dal
-        // 2026-12-26, prima un menu "Scegli un circuito" accanto al titolo): sul
-        // telefono fa da titolo della scheda, su computer il solo menu sta nella
-        // testata (placeGpPicker). Nel menu i GP della stagione in corso
+        // Menu dei GP (#gpMenu), nella testata sopra quello del circuito, che
+        // nelle Statistiche resta solo da vedere: i GP della stagione in corso
         // e, divisi per anno, quelli delle stagioni passate (pastSeasons), dal
-        // più recente. Con un solo GP resta il riquadro, senza menu.
-        function statsGpPickerHtml(title, subtitle, file) {
-            const seasons = [{ year: statsData.year, gps: statsData.gps || [] }, ...(statsData.pastSeasons || [])]
-                .filter(season => season.gps.length);
-            const options = season => season.gps.slice().reverse()
-                .map(g => `<option value="${escapeHtml(g.file)}"${g.file === file ? ' selected' : ''}>R${g.round} - ${escapeHtml(gpName(g))}</option>`).join('');
-            const hasMenu = seasons.reduce((n, season) => n + season.gps.length, 0) > (file ? 1 : 0);
-            return `<div class="gp-picker">
-                <div class="min-w-0">${statsTitle(title)}<div class="text-xs text-gray-400">${subtitle}</div></div>
-                ${hasMenu ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg>
-                <select aria-label="Scegli il GP" data-file="${escapeHtml(file || '')}" onchange="selectStatsGp(this.value)">
-                    ${file ? '' : '<option value="" selected disabled hidden>Scegli il GP</option>'}
-                    ${seasons.length > 1 ? seasons.map(season => `<optgroup label="${season.year}">${options(season)}</optgroup>`).join('') : options(seasons[0])}
-                </select>` : ''}
-            </div>`;
+        // più recente. Il select resta sempre lo stesso elemento: rifarlo toglie
+        // il cursore a chi usa la tastiera. Senza stats.json si usa quello del
+        // circuito.
+        const gpMenu = document.getElementById('gpMenu');
+        let gpMenuData = null; // lo stats.json dell'elenco già nel menu
+        function syncGpMenu() {
+            if (gpMenuData !== statsData) {
+                gpMenuData = statsData;
+                gpMenu.innerHTML = [statsData, ...(statsData?.pastSeasons || [])].filter(season => season?.gps?.length)
+                    .map(season => `<optgroup label="${season.year}">${season.gps.slice().reverse()
+                        .map(g => `<option value="${escapeHtml(g.file)}">R${g.round} - ${escapeHtml(gpName(g))}</option>`).join('')}</optgroup>`).join('');
+            }
+            gpMenu.hidden = !gpMenu.options.length;
+            gpMenu.value = statsShown?.file || '';
+            select.inert = siteMode === 'stats' && !gpMenu.hidden;
         }
 
-        // Il menu del GP al suo posto: su computer nella testata, sopra quello
-        // del circuito, che allora resta solo da vedere (dal 2026-12-30); sul
-        // telefono in cima alla scheda. Chiamata quando la scheda si ridisegna,
-        // si cambia sezione o cambia il layout.
-        function placeGpPicker() {
-            const slot = document.getElementById('gpPickerSlot');
-            const inCard = document.querySelector('#statsGpCard .gp-picker');
-            const inHead = slot.firstElementChild;
-            const list = picker => [...picker.querySelectorAll('option')].map(o => o.value).join();
-            if (!isDesktopLayout()) { if (!inCard && inHead) document.getElementById('statsGpTitle').after(inHead); }
-            else if (inCard && inHead && list(inCard) === list(inHead)) { refreshGpPicker(inHead, inCard); inCard.remove(); }
-            else if (inCard) slot.replaceChildren(inCard);
-            document.getElementById('circuitSelect').inert = document.body.matches('.desk.stats-mode') && !!slot.querySelector('select');
-        }
-        // Un altro GP nel menu già in pagina. Il select resta lo stesso
-        // elemento: rifarlo toglie il cursore a chi usa la tastiera, e
-        // ridarglielo con focus() su iPhone riapre l'elenco.
-        function refreshGpPicker(picker, fresh) {
-            picker.firstElementChild.replaceWith(fresh.firstElementChild);
-            const menu = picker.querySelector('select');
-            if (menu) menu.value = menu.dataset.file = fresh.querySelector('select').dataset.file;
-        }
         // "6 dicembre 2026", "1° novembre 2026"
         const longDate = date => { const [y, m, d] = date.split('-').map(Number); return `${d === 1 ? '1°' : d} ${ITALIAN_MONTHS[m - 1].toLowerCase()} ${y}`; };
-        // Intestazione della scheda del GP: titolo, round e data si vedono solo
-        // su computer.
-        const statsGpHead = (picker, gp) => `<div id="statsGpTitle">${statsTitle('Il racconto del GP')}${gp ? `<div class="text-xs text-gray-400">Round ${gp.round} · ${longDate(gp.date)}</div>` : ''}</div>${picker}`;
 
         // Scheda di un GP: il racconto scritto da Claude (se c'è: per le
-        // stagioni prima del 2026 no), un fatto per riga, poi i link alle viste
-        // del GP. Senza GP, text al suo posto.
-        function statsGpCardHtml(data, gp, file, text) {
-            if (!gp) return statsCard('', `<p class="text-sm text-gray-500">${text}</p>`,
-                statsGpHead(statsGpPickerHtml(`GP ${data.year}`, data.gps?.length ? 'Scegli un GP' : 'Stagione non ancora iniziata')));
+        // stagioni prima del 2026 no) e un fatto per riga. Senza GP, text al
+        // suo posto.
+        function statsGpCardHtml(gp, text) {
+            const title = 'Il racconto del GP';
+            if (!gp) return statsCard(title, `<p class="text-sm text-gray-500">${text}</p>`);
             // **grassetto** nei fatti, come nelle Novità.
             const facts = gp.facts.map(f => `<li class="flex gap-2"><span class="shrink-0">${f.icon}</span><span>${changelogItemHtml(f.text)}</span></li>`).join('');
-            const qualiLink = '#' + new URLSearchParams({ c: gp.circuit }).toString().replace(/\+/g, '%20');
-            const paceLink = '#' + new URLSearchParams({ mode: 'pace', y: String(data.year), c: gp.circuit }).toString().replace(/\+/g, '%20');
-            return statsCard('',
+            return statsCard(title,
                     `${gp.story?.text ? `<p class="text-sm text-gray-200 leading-relaxed">${escapeHtml(gp.story.text)}</p>
                     <p class="text-[11px] text-gray-500 mt-1.5 mb-4 pb-4 border-b border-gray-800">Racconto scritto con l'IA dai dati del sito.</p>` : ''}
-                    <ul class="space-y-2 text-sm text-gray-200">${facts}</ul>
-                    <div class="flex gap-4 mt-4 text-xs">
-                        <a href="${qualiLink}" class="text-gray-400 hover:text-white underline">Qualifiche →</a>
-                        ${data.year >= 2023 /* dati OpenF1 */ ? `<a href="${paceLink}" class="text-gray-400 hover:text-white underline">Passo gara →</a>` : ''}
-                    </div>`, statsGpHead(statsGpPickerHtml(escapeHtml(gpName(gp)), `Stagione ${data.year} · Round ${gp.round}`, file), gp));
+                    <ul class="space-y-2 text-sm text-gray-200">${facts}</ul>`,
+                    `${statsTitle(title)}<div class="text-xs text-gray-400">Round ${gp.round} · ${longDate(gp.date)}</div>`);
         }
 
-        // GP scelto nel menu: su computer il nome in testata cambia subito.
+        // GP scelto nel menu: il nome in testata cambia subito.
         async function selectStatsGp(file) {
             const gp = statsGps().find(g => g.file === file);
             if (!gp) return;
@@ -5271,16 +5212,15 @@ void main() {
                 syncUrlState();
             } catch (err) {
                 // I menu tornano sul GP ancora mostrato.
-                const menu = document.querySelector('.gp-picker select');
-                if (menu) menu.value = menu.dataset.file;
+                syncGpMenu();
                 syncStatsCircuit();
                 if (!document.querySelector('#statsGpCard [data-gp-error]')) document.querySelector('#statsGpCard ul')?.insertAdjacentHTML('beforebegin', '<p data-gp-error class="text-sm text-gray-500 mb-3">GP non disponibile al momento.</p>');
             }
         }
 
         // Un GP dell'archivio (statsGps) con la sua stagione in numeri e i suoi
-        // duelli. Senza ref non si è ancora corso: nella stagione (telefono) o,
-        // su computer, sul circuito scelto (nuovo, prima della gara).
+        // duelli. Senza ref sul circuito scelto (nuovo, prima della gara) non si
+        // è ancora corso.
         let statsRequest = 0;
         async function showStatsGp(ref) {
             // Scelte ravvicinate (frecce della tastiera): vale solo l'ultima.
@@ -5314,20 +5254,8 @@ void main() {
             statsShown = { circuit: ref.circuit, file: ref.file };
             syncStatsCircuit();
             if (!sameSeason) { renderStats(data, gp); return; }
-            const fresh = document.createElement('div');
-            fresh.innerHTML = statsGpCardHtml(data, gp, ref.file);
-            const menu = gpCard.querySelector('.gp-picker select')?.parentElement;
-            if (menu && fresh.querySelector('.gp-picker select')) {
-                // Telefono: il menu è nella scheda e resta lo stesso elemento.
-                refreshGpPicker(menu, fresh.querySelector('.gp-picker'));
-                document.getElementById('statsGpTitle').replaceWith(fresh.querySelector('#statsGpTitle'));
-                const card = gpCard.firstElementChild;
-                while (card.children.length > 1) card.lastElementChild.remove();
-                card.append(...[...fresh.firstElementChild.children].slice(1));
-            } else {
-                gpCard.replaceChildren(...fresh.children);
-                placeGpPicker();
-            }
+            gpCard.innerHTML = statsGpCardHtml(gp);
+            syncGpMenu();
             fadeIn(gpCard);
         }
 
@@ -5336,7 +5264,7 @@ void main() {
             const box = document.getElementById('statsContent');
             const card = statsCard;
             const s = data.season;
-            const gpCard = `<div id="statsGpCard">${statsGpCardHtml(data, gp, statsShown?.file, text)}</div>`;
+            const gpCard = `<div id="statsGpCard">${statsGpCardHtml(gp, text)}</div>`;
 
             // Riquadri con i numeri chiave della stagione.
             const tile = (value, label) => `<div class="bg-[#2C2C2E] rounded-lg border border-gray-800 p-2.5">
@@ -5380,7 +5308,7 @@ void main() {
             // il racconto: i tempi della pole rispetto agli anni precedenti,
             // scritti dall'IA una volta sola dopo l'ultima gara. Con la
             // stagione nuova la scheda mostra quella nuova; si rilegge
-            // scegliendo un GP di quell'anno nel menu dei circuiti.
+            // scegliendo un GP di quell'anno nel menu.
             const qualiTimes = s.racesDone >= s.racesTotal && s.qualiTimes?.text ? s.qualiTimes : null;
             const qualiTimesHtml = qualiTimes ? `<div class="${story ? 'mt-4 pt-4 border-t border-gray-800' : ''}">
                     <h3 class="text-lg leading-snug italic font-bold tracking-tight uppercase text-[#E10600] mb-3">Tempi in qualifica rispetto agli anni precedenti</h3>
@@ -5416,7 +5344,7 @@ void main() {
             box.innerHTML = `<div class="contents md:block"><div class="order-1">${gpCard}</div><div class="order-4">${duelsCard}</div></div>
                 <div class="contents md:block">${storyCard ? `<div class="order-2" id="statsSeasonStory">${storyCard}</div>` : ''}<div class="order-3">${seasonCard}</div>
                 <p class="order-5 text-[11px] text-gray-600 -mt-2">Aggiornate ${upToDate(data.updatedAt)}</p></div>`;
-            placeGpPicker();
+            syncGpMenu();
             // Al posto di "Caricamento statistiche..." (o della stagione di
             // prima): sfuma in entrata invece di comparire di colpo.
             fadeIn(box);
@@ -5426,14 +5354,8 @@ void main() {
             const circuit = select.value;
             await loadPaceIndex();
             const yearsWith = paceYears().filter(y => paceIndex.races[y].some(r => r.circuit === circuit)); // dal più recente
-            // Su computer il menu in testata resta sul circuito scelto anche se
-            // non ha dati: lo dice openPaceView.
-            if (!yearsWith.length && isDesktopLayout() && paceYears().length) return { circuit };
-            if (!yearsWith.length) {
-                // Circuito senza dati (OpenF1 parte dal 2023): si apre l'ultima gara.
-                if (circuit && paceYears().length) showToast(`Nessun dato del passo gara per ${circuit} (disponibile dal 2023): ${paceState.year ? 'resta la gara aperta prima' : "mostro l'ultima gara"}`);
-                return null;
-            }
+            // Circuito senza dati (OpenF1 parte dal 2023): lo dice openPaceView.
+            if (!yearsWith.length) return { circuit };
             return {
                 year: yearsWith.includes(paceState.year) ? paceState.year : yearsWith[0],
                 circuit,
@@ -5471,19 +5393,13 @@ void main() {
             return paceRaceLoading[key];
         }
 
-        // Passo gara che la scheda aprirebbe con questo circuito (stessa
-        // scelta di paceStateFromQualiCircuit/openPaceView), scaricato in
-        // background (dal 2026-12-13): aprendo la scheda i dati ci sono già.
+        // Passo gara che la scheda aprirebbe con questo circuito (stessa scelta
+        // di paceStateFromQualiCircuit), scaricato in background (dal
+        // 2026-12-13): aprendo la scheda i dati ci sono già.
         function prefetchPaceFor(circuit) {
             loadPaceIndex().then(() => {
-                const years = paceYears();
-                if (!years.length) return null;
-                const withCircuit = years.filter(y => paceIndex.races[y].some(r => r.circuit === circuit));
-                if (withCircuit.length) return loadPaceRace(withCircuit.includes(paceState.year) ? paceState.year : withCircuit[0], circuit);
-                const year = paceState.year || years[0];
-                const races = paceIndex.races[year] || [];
-                if (!races.length) return null;
-                return loadPaceRace(year, races.some(r => r.circuit === paceState.circuit) ? paceState.circuit : races[races.length - 1].circuit);
+                const years = paceYears().filter(y => paceIndex.races[y].some(r => r.circuit === circuit));
+                return years.length ? loadPaceRace(years.includes(paceState.year) ? paceState.year : years[0], circuit) : null;
             }).catch(() => {});
         }
 
@@ -5495,16 +5411,17 @@ void main() {
         // altrimenti l'ultima gara disputata e i primi due classificati.
         async function openPaceView(state) {
             await loadPaceIndex();
+            if (siteMode !== 'pace') return; // intanto si è passati a un'altra sezione
             const years = paceYears();
             if (!years.length) {
                 showPaceMessage('Passo gara non disponibile: controlla la connessione e riprova.', { menus: false });
                 return;
             }
-            if (isDesktopLayout() && state && [...select.options].some(o => o.value === state.circuit) && !paceCircuits().has(state.circuit)) {
+            if (state && [...select.options].some(o => o.value === state.circuit) && !paceCircuits().has(state.circuit)) {
                 paceState.year ||= years[0];
                 paceState.circuit = state.circuit;
                 paceRequest++; // una gara ancora in arrivo non conta più
-                fillPaceSelectors();
+                syncPaceMenus();
                 showPaceMessage(`Nessun passo gara per ${state.circuit}: i dati partono dal 2023 e da allora qui non si è corso.`, { retry: false, menus: false });
                 return;
             }
@@ -5515,18 +5432,13 @@ void main() {
             paceState.year = year;
             paceState.circuit = circuit;
             if (state) { paceState.a = state.a || null; paceState.b = state.b === '-' ? '' : (state.b || null); }
-            fillPaceSelectors();
+            syncPaceMenus();
             await showPaceRace();
         }
 
-        function fillPaceSelectors() {
-            const yearSel = document.getElementById('paceYear');
-            yearSel.innerHTML = paceYears().map(y => `<option value="${y}">${y}</option>`).join('');
-            yearSel.value = paceState.year;
-            const circSel = document.getElementById('paceCircuit');
-            circSel.innerHTML = paceIndex.races[paceState.year].map(r => `<option value="${escapeHtml(r.circuit)}">${escapeHtml(r.circuit)}</option>`).join('');
-            circSel.value = paceState.circuit;
-            if (isDesktopLayout()) select.value = paceState.circuit;
+        // Circuito in testata e tasti degli anni secondo la gara scelta.
+        function syncPaceMenus() {
+            select.value = paceState.circuit;
             markPaceCircuits();
             renderPaceYears();
         }
@@ -5534,14 +5446,14 @@ void main() {
         // Circuiti con almeno una gara nei dati del passo gara.
         const paceCircuits = () => new Set(paceYears().flatMap(y => paceIndex.races[y].map(r => r.circuit)));
 
-        // Menu del circuito in testata (computer): in Passo gara i circuiti
-        // senza dati non si possono scegliere.
+        // Menu del circuito in testata: in Passo gara i circuiti senza dati non
+        // si possono scegliere.
         function markPaceCircuits() {
-            const circuits = siteMode === 'pace' && isDesktopLayout() ? paceCircuits() : null;
+            const circuits = siteMode === 'pace' ? paceCircuits() : null;
             for (const option of select.options) option.disabled = !!circuits && !circuits.has(option.value);
         }
 
-        // Anno della gara, un tasto per ogni stagione con dati (computer, dal
+        // Anno della gara, un tasto per ogni stagione con dati (dal
         // 2026-12-30): dalla più vecchia, come nelle Qualifiche. Spenti gli anni
         // in cui su questo circuito non si è corso.
         function renderPaceYears() {
@@ -5559,21 +5471,7 @@ void main() {
         async function selectPaceYear(year) {
             if (year === paceState.year) return;
             paceState.year = year;
-            fillPaceSelectors();
-            await showPaceRace();
-        }
-
-        async function onPaceYearChange() {
-            paceState.year = document.getElementById('paceYear').value;
-            const races = paceIndex.races[paceState.year];
-            // Stesso circuito nel nuovo anno se c'è, altrimenti l'ultima gara.
-            if (!races.some(r => r.circuit === paceState.circuit)) paceState.circuit = races[races.length - 1].circuit;
-            fillPaceSelectors();
-            await showPaceRace();
-        }
-
-        async function onPaceCircuitChange() {
-            paceState.circuit = document.getElementById('paceCircuit').value;
+            syncPaceMenus();
             await showPaceRace();
         }
 
@@ -5594,7 +5492,7 @@ void main() {
         }
 
         // Messaggio al posto della gara (classe pace-empty, vedi lo stile):
-        // retry = tasto "Riprova", menus = menu di anno e circuito visibili.
+        // retry = tasto "Riprova", menus = tasti degli anni visibili.
         let paceShown = false; // c'è una gara disegnata
         function showPaceMessage(text, { retry = true, menus = true } = {}) {
             if (paceChart) { paceChart.destroy(); paceChart = null; }
@@ -6269,7 +6167,7 @@ void main() {
             // i dati di solito ci sono già.
             ensureCircuitTelemetry(circuitName).catch(() => {});
             prefetchPaceFor(circuitName);
-            if (statsData && isDesktopLayout()) prefetchStats();
+            if (statsData) prefetchStats();
 
             // Cambiando circuito si torna alla stagione di default di quel
             // circuito (2026 o, se non ancora corso, l'ultima con dati): la
