@@ -51,13 +51,13 @@ jobs:
       stato: ${{ steps.piano.outputs.stato }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           # L'ultima versione, con i dati appena salvati dal giro precedente.
           ref: ${{ github.ref_name }}
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
 

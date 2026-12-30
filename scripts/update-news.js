@@ -15,10 +15,19 @@ const FEED_URL = 'https://www.formulapassion.it/f1/feed';
 const NEWS_JSON_PATH = path.join(__dirname, '..', 'news.json');
 const ITEM_COUNT = 5;
 
-async function fetchText(url) {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status} per ${url}`);
-    return res.text();
+// Con un limite di tempo e un secondo tentativo (dal 2026-12-30): senza, un sito
+// che accetta la richiesta e non risponde teneva fermo lo script.
+async function fetchText(url, attempts = 2) {
+    try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status} per ${url}`);
+        return await res.text();
+    } catch (err) {
+        if (attempts <= 1) throw err;
+        console.warn(`   ⏳ ${err.message}, riprovo tra 5s...`);
+        await new Promise(r => setTimeout(r, 5000));
+        return fetchText(url, attempts - 1);
+    }
 }
 
 // Decodifica le entity HTML/numeriche più comuni nei feed RSS (es. &#8220;

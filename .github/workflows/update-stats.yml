@@ -40,7 +40,7 @@ jobs:
     timeout-minutes: 30   # di solito pochi minuti; senza, un blocco durerebbe fino a 6 ore
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           # L'ultima versione di main, con i dati appena aggiornati.
           ref: main
@@ -57,14 +57,14 @@ jobs:
 
       - name: Calcolo già completo con questi dati?
         id: settled
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: /tmp/stats-settled
           key: ${{ steps.inputs.outputs.key }}
           lookup-only: true
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -124,7 +124,7 @@ jobs:
       - name: Salva il calcolo completo nella cache
         if: steps.marker.outputs.save == 'true'
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: /tmp/stats-settled
           key: ${{ steps.inputs.outputs.key }}

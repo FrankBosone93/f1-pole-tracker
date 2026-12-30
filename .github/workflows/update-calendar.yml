@@ -54,14 +54,14 @@ jobs:
     timeout-minutes: 30   # di solito pochi minuti; senza, un blocco durerebbe fino a 6 ore
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           # L'ultima versione di main, non il commit di quando il run è stato
           # messo in coda (dopo un altro run avrebbe file già superati).
           ref: main
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
 
@@ -75,7 +75,14 @@ jobs:
         continue-on-error: true
         run: node scripts/update-calendar.js
 
+      # continue-on-error e id sui salvataggi (dal 2026-12-30): se uno non riesce
+      # i passaggi dopo si fanno lo stesso, e il run fallisce solo in fondo. Prima
+      # un push respinto qui saltava pole, classifica e passo gara. push_or_yield:
+      # stessi file appena salvati da un'altra automazione = non è un errore, ciò
+      # che manca si riprende al run dopo (vedi lib/push-with-retry.sh).
       - name: Commit e push se calendar.json o lo stato sono cambiati
+        id: save_calendar
+        continue-on-error: true
         run: |
           # git status e non git diff: auto-circuits.json (circuiti nuovi riconosciuti
           # in automatico) la prima volta è un file nuovo, che git diff non vede.
@@ -87,7 +94,7 @@ jobs:
             git add calendar.json status/calendar.json $(ls auto-circuits.json 2>/dev/null)
             git commit -m "📅 Aggiornamento automatico calendario"
             source scripts/lib/push-with-retry.sh
-            push_with_retry
+            push_or_yield
           fi
 
       # Pole e telemetria subito dopo i risultati della qualifica, senza
@@ -119,7 +126,9 @@ jobs:
         run: node scripts/build-telemetry.js
 
       - name: Commit e push di pole e telemetria se cambiate
+        id: save_poles
         if: steps.poles.conclusion != 'skipped' || steps.telemetry.conclusion != 'skipped'
+        continue-on-error: true
         run: |
           if [ -z "$(git status --porcelain -- data.json status/poles.json telemetry.json status/telemetry.json tracks telemetry)" ]; then
             echo "Nessuna modifica, niente da committare."
@@ -129,7 +138,7 @@ jobs:
             git add data.json status/poles.json telemetry.json status/telemetry.json tracks telemetry
             git commit -m "🏎️ Aggiornamento automatico pole position e telemetria (dopo i risultati della qualifica)"
             source scripts/lib/push-with-retry.sh
-            push_with_retry
+            push_or_yield
           fi
 
       # Avviso sotto la pole appena la griglia di partenza (con le penalità,
@@ -149,7 +158,9 @@ jobs:
         run: node scripts/check-pole-penalty.js
 
       - name: Commit e push dell'avviso della pole se cambiato
+        id: save_grid
         if: steps.grid_penalty.conclusion != 'skipped'
+        continue-on-error: true
         run: |
           if [ -z "$(git status --porcelain -- data.json status/penalty.json)" ]; then
             echo "Nessuna modifica, niente da committare."
@@ -159,7 +170,7 @@ jobs:
             git add data.json status/penalty.json
             git commit -m "🚩 Aggiornamento automatico avviso penalità pole (dalla griglia di partenza)"
             source scripts/lib/push-with-retry.sh
-            push_with_retry
+            push_or_yield
           fi
 
       # Classifica, penalità della pole e passo gara subito dopo i risultati
@@ -194,11 +205,10 @@ jobs:
         continue-on-error: true
         run: node scripts/build-race-pace.js
 
-      # Se nello stesso momento un'altra automazione (i loro orari fissi) ha
-      # già salvato gli stessi file, il push viene respinto: non è un errore,
-      # si scarta il commit locale e ciò che manca si riprende al run dopo.
       - name: Commit e push dei dati della gara se cambiati
+        id: save_race
         if: steps.race_standings.conclusion != 'skipped' || steps.race_penalty.conclusion != 'skipped' || steps.race_pace.conclusion != 'skipped'
+        continue-on-error: true
         run: |
           if [ -z "$(git status --porcelain -- standings.json status/standings.json data.json status/penalty.json pace status/pace.json)" ]; then
             echo "Nessuna modifica, niente da committare."
@@ -208,13 +218,9 @@ jobs:
             git add standings.json status/standings.json data.json status/penalty.json pace status/pace.json
             git commit -m "🏁 Aggiornamento automatico classifica, penalità e passo gara (dopo i risultati della gara)"
             source scripts/lib/push-with-retry.sh
-            if ! push_with_retry; then
-              echo "::warning::Dati della gara non salvati in questo run (probabile aggiornamento contemporaneo di un'altra automazione): ciò che manca si riprende al prossimo."
-              git fetch origin main
-              git reset --hard origin/main
-            fi
+            push_or_yield
           fi
 
-      - name: Fallisci il run se uno script è fallito
-        if: steps.run.outcome != 'success' || steps.poles.outcome == 'failure' || steps.telemetry.outcome == 'failure' || steps.grid_penalty.outcome == 'failure' || steps.race_standings.outcome == 'failure' || steps.race_penalty.outcome == 'failure' || steps.race_pace.outcome == 'failure'
+      - name: Fallisci il run se uno script o un salvataggio è fallito
+        if: steps.run.outcome != 'success' || steps.poles.outcome == 'failure' || steps.telemetry.outcome == 'failure' || steps.grid_penalty.outcome == 'failure' || steps.race_standings.outcome == 'failure' || steps.race_penalty.outcome == 'failure' || steps.race_pace.outcome == 'failure' || steps.save_calendar.outcome == 'failure' || steps.save_poles.outcome == 'failure' || steps.save_grid.outcome == 'failure' || steps.save_race.outcome == 'failure'
         run: exit 1

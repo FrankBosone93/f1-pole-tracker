@@ -30,7 +30,7 @@
 const fs = require('fs');
 const path = require('path');
 const { writeStatus } = require('./lib/status');
-const { openf1Json, openf1Sessions, CIRCUIT_MAP, circuitSlug } = require('./lib/openf1');
+const { openf1Json, isOpenF1Closed, openf1Sessions, CIRCUIT_MAP, circuitSlug } = require('./lib/openf1');
 const { HttpError } = require('./lib/http');
 const { knownDriverNames, siteDriverName } = require('./lib/driver-names');
 const { matchTeam } = require('./lib/f1-mapping');
@@ -373,6 +373,7 @@ async function main() {
                 changed = true;
                 console.log(`  ✅ ${circuit}: ${race.drivers.length} piloti, ${race.totalLaps} giri, ${race.periods.length} periodi SC/VSC`);
             } catch (err) {
+                if (isOpenF1Closed(err)) throw err; // vale anche per le altre gare
                 // Subito dopo la gara OpenF1 può non avere ancora i dati
                 // (la finestra "live" è riservata al piano a pagamento): entro
                 // 72 ore non è un errore, la gara verrà ripresa al run successivo.
@@ -397,6 +398,8 @@ if (require.main === module) {
     main()
         .then(() => writeStatus('pace', true))
         .catch(err => {
+            // Sessione F1 dal vivo: come in build-telemetry.js, non è un guasto.
+            if (isOpenF1Closed(err)) return console.log('⏸️  OpenF1 chiusa (sessione dal vivo): si riprova al prossimo giro.');
             console.error('❌ Errore durante la costruzione del passo gara:', err.message);
             writeStatus('pace', false, err.message);
             process.exit(1);

@@ -7,7 +7,7 @@
       "circuit": "Melbourne (Australia)",
       "raceName": "Louis Vuitton Australian Grand Prix 2025",
       "date": "2025-03-16",
-      "weekendStart": "2025-03-15",
+      "weekendStart": "2025-03-14",
       "winner": {
         "driver": "Lando Norris",
         "team": "McLaren"
@@ -342,7 +342,7 @@
       "circuit": "Shanghai (Cina)",
       "raceName": "Heineken Chinese Grand Prix 2025",
       "date": "2025-03-23",
-      "weekendStart": "2025-03-22",
+      "weekendStart": "2025-03-21",
       "winner": {
         "driver": "Oscar Piastri",
         "team": "McLaren"
@@ -990,7 +990,7 @@
       "circuit": "Suzuka",
       "raceName": "Lenovo Japanese Grand Prix 2025",
       "date": "2025-04-06",
-      "weekendStart": "2025-04-05",
+      "weekendStart": "2025-04-04",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -1328,7 +1328,7 @@
       "circuit": "Bahrain (Sakhir)",
       "raceName": "Bahrain Grand Prix 2025",
       "date": "2025-04-13",
-      "weekendStart": "2025-04-12",
+      "weekendStart": "2025-04-11",
       "winner": {
         "driver": "Oscar Piastri",
         "team": "McLaren"
@@ -1667,7 +1667,7 @@
       "circuit": "Jeddah (Arabia Saudita)",
       "raceName": "STC Saudi Arabian Grand Prix 2025",
       "date": "2025-04-20",
-      "weekendStart": "2025-04-19",
+      "weekendStart": "2025-04-18",
       "winner": {
         "driver": "Oscar Piastri",
         "team": "McLaren"
@@ -2004,7 +2004,7 @@
       "circuit": "Miami",
       "raceName": "CRYPTO.COM Miami Grand Prix 2025",
       "date": "2025-05-04",
-      "weekendStart": "2025-05-03",
+      "weekendStart": "2025-05-02",
       "winner": {
         "driver": "Oscar Piastri",
         "team": "McLaren"
@@ -2652,7 +2652,7 @@
       "circuit": "Imola",
       "raceName": "AWS Gran Premio del Made in Italy e Dell Emilia-Romagna 2025",
       "date": "2025-05-18",
-      "weekendStart": "2025-05-17",
+      "weekendStart": "2025-05-16",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -2989,7 +2989,7 @@
       "circuit": "Monaco",
       "raceName": "Grand Prix de Monaco 2025",
       "date": "2025-05-25",
-      "weekendStart": "2025-05-24",
+      "weekendStart": "2025-05-23",
       "winner": {
         "driver": "Lando Norris",
         "team": "McLaren"
@@ -3328,7 +3328,7 @@
       "circuit": "Barcellona",
       "raceName": "Aramco Gran Premio de España 2025",
       "date": "2025-06-01",
-      "weekendStart": "2025-05-31",
+      "weekendStart": "2025-05-30",
       "winner": {
         "driver": "Oscar Piastri",
         "team": "McLaren"
@@ -3657,7 +3657,7 @@
       "circuit": "Montreal (Canada)",
       "raceName": "Pirelli Grand Prix Du Canada 2025",
       "date": "2025-06-15",
-      "weekendStart": "2025-06-14",
+      "weekendStart": "2025-06-13",
       "winner": {
         "driver": "George Russell",
         "team": "Mercedes"
@@ -3996,7 +3996,7 @@
       "circuit": "Red Bull Ring",
       "raceName": "MSC Cruises Austrian Grand Prix 2025",
       "date": "2025-06-29",
-      "weekendStart": "2025-06-28",
+      "weekendStart": "2025-06-27",
       "winner": {
         "driver": "Lando Norris",
         "team": "McLaren"
@@ -4332,7 +4332,7 @@
       "circuit": "Silverstone",
       "raceName": "Qatar Airways British Grand Prix 2025",
       "date": "2025-07-06",
-      "weekendStart": "2025-07-05",
+      "weekendStart": "2025-07-04",
       "winner": {
         "driver": "Lando Norris",
         "team": "McLaren"
@@ -4670,7 +4670,7 @@
       "circuit": "Spa-Francorchamps",
       "raceName": "Belgian Grand Prix 2025",
       "date": "2025-07-27",
-      "weekendStart": "2025-07-26",
+      "weekendStart": "2025-07-25",
       "winner": {
         "driver": "Oscar Piastri",
         "team": "McLaren"
@@ -5322,7 +5322,7 @@
       "circuit": "Hungaroring",
       "raceName": "Lenovo Hungarian Grand Prix 2025",
       "date": "2025-08-03",
-      "weekendStart": "2025-08-02",
+      "weekendStart": "2025-08-01",
       "winner": {
         "driver": "Lando Norris",
         "team": "McLaren"
@@ -5659,7 +5659,7 @@
       "circuit": "Zandvoort",
       "raceName": "Heineken Dutch Grand Prix 2025",
       "date": "2025-08-31",
-      "weekendStart": "2025-08-30",
+      "weekendStart": "2025-08-29",
       "winner": {
         "driver": "Oscar Piastri",
         "team": "McLaren"
@@ -5995,7 +5995,7 @@
       "circuit": "Monza",
       "raceName": "Pirelli Gran D'Italia 2025",
       "date": "2025-09-07",
-      "weekendStart": "2025-09-06",
+      "weekendStart": "2025-09-05",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -6332,7 +6332,7 @@
       "circuit": "Baku (Azerbaijan)",
       "raceName": "Qatar Airways Azerbaijan Grand Prix 2025",
       "date": "2025-09-21",
-      "weekendStart": "2025-09-20",
+      "weekendStart": "2025-09-19",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -6649,7 +6649,7 @@
       "circuit": "Singapore",
       "raceName": "Singapore Airlines Singapore Grand Prix 2025",
       "date": "2025-10-05",
-      "weekendStart": "2025-10-04",
+      "weekendStart": "2025-10-03",
       "winner": {
         "driver": "George Russell",
         "team": "Mercedes"
@@ -6984,7 +6984,7 @@
       "circuit": "Austin (COTA)",
       "raceName": "MSC Cruises United States Grand Prix 2025",
       "date": "2025-10-19",
-      "weekendStart": "2025-10-18",
+      "weekendStart": "2025-10-17",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -7630,7 +7630,7 @@
       "circuit": "Città del Messico",
       "raceName": "Gran Premio de La Ciudad de México 2025",
       "date": "2025-10-26",
-      "weekendStart": "2025-10-25",
+      "weekendStart": "2025-10-24",
       "winner": {
         "driver": "Lando Norris",
         "team": "McLaren"
@@ -7968,7 +7968,7 @@
       "circuit": "Interlagos (San Paolo)",
       "raceName": "MSC Cruises Grande Premio de Sao Paulo 2025",
       "date": "2025-11-09",
-      "weekendStart": "2025-11-08",
+      "weekendStart": "2025-11-07",
       "winner": {
         "driver": "Lando Norris",
         "team": "McLaren"
@@ -8614,7 +8614,7 @@
       "circuit": "Las Vegas",
       "raceName": "Heineken Las Vegas Grand Prix 2025",
       "date": "2025-11-23",
-      "weekendStart": "2025-11-22",
+      "weekendStart": "2025-11-21",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -8952,7 +8952,7 @@
       "circuit": "Qatar (Lusail)",
       "raceName": "Qatar Airways Qatar Grand Prix 2025",
       "date": "2025-11-30",
-      "weekendStart": "2025-11-29",
+      "weekendStart": "2025-11-28",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -9601,7 +9601,7 @@
       "circuit": "Abu Dhabi (Yas Marina)",
       "raceName": "Etihad Airways Abu Dhabi Grand Prix 2025",
       "date": "2025-12-07",
-      "weekendStart": "2025-12-06",
+      "weekendStart": "2025-12-05",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"

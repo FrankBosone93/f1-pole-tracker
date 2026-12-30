@@ -20,12 +20,13 @@ permissions:
 jobs:
   check-penalty:
     runs-on: ubuntu-latest
+    timeout-minutes: 15   # senza, un blocco durerebbe fino a 6 ore
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
 
@@ -49,7 +50,7 @@ jobs:
             git add data.json status/penalty.json
             git commit -m "🚩 Aggiornamento automatico avviso penalità pole"
             source scripts/lib/push-with-retry.sh
-            push_with_retry
+            push_or_yield
           fi
 
       - name: Fallisci il run se lo script è fallito

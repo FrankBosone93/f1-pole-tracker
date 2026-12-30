@@ -7,10 +7,14 @@
 //     altri dati del weekend, orari ufficiali dal live timing F1. Test
 //     invernali e gare annullate esclusi; il round è la posizione in ordine di
 //     data (verificato identico a quello ufficiale su tutto il 2026);
-//   - ripiego Jolpica, quando OpenF1 non risponde (bloccata durante le
-//     sessioni live) e per le stagioni prima del 2023;
-//   - se OpenF1 è chiusa e Jolpica non risponde o non ha ancora la stagione,
-//     resta il calendario già salvato in calendar.json (vedi savedCalendar).
+//   - se OpenF1 non risponde (chiusa durante le sessioni live, ferma, senza
+//     rete) resta il calendario già salvato in calendar.json, se è di quella
+//     stagione (vedi savedCalendar);
+//   - Jolpica solo se non c'è un calendario salvato (stagioni passate, un anno
+//     nuovo mai scaricato) e per le stagioni prima del 2023.
+// Fino al 2026-12-30 con OpenF1 ferma si chiedeva a Jolpica anche la stagione
+// già salvata: a gennaio Jolpica non ha ancora quella nuova, e l'aggiornamento
+// del calendario falliva a ogni giro.
 //
 // Prima la fonte era f1api.dev (/api/current), eliminata il 2026-10-26: orari
 // sbagliati, risultati pubblicati con giorni di ritardo, round rinumerati.
@@ -42,10 +46,10 @@ const emptySchedule = () => ({ fp1: null, fp2: null, fp3: null, sprintQualy: nul
 const isoParts = d => { const iso = new Date(d).toISOString(); return { date: iso.slice(0, 10), time: iso.slice(11, 19) + 'Z' }; };
 const DAY_MS = 86400000;
 
-// Il calendario già salvato, se è della stagione indicata. Durante i test
-// invernali OpenF1 è chiusa come in un weekend di gara, ma Jolpica può non
-// avere ancora la stagione nuova (28 dicembre 2026: nessuna gara del 2027): il
-// sito sarebbe tornato al calendario dell'anno prima.
+// Il calendario già salvato, se è della stagione indicata. Tra gennaio e i test
+// invernali Jolpica può non avere ancora la stagione nuova (28 dicembre 2026:
+// nessuna gara del 2027): senza, il sito tornerebbe al calendario dell'anno
+// prima.
 function savedCalendar(season) {
     try {
         const saved = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'calendar.json'), 'utf-8'));
@@ -59,15 +63,11 @@ function savedCalendar(season) {
 // quello prima (a gennaio, finché il nuovo calendario non è pubblicato).
 async function currentSeason() {
     const year = new Date().getUTCFullYear();
-    try {
-        const meetings = await openf1Meetings(year);
-        if (meetings.some(m => !/testing/i.test(m.meeting_name))) return year;
-        return year - 1;
-    } catch (err) {
-        if (savedCalendar(year)) return year;
-        const races = await jolpicaRaces(`${year}`).catch(() => []);
-        return races.length ? year : year - 1;
-    }
+    const meetings = await openf1Meetings(year).catch(() => null);
+    if (meetings?.some(m => !/testing/i.test(m.meeting_name)) || savedCalendar(year)) return year;
+    if (meetings) return year - 1;
+    const races = await jolpicaRaces(`${year}`).catch(() => []);
+    return races.length ? year : year - 1;
 }
 
 async function fromOpenF1(year, learner) {
@@ -173,30 +173,27 @@ function makeLearner(year) {
 async function loadSeasonCalendar(year = null, { learn = false } = {}) {
     const season = year || await currentSeason();
     const learner = learn ? makeLearner(season) : null;
-    let races = null, source = null, closed = false;
+    let races = null, source = null;
     if (season >= 2023) {
+        let problem = 'nessuna gara';
         try {
             races = await fromOpenF1(season, learner);
             source = 'openf1';
         } catch (err) {
-            closed = err.status === 401; // sessione in corso
-            console.warn(`⚠️  Calendario OpenF1 ${season} non disponibile (${err.message}): uso Jolpica.`);
+            problem = err.message;
+        }
+        if (!races) {
+            const saved = savedCalendar(season);
+            console.warn(`⚠️  Calendario OpenF1 ${season} non disponibile (${problem}): ${saved ? 'resta quello già salvato' : 'uso Jolpica'}.`);
+            if (saved) {
+                races = saved.races.map(({ round, circuit, raceName, date, schedule }) => ({ round, circuit, raceName, date, schedule }));
+                source = 'saved';
+            }
         }
     }
     if (!races) {
-        const saved = closed ? savedCalendar(season) : null;
-        try {
-            races = await fromJolpica(season, learner);
-            source = 'jolpica';
-        } catch (err) {
-            if (!saved) throw err;
-            console.warn(`⚠️  Calendario Jolpica ${season} non disponibile (${err.message}).`);
-        }
-        if (!races && saved) {
-            console.log(`Resta il calendario ${season} già salvato.`);
-            races = saved.races.map(({ round, circuit, raceName, date, schedule }) => ({ round, circuit, raceName, date, schedule }));
-            source = 'saved';
-        }
+        races = await fromJolpica(season, learner);
+        source = 'jolpica';
     }
     if (learner) learner.save();
     if (!races || !races.length) throw new Error(`Calendario ${season} vuoto su OpenF1 e Jolpica.`);

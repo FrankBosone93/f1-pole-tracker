@@ -7,7 +7,7 @@
       "circuit": "Bahrain (Sakhir)",
       "raceName": "Gulf Air Bahrain Grand Prix 2024",
       "date": "2024-03-02",
-      "weekendStart": "2024-03-01",
+      "weekendStart": "2024-02-29",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -344,7 +344,7 @@
       "circuit": "Jeddah (Arabia Saudita)",
       "raceName": "STC Saudi Arabian Grand Prix 2024",
       "date": "2024-03-09",
-      "weekendStart": "2024-03-08",
+      "weekendStart": "2024-03-07",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -680,7 +680,7 @@
       "circuit": "Melbourne (Australia)",
       "raceName": "Rolex Australian Grand Prix 2024",
       "date": "2024-03-24",
-      "weekendStart": "2024-03-23",
+      "weekendStart": "2024-03-22",
       "winner": {
         "driver": "Carlos Sainz",
         "team": "Ferrari"
@@ -1003,7 +1003,7 @@
       "circuit": "Suzuka",
       "raceName": "MSC Cruises Japanese Grand Prix 2024",
       "date": "2024-04-07",
-      "weekendStart": "2024-04-06",
+      "weekendStart": "2024-04-05",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -1340,7 +1340,7 @@
       "circuit": "Shanghai (Cina)",
       "raceName": "Lenovo Chinese Grand Prix 2024",
       "date": "2024-04-21",
-      "weekendStart": "2024-04-20",
+      "weekendStart": "2024-04-19",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -1987,7 +1987,7 @@
       "circuit": "Miami",
       "raceName": "Crypto.com Miami Grand Prix 2024",
       "date": "2024-05-05",
-      "weekendStart": "2024-05-04",
+      "weekendStart": "2024-05-03",
       "winner": {
         "driver": "Lando Norris",
         "team": "McLaren"
@@ -2636,7 +2636,7 @@
       "circuit": "Imola",
       "raceName": "Dell Emilia Romagna Grand Prix 2024",
       "date": "2024-05-19",
-      "weekendStart": "2024-05-18",
+      "weekendStart": "2024-05-17",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -2974,7 +2974,7 @@
       "circuit": "Monaco",
       "raceName": "Monaco 2024 Formula One Grand Prix",
       "date": "2024-05-26",
-      "weekendStart": "2024-05-25",
+      "weekendStart": "2024-05-24",
       "winner": {
         "driver": "Charles Leclerc",
         "team": "Ferrari"
@@ -3309,7 +3309,7 @@
       "circuit": "Montreal (Canada)",
       "raceName": "AWS Grand Prix Du Canada 2024",
       "date": "2024-06-09",
-      "weekendStart": "2024-06-08",
+      "weekendStart": "2024-06-07",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -3647,7 +3647,7 @@
       "circuit": "Barcellona",
       "raceName": "Aramco Gran Premio de España 2024",
       "date": "2024-06-23",
-      "weekendStart": "2024-06-22",
+      "weekendStart": "2024-06-21",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -3986,7 +3986,7 @@
       "circuit": "Red Bull Ring",
       "raceName": "Qatar Airways Austrian Grand Prix 2024",
       "date": "2024-06-30",
-      "weekendStart": "2024-06-29",
+      "weekendStart": "2024-06-28",
       "winner": {
         "driver": "George Russell",
         "team": "Mercedes"
@@ -4634,7 +4634,7 @@
       "circuit": "Silverstone",
       "raceName": "Qatar Airways British Grand Prix 2024",
       "date": "2024-07-07",
-      "weekendStart": "2024-07-06",
+      "weekendStart": "2024-07-05",
       "winner": {
         "driver": "Lewis Hamilton",
         "team": "Mercedes"
@@ -4970,7 +4970,7 @@
       "circuit": "Hungaroring",
       "raceName": "Hungarian Grand Prix 2024",
       "date": "2024-07-21",
-      "weekendStart": "2024-07-20",
+      "weekendStart": "2024-07-19",
       "winner": {
         "driver": "Oscar Piastri",
         "team": "McLaren"
@@ -5307,7 +5307,7 @@
       "circuit": "Spa-Francorchamps",
       "raceName": "Rolex Belgian Grand Prix 2024",
       "date": "2024-07-28",
-      "weekendStart": "2024-07-27",
+      "weekendStart": "2024-07-26",
       "winner": {
         "driver": "Lewis Hamilton",
         "team": "Mercedes"
@@ -5646,7 +5646,7 @@
       "circuit": "Zandvoort",
       "raceName": "Heineken Dutch Grand Prix 2024",
       "date": "2024-08-25",
-      "weekendStart": "2024-08-24",
+      "weekendStart": "2024-08-23",
       "winner": {
         "driver": "Lando Norris",
         "team": "McLaren"
@@ -5983,7 +5983,7 @@
       "circuit": "Monza",
       "raceName": "Pirelli Gran Premio D`Italia 2024",
       "date": "2024-09-01",
-      "weekendStart": "2024-08-31",
+      "weekendStart": "2024-08-30",
       "winner": {
         "driver": "Charles Leclerc",
         "team": "Ferrari"
@@ -6320,7 +6320,7 @@
       "circuit": "Baku (Azerbaijan)",
       "raceName": "Qatar Airways Azerbaijan Grand Prix 2024",
       "date": "2024-09-15",
-      "weekendStart": "2024-09-14",
+      "weekendStart": "2024-09-13",
       "winner": {
         "driver": "Oscar Piastri",
         "team": "McLaren"
@@ -6658,7 +6658,7 @@
       "circuit": "Singapore",
       "raceName": "Singapore Airlines Singapore Grand Prix 2024",
       "date": "2024-09-22",
-      "weekendStart": "2024-09-21",
+      "weekendStart": "2024-09-20",
       "winner": {
         "driver": "Lando Norris",
         "team": "McLaren"
@@ -6995,7 +6995,7 @@
       "circuit": "Austin (COTA)",
       "raceName": "Pirelli United States Grand Prix 2024",
       "date": "2024-10-20",
-      "weekendStart": "2024-10-19",
+      "weekendStart": "2024-10-18",
       "winner": {
         "driver": "Charles Leclerc",
         "team": "Ferrari"
@@ -7645,7 +7645,7 @@
       "circuit": "Città del Messico",
       "raceName": "Gran Premio de la Ciudad de Mexico 2024",
       "date": "2024-10-27",
-      "weekendStart": "2024-10-26",
+      "weekendStart": "2024-10-25",
       "winner": {
         "driver": "Carlos Sainz",
         "team": "Ferrari"
@@ -7983,7 +7983,7 @@
       "circuit": "Interlagos (San Paolo)",
       "raceName": "Lenovo Grande Premio de Sao Paulo 2024",
       "date": "2024-11-03",
-      "weekendStart": "2024-11-02",
+      "weekendStart": "2024-11-01",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -8631,7 +8631,7 @@
       "circuit": "Las Vegas",
       "raceName": "Heineken Silver Las Vegas Grand Prix 2024",
       "date": "2024-11-24",
-      "weekendStart": "2024-11-23",
+      "weekendStart": "2024-11-22",
       "winner": {
         "driver": "George Russell",
         "team": "Mercedes"
@@ -8969,7 +8969,7 @@
       "circuit": "Qatar (Lusail)",
       "raceName": "Qatar Airways Qatar Grand Prix 2024",
       "date": "2024-12-01",
-      "weekendStart": "2024-11-30",
+      "weekendStart": "2024-11-29",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -9618,7 +9618,7 @@
       "circuit": "Abu Dhabi (Yas Marina)",
       "raceName": "Etihad Airways Abu Dhabi Grand Prix 2024",
       "date": "2024-12-08",
-      "weekendStart": "2024-12-07",
+      "weekendStart": "2024-12-06",
       "winner": {
         "driver": "Lando Norris",
         "team": "McLaren"

@@ -19,12 +19,13 @@ permissions:
 jobs:
   update-race-pace:
     runs-on: ubuntu-latest
+    timeout-minutes: 30   # senza, un blocco durerebbe fino a 6 ore
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
 
@@ -47,7 +48,7 @@ jobs:
             git add pace status/pace.json
             git commit -m "🏁 Aggiornamento automatico passo gara"
             source scripts/lib/push-with-retry.sh
-            push_with_retry
+            push_or_yield
           fi
 
       - name: Fallisci il run se lo script è fallito

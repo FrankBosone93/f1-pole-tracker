@@ -11,16 +11,27 @@
 // (i punti si assegnano in gara, non in qualifica), insieme a
 // check-pole-penalty.js — vedi .github/workflows/update-standings.yml.
 //
+// Ognuna delle due può essere ferma alla sessione precedente (OpenF1 finché non
+// calcola l'ultima, Jolpica per qualche ora). updatedAt dice sempre fin dove
+// arriva la classifica: adesso, se comprende tutte le Sprint e le gare già
+// partite, altrimenti la fine dell'ultima che comprende. Vale la più recente
+// delle due, e mai al posto di una già salvata più recente (dal 2026-12-30:
+// prima, con i punti dell'ultima gara già arrivati da Jolpica, un giro in cui
+// OpenF1 non li aveva ancora riportava la classifica a quella di prima).
+//
 // Uso manuale: node scripts/update-standings.js
 
 const fs = require('fs');
 const path = require('path');
 const { matchTeam } = require('./lib/f1-mapping');
 const { writeStatus } = require('./lib/status');
-const { fetchJson } = require('./lib/http');
-const { JOLPICA_HEADERS } = require('./lib/jolpica');
+const { jolpicaJson } = require('./lib/jolpica');
 const { knownDriverNames, siteDriverName } = require('./lib/driver-names');
 const { openf1Json, openf1Sessions } = require('./lib/openf1');
+
+const ROOT = path.join(__dirname, '..');
+const STANDINGS_JSON_PATH = path.join(ROOT, 'standings.json');
+const readJson = rel => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf-8'));
 
 // Squadra di ogni pilota e vittorie, dai risultati di gara in calendar.json
 // (OpenF1): la squadra è quella dell'ultima gara (l'elenco delle squadre di
@@ -28,7 +39,7 @@ const { openf1Json, openf1Sessions } = require('./lib/openf1');
 function calendarFacts() {
     const lastTeam = new Map(), driverWins = new Map(), teamWins = new Map();
     try {
-        const cal = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'calendar.json'), 'utf-8'));
+        const cal = readJson('calendar.json');
         cal.races.filter(r => r.results?.race).sort((a, b) => a.date.localeCompare(b.date)).forEach(r => {
             r.results.race.forEach(x => lastTeam.set(x.driver, x.team));
             const w = r.results.race.find(x => x.position === 1);
@@ -41,10 +52,10 @@ function calendarFacts() {
 // Classifica da OpenF1, o null se non disponibile.
 async function standingsFromOpenF1(season) {
     const now = new Date();
-    const races = (await openf1Sessions(season)).filter(s => s.session_type === 'Race')
-        .filter(s => new Date(s.date_end) < now)
+    const started = (await openf1Sessions(season))
+        .filter(s => s.session_type === 'Race' && !s.is_cancelled && new Date(s.date_start) <= now)
         .sort((a, b) => b.date_start.localeCompare(a.date_start));
-    for (const session of races.slice(0, 3)) { // l'ultima, o la precedente se non ancora calcolata
+    for (const session of started.filter(s => new Date(s.date_end) < now).slice(0, 3)) { // l'ultima, o la precedente se non ancora calcolata
         const drv = await openf1Json(`https://api.openf1.org/v1/championship_drivers?session_key=${session.session_key}`).catch(() => []);
         const teams = await openf1Json(`https://api.openf1.org/v1/championship_teams?session_key=${session.session_key}`).catch(() => []);
         if (!drv.length || !teams.length) continue;
@@ -66,7 +77,7 @@ async function standingsFromOpenF1(season) {
             // Con quella di adesso sembrerebbe già aggiornata dopo la gara
             // (lib/standings-fresh.js) e notifica e racconto del GP userebbero
             // i punti vecchi (dal 2026-12-28).
-            ...(session === races[0] ? {} : { updatedAt: new Date(session.date_end).toISOString() }),
+            ...(session === started[0] ? {} : { updatedAt: new Date(session.date_end).toISOString() }),
             drivers: drv.sort((a, b) => a.position_current - b.position_current).map(x => {
                 const d = info.get(x.driver_number) || {};
                 const driver = siteDriverName(d, names) || `#${x.driver_number}`;
@@ -81,19 +92,39 @@ async function standingsFromOpenF1(season) {
     return null;
 }
 
+// Fin dove arriva la classifica di Jolpica: la fine dell'ultima Sprint o gara
+// che comprende, o undefined se comprende tutte quelle già partite (o se
+// calendar.json non è di quella stagione). round = GP a cui si riferisce; wins =
+// vittorie di tutti i piloti, cioè le gare comprese: se manca quella del round,
+// la classifica si ferma alla sua Sprint.
+const SESSION_HOURS = { sprintRace: 1, race: 2 };
+function jolpicaUpdatedAt(season, round, wins) {
+    let calendar = null;
+    try { calendar = readJson('calendar.json'); } catch (e) { /* senza calendario non si può dire */ }
+    if (Number(calendar?.season) !== season) return undefined;
+    const started = calendar.races.flatMap(r => Object.entries(SESSION_HOURS).filter(([key]) => r.schedule?.[key]?.date).map(([key, hours]) => {
+        const start = Date.parse(`${r.schedule[key].date}T${r.schedule[key].time || '23:59:59Z'}`);
+        return { round: r.round, key, start, end: start + hours * 3600000 };
+    })).filter(s => s.start <= Date.now()).sort((a, b) => a.start - b.start);
+    const racesUpToRound = started.filter(s => s.key === 'race' && s.round <= round).length;
+    const included = started.filter(s => s.round < round || (s.round === round && (s.key !== 'race' || wins >= racesUpToRound))).at(-1);
+    return !included || included === started.at(-1) ? undefined : new Date(included.end).toISOString();
+}
+
 // Classifica da Jolpica nel formato del sito, o null se non disponibile.
 async function standingsFromJolpica() {
-    const [d, c] = [
-        await fetchJson('https://api.jolpi.ca/ergast/f1/current/driverStandings.json', { retries: 3, headers: JOLPICA_HEADERS }),
-        await fetchJson('https://api.jolpi.ca/ergast/f1/current/constructorStandings.json', { retries: 3, headers: JOLPICA_HEADERS }),
-    ];
+    const d = await jolpicaJson('current/driverStandings.json');
+    const c = await jolpicaJson('current/constructorStandings.json');
     const dl = d?.MRData?.StandingsTable?.StandingsLists?.[0];
     const cl = c?.MRData?.StandingsTable?.StandingsLists?.[0];
     if (!dl?.DriverStandings?.length || !cl?.ConstructorStandings?.length) return null;
     const names = knownDriverNames();
     const { lastTeam } = calendarFacts();
+    const updatedAt = jolpicaUpdatedAt(Number(dl.season), Math.min(Number(dl.round), Number(cl.round)), dl.DriverStandings.reduce((n, x) => n + Number(x.wins), 0));
+    console.log(`Classifica Jolpica dopo il round ${dl.round}${updatedAt ? ', senza i punti dell\'ultima sessione' : ''}.`);
     return {
         season: Number(dl.season),
+        ...(updatedAt ? { updatedAt } : {}),
         drivers: dl.DriverStandings.map(x => {
             const driver = siteDriverName({ first_name: x.Driver.givenName, last_name: x.Driver.familyName }, names);
             return {
@@ -113,22 +144,32 @@ async function standingsFromJolpica() {
     };
 }
 
-const STANDINGS_JSON_PATH = path.join(__dirname, '..', 'standings.json');
-
 async function main() {
     const year = new Date().getUTCFullYear();
+    const existing = fs.existsSync(STANDINGS_JSON_PATH) ? readJson('standings.json') : null;
+    let older = null; // classifica di OpenF1 ferma alla sessione precedente
     try {
         console.log('Richiesta classifica a OpenF1 ...');
         const fromOpenF1 = await standingsFromOpenF1(year);
-        if (fromOpenF1) return save(fromOpenF1);
+        if (fromOpenF1 && !fromOpenF1.updatedAt) return save(fromOpenF1, existing);
+        older = fromOpenF1;
         console.warn('⚠️  OpenF1 senza classifica per l\'ultima gara: provo Jolpica.');
     } catch (err) {
         console.warn(`⚠️  OpenF1 non disponibile (${err.message}): provo Jolpica.`);
     }
 
     console.log('Richiesta classifica a Jolpica (api.jolpi.ca) ...');
-    const jolpica = await standingsFromJolpica();
-    const existing = fs.existsSync(STANDINGS_JSON_PATH) ? JSON.parse(fs.readFileSync(STANDINGS_JSON_PATH, 'utf-8')) : null;
+    let jolpica = null;
+    try {
+        jolpica = await standingsFromJolpica();
+    } catch (err) {
+        if (!older) throw err;
+        console.warn(`⚠️  Jolpica non disponibile (${err.message}).`);
+    }
+    // La più recente delle due; a pari sessione OpenF1.
+    const until = s => (s.updatedAt ? Date.parse(s.updatedAt) : Infinity);
+    if (older && !(jolpica && jolpica.season === older.season && until(jolpica) > until(older))) return save(older, existing);
+
     // Pausa invernale: finché non pubblica la stagione nuova, Jolpica
     // risponde ancora con la classifica finale di quella passata. Se è già
     // salvata resta com'è: riscritta da qui, con calendar.json già passato
@@ -139,7 +180,7 @@ async function main() {
         console.log(`Nessuna classifica ${year} ancora disponibile (stagione non iniziata): resta quella ${existing.season} già salvata.`);
         return;
     }
-    if (jolpica) return save(jolpica);
+    if (jolpica) return save(jolpica, existing);
 
     // Pausa invernale: da gennaio alla prima gara nessuna fonte ha ancora la
     // classifica della stagione nuova. Non è un errore (prima il badge del
@@ -152,13 +193,16 @@ async function main() {
     throw new Error('Classifica non disponibile né su OpenF1 né su Jolpica.');
 }
 
-function save({ season, updatedAt = new Date().toISOString(), drivers, constructors }) {
-    const newStandings = { season, updatedAt, drivers, constructors };
-
-    let existing = null;
-    if (fs.existsSync(STANDINGS_JSON_PATH)) {
-        existing = JSON.parse(fs.readFileSync(STANDINGS_JSON_PATH, 'utf-8'));
+function save({ season, updatedAt, drivers, constructors }, existing) {
+    // Mai una classifica più vecchia al posto di quella già salvata: di una
+    // stagione passata, o senza una sessione che quella salvata comprende.
+    const newer = existing && (Number(existing.season) > season
+        || (Number(existing.season) === season && updatedAt && Date.parse(existing.updatedAt) > Date.parse(updatedAt)));
+    if (newer) {
+        console.log(`Resta la classifica già salvata (${existing.season}, ${existing.updatedAt}): quella trovata è più vecchia (${season}${updatedAt ? `, ferma al ${updatedAt}` : ''}).`);
+        return;
     }
+    const newStandings = { season, updatedAt: updatedAt || new Date().toISOString(), drivers, constructors };
 
     const isSame = existing &&
         existing.season === newStandings.season &&

@@ -33,6 +33,7 @@ const { sendAll } = require('./lib/notify-channels');
 const { liveJson, waitForLive } = require('./lib/live-site');
 const { atCircuit } = require('./lib/title-clinches');
 const { surname } = require('./lib/gp-title');
+const { samePoleLap } = require('./lib/gp-data');
 
 const ROOT = path.join(__dirname, '..');
 const STATE_PATH = path.join(ROOT, 'status', 'notified-pole.json');
@@ -85,7 +86,8 @@ function buildReport() {
     if (!race) return null;
 
     const pole = poles.find(p => p.year === year && p.circuit === race.circuit);
-    const tyre = readJson('telemetry.json')?.seasons?.[year]?.circuits?.[race.circuit]?.tyre;
+    const lap = readJson('telemetry.json')?.seasons?.[year]?.circuits?.[race.circuit];
+    const tyre = samePoleLap(lap, pole) ? lap.tyre : null;
 
     const lines = [`⏱️ ${surname(pole.driver)} (${pole.team}) · ${pole.timeStr}`];
     const conditions = [tyre && TYRES[tyre], pole.weather && sentenceWeather(pole.weather)].filter(Boolean).join(' · ');

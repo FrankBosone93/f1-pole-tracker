@@ -18,7 +18,7 @@ const POLL_MAX = 16;
 // copia che tiene in cache per 10 minuti.
 async function liveJson(file) {
     try {
-        const res = await fetch(`${SITE_URL}${file}?t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`${SITE_URL}${file}?t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
         return res.ok ? await res.json() : null;
     } catch (err) {
         return null;

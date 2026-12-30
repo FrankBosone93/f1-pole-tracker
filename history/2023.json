@@ -7,7 +7,7 @@
       "circuit": "Bahrain (Sakhir)",
       "raceName": "Bahrain Grand Prix",
       "date": "2023-03-05",
-      "weekendStart": "2023-03-04",
+      "weekendStart": "2023-03-03",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -344,7 +344,7 @@
       "circuit": "Jeddah (Arabia Saudita)",
       "raceName": "Saudi Arabian Grand Prix",
       "date": "2023-03-19",
-      "weekendStart": "2023-03-18",
+      "weekendStart": "2023-03-17",
       "winner": {
         "driver": "Sergio Pérez",
         "team": "Red Bull"
@@ -681,7 +681,7 @@
       "circuit": "Melbourne (Australia)",
       "raceName": "Australian Grand Prix",
       "date": "2023-04-02",
-      "weekendStart": "2023-04-01",
+      "weekendStart": "2023-03-31",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -1667,7 +1667,7 @@
       "circuit": "Miami",
       "raceName": "Miami Grand Prix",
       "date": "2023-05-07",
-      "weekendStart": "2023-05-06",
+      "weekendStart": "2023-05-05",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -2004,7 +2004,7 @@
       "circuit": "Monaco",
       "raceName": "Monaco Grand Prix",
       "date": "2023-05-28",
-      "weekendStart": "2023-05-27",
+      "weekendStart": "2023-05-26",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -2342,7 +2342,7 @@
       "circuit": "Barcellona",
       "raceName": "Spanish Grand Prix",
       "date": "2023-06-04",
-      "weekendStart": "2023-06-03",
+      "weekendStart": "2023-06-02",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -2680,7 +2680,7 @@
       "circuit": "Montreal (Canada)",
       "raceName": "Canadian Grand Prix",
       "date": "2023-06-18",
-      "weekendStart": "2023-06-17",
+      "weekendStart": "2023-06-16",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -3669,7 +3669,7 @@
       "circuit": "Silverstone",
       "raceName": "British Grand Prix",
       "date": "2023-07-09",
-      "weekendStart": "2023-07-08",
+      "weekendStart": "2023-07-07",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -4005,7 +4005,7 @@
       "circuit": "Hungaroring",
       "raceName": "Hungarian Grand Prix",
       "date": "2023-07-23",
-      "weekendStart": "2023-07-22",
+      "weekendStart": "2023-07-21",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -4990,7 +4990,7 @@
       "circuit": "Zandvoort",
       "raceName": "Dutch Grand Prix",
       "date": "2023-08-27",
-      "weekendStart": "2023-08-26",
+      "weekendStart": "2023-08-25",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -5329,7 +5329,7 @@
       "circuit": "Monza",
       "raceName": "Italian Grand Prix",
       "date": "2023-09-03",
-      "weekendStart": "2023-09-02",
+      "weekendStart": "2023-09-01",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -5665,7 +5665,7 @@
       "circuit": "Singapore",
       "raceName": "Singapore Grand Prix",
       "date": "2023-09-17",
-      "weekendStart": "2023-09-16",
+      "weekendStart": "2023-09-15",
       "winner": {
         "driver": "Carlos Sainz",
         "team": "Ferrari"
@@ -5994,7 +5994,7 @@
       "circuit": "Suzuka",
       "raceName": "Japanese Grand Prix",
       "date": "2023-09-24",
-      "weekendStart": "2023-09-23",
+      "weekendStart": "2023-09-22",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -7628,7 +7628,7 @@
       "circuit": "Città del Messico",
       "raceName": "Mexico City Grand Prix",
       "date": "2023-10-29",
-      "weekendStart": "2023-10-28",
+      "weekendStart": "2023-10-27",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -8954,7 +8954,7 @@
       "circuit": "Abu Dhabi (Yas Marina)",
       "raceName": "Abu Dhabi Grand Prix",
       "date": "2023-11-26",
-      "weekendStart": "2023-11-25",
+      "weekendStart": "2023-11-24",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"

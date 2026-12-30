@@ -32,19 +32,24 @@ async function jolpicaJson(pathAndQuery) {
 }
 
 // Tutte le gare di un endpoint, unendo le pagine (massimo 100 righe per
-// risposta: una gara può essere divisa tra due pagine).
+// risposta: una gara può essere divisa tra due pagine). Una risposta senza il
+// totale, o che si ferma prima, è un errore (dal 2026-12-30): senza totale si
+// chiedevano pagine all'infinito, e un elenco a metà darebbe dati sbagliati.
 async function jolpicaRaces(path) {
     const byRound = new Map();
     for (let offset = 0; ; offset += 100) {
         const j = await jolpicaJson(`${path}.json?limit=100&offset=${offset}`);
-        for (const r of j.MRData.RaceTable?.Races || []) {
+        const total = Number(j?.MRData?.total ?? NaN);
+        const races = j?.MRData?.RaceTable?.Races || [];
+        if (isNaN(total) || (!races.length && offset < total)) throw new Error(`risposta di Jolpica incompleta (${path})`);
+        for (const r of races) {
             if (!byRound.has(r.round)) byRound.set(r.round, { ...r, QualifyingResults: [], Results: [], SprintResults: [] });
             const t = byRound.get(r.round);
             t.QualifyingResults.push(...(r.QualifyingResults || []));
             t.Results.push(...(r.Results || []));
             t.SprintResults.push(...(r.SprintResults || []));
         }
-        if (offset + 100 >= Number(j.MRData.total)) break;
+        if (offset + 100 >= total) break;
     }
     return [...byRound.values()].sort((a, b) => Number(a.round) - Number(b.round));
 }

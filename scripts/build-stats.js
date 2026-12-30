@@ -185,8 +185,9 @@ function paceFacts(year, circuit, results) {
 function topSpeedFact(year, circuit) {
     const tel = readJson('telemetry.json')?.seasons || {};
     const top = y => {
-        const s = tel[y]?.circuits?.[circuit]?.samples;
-        return s?.length ? Math.max(...s.map(x => x.speed || 0)) : null;
+        const lap = tel[y]?.circuits?.[circuit];
+        // topSpeed: quella ufficiale, se la punta era in un buco dei campioni.
+        return lap?.samples?.length ? Math.max(lap.topSpeed || 0, ...lap.samples.map(x => x.speed || 0)) : null;
     };
     const now = top(year);
     if (!now) return null;

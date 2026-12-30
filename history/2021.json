@@ -7,7 +7,7 @@
       "circuit": "Bahrain (Sakhir)",
       "raceName": "Bahrain Grand Prix",
       "date": "2021-03-28",
-      "weekendStart": "2021-03-27",
+      "weekendStart": "2021-03-26",
       "winner": {
         "driver": "Lewis Hamilton",
         "team": "Mercedes"
@@ -302,7 +302,7 @@
       "circuit": "Imola",
       "raceName": "Emilia Romagna Grand Prix",
       "date": "2021-04-18",
-      "weekendStart": "2021-04-17",
+      "weekendStart": "2021-04-16",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -597,7 +597,7 @@
       "circuit": "Portimão (Portogallo)",
       "raceName": "Portuguese Grand Prix",
       "date": "2021-05-02",
-      "weekendStart": "2021-05-01",
+      "weekendStart": "2021-04-30",
       "winner": {
         "driver": "Lewis Hamilton",
         "team": "Mercedes"
@@ -892,7 +892,7 @@
       "circuit": "Barcellona",
       "raceName": "Spanish Grand Prix",
       "date": "2021-05-09",
-      "weekendStart": "2021-05-08",
+      "weekendStart": "2021-05-07",
       "winner": {
         "driver": "Lewis Hamilton",
         "team": "Mercedes"
@@ -1187,7 +1187,7 @@
       "circuit": "Monaco",
       "raceName": "Monaco Grand Prix",
       "date": "2021-05-23",
-      "weekendStart": "2021-05-22",
+      "weekendStart": "2021-05-20",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -1476,7 +1476,7 @@
       "circuit": "Baku (Azerbaijan)",
       "raceName": "Azerbaijan Grand Prix",
       "date": "2021-06-06",
-      "weekendStart": "2021-06-05",
+      "weekendStart": "2021-06-04",
       "winner": {
         "driver": "Sergio Pérez",
         "team": "Red Bull"
@@ -1771,7 +1771,7 @@
       "circuit": "Paul Ricard (Francia)",
       "raceName": "French Grand Prix",
       "date": "2021-06-20",
-      "weekendStart": "2021-06-19",
+      "weekendStart": "2021-06-18",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -2066,7 +2066,7 @@
       "circuit": "Red Bull Ring",
       "raceName": "Styrian Grand Prix",
       "date": "2021-06-27",
-      "weekendStart": "2021-06-26",
+      "weekendStart": "2021-06-25",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -2361,7 +2361,7 @@
       "circuit": "Red Bull Ring",
       "raceName": "Austrian Grand Prix",
       "date": "2021-07-04",
-      "weekendStart": "2021-07-03",
+      "weekendStart": "2021-07-02",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -3097,7 +3097,7 @@
       "circuit": "Hungaroring",
       "raceName": "Hungarian Grand Prix",
       "date": "2021-08-01",
-      "weekendStart": "2021-07-31",
+      "weekendStart": "2021-07-30",
       "winner": {
         "driver": "Esteban Ocon",
         "team": "Alpine"
@@ -3392,7 +3392,7 @@
       "circuit": "Spa-Francorchamps",
       "raceName": "Belgian Grand Prix",
       "date": "2021-08-29",
-      "weekendStart": "2021-08-28",
+      "weekendStart": "2021-08-27",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -3687,7 +3687,7 @@
       "circuit": "Zandvoort",
       "raceName": "Dutch Grand Prix",
       "date": "2021-09-05",
-      "weekendStart": "2021-09-04",
+      "weekendStart": "2021-09-03",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -4423,7 +4423,7 @@
       "circuit": "Sochi (Russia)",
       "raceName": "Russian Grand Prix",
       "date": "2021-09-26",
-      "weekendStart": "2021-09-25",
+      "weekendStart": "2021-09-24",
       "winner": {
         "driver": "Lewis Hamilton",
         "team": "Mercedes"
@@ -4718,7 +4718,7 @@
       "circuit": "Istanbul (Turchia)",
       "raceName": "Turkish Grand Prix",
       "date": "2021-10-10",
-      "weekendStart": "2021-10-09",
+      "weekendStart": "2021-10-08",
       "winner": {
         "driver": "Valtteri Bottas",
         "team": "Mercedes"
@@ -5013,7 +5013,7 @@
       "circuit": "Austin (COTA)",
       "raceName": "United States Grand Prix",
       "date": "2021-10-24",
-      "weekendStart": "2021-10-23",
+      "weekendStart": "2021-10-22",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -5308,7 +5308,7 @@
       "circuit": "Città del Messico",
       "raceName": "Mexico City Grand Prix",
       "date": "2021-11-07",
-      "weekendStart": "2021-11-06",
+      "weekendStart": "2021-11-05",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -6044,7 +6044,7 @@
       "circuit": "Qatar (Lusail)",
       "raceName": "Qatar Grand Prix",
       "date": "2021-11-21",
-      "weekendStart": "2021-11-20",
+      "weekendStart": "2021-11-19",
       "winner": {
         "driver": "Lewis Hamilton",
         "team": "Mercedes"
@@ -6339,7 +6339,7 @@
       "circuit": "Jeddah (Arabia Saudita)",
       "raceName": "Saudi Arabian Grand Prix",
       "date": "2021-12-05",
-      "weekendStart": "2021-12-04",
+      "weekendStart": "2021-12-03",
       "winner": {
         "driver": "Lewis Hamilton",
         "team": "Mercedes"
@@ -6634,7 +6634,7 @@
       "circuit": "Abu Dhabi (Yas Marina)",
       "raceName": "Abu Dhabi Grand Prix",
       "date": "2021-12-12",
-      "weekendStart": "2021-12-11",
+      "weekendStart": "2021-12-10",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"

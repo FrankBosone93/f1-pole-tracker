@@ -52,7 +52,7 @@ jobs:
     timeout-minutes: 30   # di solito pochi minuti; senza, un blocco durerebbe fino a 6 ore
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           # L'ultima versione di main (con status/notified.json aggiornato da
           # un eventuale controllo appena finito), non il commit che ha
@@ -60,7 +60,7 @@ jobs:
           ref: main
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
 
@@ -76,7 +76,12 @@ jobs:
           PUSH_SERVICE_TOKEN: ${{ secrets.PUSH_SERVICE_TOKEN }}
         run: node scripts/notify-pole.js
 
+      # continue-on-error dal 2026-12-30: prima un suo errore saltava anche la
+      # notifica dei test. Quella di fine stagione qui sotto invece aspetta che
+      # questa sia riuscita, per arrivare dopo.
       - name: Controlla i dati dell'ultimo GP e invia la notifica
+        id: gp
+        continue-on-error: true
         env:
           # Notifiche alla web app (Web Push): chiave privata VAPID e token per
           # leggere le iscrizioni dal servizio su Cloudflare
@@ -91,6 +96,7 @@ jobs:
       # arrivano in quest'ordine. continue-on-error come per la pole.
       - name: Notifica di fine stagione
         id: season
+        if: steps.gp.outcome == 'success'
         continue-on-error: true
         env:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
@@ -117,6 +123,10 @@ jobs:
       # fallire git add).
       # notifications.json: elenco delle notifiche mostrato dalla campanella
       # del sito (lib/notify-log.js), sempre presente nel repository.
+      # Se lo stato non si salva, il run dopo manda la stessa notifica una
+      # seconda volta: per questo dal 2026-12-30 qui si insiste per una decina di
+      # minuti (15 tentativi, prima 5 in meno di un minuto), e una notifica
+      # aggiunta a mano nello stesso momento non fa più scartare il salvataggio.
       - name: Commit dello stato delle notifiche (se cambiato)
         if: always()
         run: |
@@ -128,9 +138,9 @@ jobs:
             git add -- 'status/notified*.json' notifications.json
             git commit -m "🔔 Notifica inviata"
             source scripts/lib/push-with-retry.sh
-            push_with_retry
+            push_with_retry 15
           fi
 
-      - name: Fallisci il run se la notifica della pole, di fine stagione o dei test è fallita
-        if: steps.pole.outcome == 'failure' || steps.season.outcome == 'failure' || steps.tests.outcome == 'failure'
+      - name: Fallisci il run se una notifica è fallita
+        if: steps.pole.outcome == 'failure' || steps.gp.outcome == 'failure' || steps.season.outcome == 'failure' || steps.tests.outcome == 'failure'
         run: exit 1

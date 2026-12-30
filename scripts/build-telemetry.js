@@ -30,8 +30,9 @@
 const fs = require('fs');
 const path = require('path');
 const { writeStatus } = require('./lib/status');
-const { openf1Json, openf1Sessions, CIRCUIT_MAP, circuitSlug } = require('./lib/openf1');
+const { openf1Json, isOpenF1Closed, openf1Sessions, CIRCUIT_MAP, circuitSlug } = require('./lib/openf1');
 const { fetchJson } = require('./lib/http');
+const { samePoleLap, POLE_LAP_TOLERANCE_S } = require('./lib/gp-data');
 const { splitTelemetry } = require('./lib/telemetry-split');
 const { fillTeamColors } = require('./lib/team-colors');
 
@@ -52,12 +53,10 @@ const defaultSeasons = () => Array.from({ length: new Date().getFullYear() - FIR
 // durante un test con concorrenza 4) - meglio andare piano che perdere gare
 // per errori di troppe richieste ravvicinate.
 const CIRCUIT_CONCURRENCY = 2;
-// Scarto massimo tra il tempo di pole in data.json e la durata del giro
-// OpenF1 scelto. Le due fonti differiscono al più di pochi millesimi (tutti
-// gli 85 giri attuali combaciano entro 0.05s): una soglia più larga (era 0.5)
-// permetteva di scegliere un giro di Q1/Q2 quando il tempo in data.json era
-// sbagliato (successo con Las Vegas e Abu Dhabi 2023).
-const POLE_LAP_TOLERANCE_S = 0.1;
+// Oltre questa pausa tra due campioni validi la telemetria ha un buco vero
+// (normalmente ne arrivano circa 4 al secondo, con pause fino a 1,4 s); la
+// stessa soglia di TELEMETRY_GAP_S in index.html.
+const GAP_S = 1.5;
 
 // Sessioni per cui OpenF1 non ha (e non avrà) i giri: restituisce 404 per
 // sempre, quindi inutile ritentare a ogni run.
@@ -207,6 +206,22 @@ async function fetchPoleTyre(session, poleLap) {
     return stint?.compound || null;
 }
 
+// Velocità massima ufficiale del giro (le tre rilevazioni: due intertempi e
+// speed trap), solo se la telemetria ha un buco ed è più alta di quella dei
+// campioni: la punta era nel buco (Suzuka 2026: 27 secondi mancanti su 89,
+// campioni fino a 321 km/h, ufficiale 328). null se non serve.
+function officialTopSpeed(samples, poleLap) {
+    let last = 0, gap = 0, top = 0;
+    for (const s of samples.filter(s => s.speed !== null)) {
+        gap = Math.max(gap, s.t - last);
+        last = s.t;
+        top = Math.max(top, s.speed);
+    }
+    gap = Math.max(gap, poleLap.lap_duration - last);
+    const official = Math.max(...[poleLap.i1_speed, poleLap.i2_speed, poleLap.st_speed].map(v => v || 0));
+    return gap > GAP_S && official > top ? official : null;
+}
+
 async function buildCircuitTelemetry(session, season) {
     const circuitName = CIRCUIT_MAP[session.circuit_short_name];
     if (!circuitName) {
@@ -257,6 +272,7 @@ async function buildCircuitTelemetry(session, season) {
             };
         })
         .filter(s => s.t >= 0 && s.t <= poleLap.lap_duration + 1);
+    const topSpeed = officialTopSpeed(samples, poleLap);
 
     return {
         circuit: circuitName,
@@ -269,6 +285,7 @@ async function buildCircuitTelemetry(session, season) {
         samples,
         track: await buildTrack(session, season, poleLap),
         tyre: await fetchPoleTyre(session, poleLap).catch(() => null),
+        ...(topSpeed ? { topSpeed } : {}),
     };
 }
 
@@ -281,10 +298,34 @@ async function buildSeason(season, existingCircuits, saveProgress) {
     const mainQualy = sessions.filter(s => s.session_name === 'Qualifying');
     console.log(`${mainQualy.length} sessioni di qualifica (esclusa sprint) trovate.`);
 
+    const circuits = { ...existingCircuits };
+    // Giri già in archivio. Se la pole di data.json è di un altro pilota o di un
+    // altro giro (samePoleLap, lib/gp-data.js) si buttano, tracciato compreso, e
+    // si riscaricano qui sotto. Agli altri si allineano pilota e scuderia a
+    // data.json (prima erano i nomi grezzi di OpenF1).
+    let renamed = 0, dropped = 0;
+    for (const [name, entry] of Object.entries(circuits)) {
+        const pole = getPoleEntry(season, name);
+        if (!pole) continue;
+        if (!samePoleLap(entry, pole)) {
+            console.log(`🔁 ${name} ${season}: la pole è cambiata (${pole.driver} ${pole.timeStr}), butto il giro salvato (${entry.driver}, ${entry.lapTime}s).`);
+            delete circuits[name];
+            fs.rmSync(trackFile(season, name), { force: true });
+            dropped++;
+        } else if (entry.driver !== pole.driver || (pole.team && entry.team !== pole.team)) {
+            const team = pole.team || entry.team;
+            // Scuderia cambiata: il colore si ricalcola (fillTeamColors).
+            circuits[name] = { ...entry, driver: pole.driver, team, color: team === entry.team ? entry.color : null };
+            renamed++;
+        }
+    }
+    if (renamed) console.log(`${renamed} nomi di pilota/scuderia allineati a data.json.`);
+    if (renamed || dropped) saveProgress(circuits);
+
     const now = new Date();
     const toProcess = mainQualy.filter(session => {
         const circuitName = CIRCUIT_MAP[session.circuit_short_name];
-        if (circuitName && existingCircuits[circuitName]) return false; // già scaricato in un run precedente
+        if (circuitName && circuits[circuitName]) return false; // già scaricato in un run precedente
         if (new Date(session.date_end) > now) return false; // non ancora disputata
         if (circuitName && KNOWN_UNAVAILABLE.has(`${season}|${circuitName}`)) return false;
         // Nessuna pole in data.json = gara annullata (OpenF1 elenca comunque
@@ -295,20 +336,6 @@ async function buildSeason(season, existingCircuits, saveProgress) {
     });
     console.log(`${toProcess.length} circuiti da scaricare (gli altri sono già in cache o non ancora disputati).`);
 
-    const circuits = { ...existingCircuits };
-    // Giri già in archivio: pilota e scuderia allineati a data.json (prima
-    // erano i nomi grezzi di OpenF1).
-    let renamed = 0;
-    for (const [name, entry] of Object.entries(circuits)) {
-        const pole = getPoleEntry(season, name);
-        if (pole && (entry.driver !== pole.driver || (pole.team && entry.team !== pole.team))) {
-            const team = pole.team || entry.team;
-            // Scuderia cambiata: il colore si ricalcola (fillTeamColors).
-            circuits[name] = { ...entry, driver: pole.driver, team, color: team === entry.team ? entry.color : null };
-            renamed++;
-        }
-    }
-    if (renamed) { console.log(`${renamed} nomi di pilota/scuderia allineati a data.json.`); saveProgress(circuits); }
     let nextIndex = 0;
     async function worker() {
         while (true) {
@@ -469,6 +496,11 @@ async function main() {
 main()
     .then(() => writeStatus('telemetry', true))
     .catch(err => {
+        // Sessione F1 dal vivo: OpenF1 è chiusa per tutti, non è un guasto. Lo
+        // stato resta quello di prima e i dati si riprendono al prossimo giro
+        // (dal 2026-12-30: prima il sito segnava un aggiornamento non riuscito,
+        // anche per un giorno intero).
+        if (isOpenF1Closed(err)) return console.log('⏸️  OpenF1 chiusa (sessione dal vivo): si riprova al prossimo giro.');
         console.error('❌ Errore durante la costruzione della telemetria:', err.message);
         writeStatus('telemetry', false, err.message);
         process.exit(1);

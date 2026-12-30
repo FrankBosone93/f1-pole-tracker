@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=fd451cec48">
+    <link rel="stylesheet" href="styles.css?v=e53172d40d">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -158,9 +158,12 @@
         .tab-bar-glass.lens button { transition: none; }
         .tab-bar-glass.lens .tab-bar-blob { transform: none; transition: none; }
         /* Tasti della stagione sotto il riquadro "Prossimo GP" (computer):
-           quattro in riga se c'è posto (da ~360px, cioè da schermi di circa
-           1100px), altrimenti due per riga invece di tagliare le scritte. */
-        #seasonButtonsDesktopSlot #seasonButtons { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+           quattro in riga se c'è posto (schermi da 1180px, riquadro da
+           360px), altrimenti due per riga invece di tagliare le scritte. Fino
+           al 2026-12-30 le colonne si contavano da sole (auto-fit), e tra 900
+           e 1180px venivano tre tasti sopra e uno sotto. */
+        #seasonButtonsDesktopSlot #seasonButtons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        @media (min-width: 1180px) { #seasonButtonsDesktopSlot #seasonButtons { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
         /* Computer (dal 2026-12-17), nelle Qualifiche: scelta del circuito
            allineata ai quattro tasti sotto il "Prossimo GP": le due colonne
            dell'intestazione hanno la stessa altezza e i due blocchi stanno in
@@ -695,10 +698,12 @@
     <!-- Modalità "Passo gara": tempi giro per giro di due piloti in una gara
          (dati OpenF1, dal 2023 - vedi scripts/build-race-pace.js). Stessa
          disposizione della vista Qualifiche: grafico a sinistra, classifica
-         della gara a destra (su mobile sotto), da cui scegliere i piloti. -->
+         della gara a destra, da cui scegliere i piloti. Sotto i 1024px (dal
+         2026-12-30 anche su iPad in verticale) la classifica sta sotto il
+         grafico: di lato era così stretta che i cognomi venivano tagliati. -->
     <div id="paceView" class="mt-4 md:mt-6">
-        <div id="paceGrid" class="md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-4 md:items-start">
-            <div id="paceCard" class="bg-[#1C1C1E] px-2 py-3 md:p-4 rounded-xl border border-gray-800 mb-6 md:mb-0">
+        <div id="paceGrid" class="lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-4 lg:items-start">
+            <div id="paceCard" class="bg-[#1C1C1E] px-2 py-3 md:p-4 rounded-xl border border-gray-800 mb-6 lg:mb-0">
                 <div id="paceMenus" class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
                     <label class="text-[11px] text-gray-500">Anno
                         <select id="paceYear" onchange="onPaceYearChange()" class="mt-0.5 w-full bg-[#2C2C2E] text-white text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#E10600]"></select>
@@ -762,8 +767,8 @@
         <span class="block md:inline"><span class="hidden md:inline">· </span>News: <a href="https://www.formulapassion.it" target="_blank" rel="noopener" class="hover:text-gray-300 underline">FormulaPassion.it</a></span>
         <!-- Full Update: apre la pagina del workflow combinato "Aggiorna
              tutto" su GitHub Actions (un solo "Run workflow" esegue in
-             sequenza pole position, penalità, classifica, calendario e
-             telemetria; lo può avviare solo chi ha accesso al repository).
+             sequenza calendario, pole position, penalità, classifica,
+             telemetria e il resto; lo può avviare solo chi ha accesso al repository).
              Il sito è statico, non può contenere un token per lanciarlo
              direttamente. Su mobile su una riga a sé, sotto le news. -->
         <span class="block md:inline"><span class="hidden md:inline">· </span><a href="https://github.com/FrankBosone93/f1-pole-tracker/actions/workflows/update-all.yml" target="_blank" rel="noopener noreferrer" class="hover:text-gray-300 underline">Full Update</a></span>
@@ -949,11 +954,38 @@
         // fixed sul body, ma con la web app a tutto schermo (viewport-fit=cover)
         // iPhone spostava la pagina in su e lasciava una striscia grigia in fondo.
         // Aggiunge anche dialog-open, che nasconde la barra delle sezioni.
-        function lockPageScroll() { document.documentElement.style.overflow = 'hidden'; document.documentElement.classList.add('dialog-open'); }
-        function unlockPageScroll() {
+        // Dal 2026-12-30 le finestre valgono anche per la tastiera e per la
+        // lettura dello schermo: si annunciano col loro titolo (name) e il
+        // cursore entra nel riquadro; chiudendole torna sul tasto da cui si era
+        // partiti (opener), col contorno solo se c'era già, cioè usando la
+        // tastiera. Prima il cursore restava sulla pagina coperta.
+        function lockPageScroll(overlay, name, opener) {
+            const from = document.activeElement;
+            overlay.__opener = opener || { el: from, focusVisible: !!from?.matches(':focus-visible') };
+            document.documentElement.style.overflow = 'hidden';
+            document.documentElement.classList.add('dialog-open');
+            const box = overlay.firstElementChild;
+            box.setAttribute('role', 'dialog');
+            box.setAttribute('aria-modal', 'true');
+            box.setAttribute('aria-label', name);
+            box.tabIndex = -1;
+            box.style.outline = 'none';
+            coverPage();
+            box.focus({ preventScroll: true });
+        }
+        function unlockPageScroll(overlay) {
+            coverPage();
+            const { el, focusVisible } = overlay.__opener;
+            el?.focus({ preventScroll: true, focusVisible });
             if (openDialogs().length) return; // ne resta un'altra aperta sotto
             document.documentElement.style.overflow = '';
             document.documentElement.classList.remove('dialog-open');
+        }
+        // Con una finestra aperta il resto della pagina non si raggiunge (inert),
+        // tranne gli avvisi che le stanno sopra.
+        function coverPage() {
+            const top = openDialogs().pop();
+            for (const el of document.body.children) el.inert = !!top && el !== top && el.id !== 'freshNote' && el.id !== 'toast';
         }
 
         // Finestre aperte, l'ultima è quella in primo piano: Novità,
@@ -1170,7 +1202,7 @@
                     <button type="button" data-off class="mt-1 -mb-2 py-3 text-xs text-gray-500 hover:text-gray-300 cursor-pointer">Disattiva le notifiche su questo dispositivo</button>
                 </div>`;
             document.body.appendChild(el);
-            lockPageScroll();
+            lockPageScroll(el, 'Notifiche');
             renderInbox(first);
             const panel = el.querySelector('[data-panel]');
             if (!reducedMotion()) {
@@ -1190,7 +1222,7 @@
                 closing = true;
                 // La barra delle sezioni risale mentre la tendina si chiude.
                 document.documentElement.classList.remove('dialog-open');
-                const done = () => { el.remove(); unlockPageScroll(); if (then) then(); };
+                const done = () => { el.remove(); unlockPageScroll(el); if (then) then(); };
                 if (reducedMotion()) return done();
                 el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: EASE_IN, fill: 'forwards' });
                 panel.animate([{ transform: 'none' }, { transform: 'translateY(calc(-100% - 80px))' }], { duration: 200, easing: EASE_IN, fill: 'forwards' }).onfinish = done;
@@ -1545,7 +1577,9 @@
         //   #c=Monza&view=telemetry&y=2023&vs=2024
         //   c    = circuito (nome come nel menu)
         //   view = "telemetry" | "delta" (assente = grafico dei tempi)
-        //   y    = anno principale della telemetria (assente = 2026)
+        //   y    = anno principale della telemetria (assente = l'ultimo con
+        //          dati). Dal 2026-12-30 nel link c'è sempre: senza, un link
+        //          mandato oggi l'anno dopo si sarebbe aperto su un altro giro
         //   vs   = anno di confronto della telemetria
         //   s    = "stagione" con #mode=stats: su telefono porta al racconto
         //          della stagione (tocco della notifica di fine stagione);
@@ -1578,7 +1612,7 @@
             p.set('c', select.value);
             if (chartViewMode === 'telemetry') {
                 p.set('view', 'telemetry');
-                if (telemetryPrimarySeason !== defaultTelemetrySeason(select.value)) p.set('y', telemetryPrimarySeason);
+                p.set('y', telemetryPrimarySeason);
                 if (telemetryCompareYear) p.set('vs', telemetryCompareYear);
             } else if (chartViewMode === 'delta') {
                 p.set('view', 'delta');
@@ -2036,25 +2070,43 @@
         }
         let telemetryStatsCtx = null; // { entries: [{entry, stats}], lastKey }
 
+        // Tratti in cui la telemetria dell'auto si è interrotta alla fonte
+        // (OpenF1): oltre 1,5 s tra due campioni con la velocità, o tra il via o
+        // il traguardo e il campione più vicino. Le pause più corte ci sono in
+        // quasi tutti i giri e sul grafico non si vedono.
+        const TELEMETRY_GAP_S = 1.5;
+        function telemetryGaps(entry) {
+            const gaps = [];
+            let last = 0;
+            const upTo = t => { if (t - last > TELEMETRY_GAP_S) gaps.push({ start: last, end: t }); };
+            entry.samples.forEach(s => { if (s.speed !== null) { upTo(s.t); last = s.t; } });
+            upTo(entry.lapTime);
+            return gaps;
+        }
+
         // Riassunto di un giro. Medie pesate sul tempo (i campioni non sono
         // equidistanti) e solo sui tratti con dati validi: i buchi della
-        // fonte (dropout OpenF1) non falsano le percentuali.
+        // fonte (dropout OpenF1) non falsano le percentuali. Con un buco i
+        // riquadri lo dicono ("dati parziali") e la velocità massima è quella
+        // ufficiale delle rilevazioni in pista, se più alta (topSpeed,
+        // build-telemetry.js).
         function computeLapStats(entry) {
             const speeds = entry.samples.map(s => s.speed).filter(v => typeof v === 'number');
             let throttleTime = 0, fullTime = 0, brakeTime = 0;
             for (let i = 0; i < entry.samples.length - 1; i++) {
                 const a = entry.samples[i];
                 const dt = entry.samples[i + 1].t - a.t;
-                if (typeof a.throttle !== 'number' || dt <= 0) continue;
+                if (typeof a.throttle !== 'number' || dt <= 0 || dt > TELEMETRY_GAP_S) continue;
                 throttleTime += dt;
                 if (a.throttle >= 98) fullTime += dt;
                 if (typeof a.brake === 'number' && a.brake > 0) brakeTime += dt;
             }
             return {
                 vmin: speeds.length ? Math.min(...speeds) : null,
-                vmax: speeds.length ? Math.max(...speeds) : null,
+                vmax: speeds.length ? Math.max(...speeds, entry.topSpeed || 0) : null,
                 fullPct: throttleTime > 0 ? Math.round(100 * fullTime / throttleTime) : null,
                 brakeSec: throttleTime > 0 ? brakeTime : null,
+                partial: telemetryGaps(entry).length > 0,
             };
         }
 
@@ -2144,7 +2196,8 @@
             if (key === ctx.lastKey) return; // stesso campione: niente da ridisegnare
             ctx.lastKey = key;
 
-            header.innerText = hoverT === null ? 'Riepilogo del giro' : `Valori a ${fmtDec(hoverT)} s del giro`;
+            const partial = ctx.entries.some(e => e.stats.partial);
+            header.innerText = hoverT === null ? `Riepilogo del giro${partial ? ' · dati parziali' : ''}` : `Valori a ${fmtDec(hoverT)} s del giro`;
             const colors = telemetryColors();
             grid.innerHTML = boxes.map(([label, values]) => `
                 <div class="bg-gray-900 rounded-lg border border-gray-800 px-3 py-2">
@@ -2517,23 +2570,14 @@
                 if (caption) caption.innerText = 'Telemetria non disponibile';
                 return;
             }
-            // Tratti in cui la telemetria dell'auto si è interrotta alla fonte
-            // (OpenF1): campioni senza velocità, mostrati come buchi nei tre
-            // grafici. Li segnaliamo a parole per non farli sembrare un bug.
+            // Tratti senza dati (telemetryGaps): nei tre grafici sono buchi. Li
+            // segnaliamo a parole per non farli sembrare un bug.
             const dropoutNote = (e, label) => {
-                // Raggruppa i campioni consecutivi senza velocità in "tratti".
-                const windows = [];
-                e.samples.forEach((s, i) => {
-                    if (s.speed !== null) return;
-                    const prevMissing = i > 0 && e.samples[i - 1].speed === null;
-                    if (prevMissing) windows[windows.length - 1].end = s.t;
-                    else windows.push({ start: s.t, end: s.t });
-                });
-                if (windows.length === 0) return '';
-                const f = v => v.toFixed(1).replace('.', ',');
-                const detail = windows.length === 1
-                    ? `tra ${f(windows[0].start)} e ${f(windows[0].end)} s`
-                    : `in ${windows.length} tratti (~${f(windows.reduce((sum, w) => sum + (w.end - w.start), 0))} s in totale)`;
+                const gaps = telemetryGaps(e);
+                if (gaps.length === 0) return '';
+                const detail = gaps.length === 1
+                    ? `tra ${fmtDec(gaps[0].start)} e ${fmtDec(gaps[0].end)} s`
+                    : `in ${gaps.length} tratti (~${fmtDec(gaps.reduce((sum, g) => sum + (g.end - g.start), 0))} s in totale)`;
                 return ` <span class="text-yellow-500" title="La telemetria dell'auto si è interrotta alla fonte (OpenF1): per quei tratti non esistono dati attendibili.">⚠️ ${label}dati OpenF1 assenti ${detail}</span>`;
             };
 
@@ -2543,7 +2587,7 @@
                     caption.innerHTML = `<span><span style="color:${colors[0]}">${escapeHtml(entry.driver)} '${yy(telemetryPrimarySeason)} — ${formatSecondsToTime(entry.lapTime)}</span> <span class="cap-vs">vs</span></span>`
                         + ` <span style="color:${colors[1]}">${escapeHtml(compareEntry.driver)} '${yy(telemetryCompareYear)} — ${formatSecondsToTime(compareEntry.lapTime)}</span>`;
                 } else {
-                    caption.innerHTML = `<span style="color:${colors[0]}">${escapeHtml(entry.driver)} (${escapeHtml(entry.team)}) — ${formatSecondsToTime(entry.lapTime)}</span>`;
+                    caption.innerHTML = `<span style="color:${colors[0]}">${escapeHtml(entry.driver)} '${yy(telemetryPrimarySeason)} (${escapeHtml(entry.team)}) — ${formatSecondsToTime(entry.lapTime)}</span>`;
                 }
                 caption.insertAdjacentHTML('beforeend', dropoutNote(entry, compareEntry ? `${escapeHtml(entry.driver)} '${yy(telemetryPrimarySeason)}: ` : '')
                     + (compareEntry ? dropoutNote(compareEntry, `${escapeHtml(compareEntry.driver)} '${yy(telemetryCompareYear)}: `) : ''));
@@ -2704,11 +2748,13 @@
             { key: 'stats', label: 'Statistiche' },
         ];
 
-        // Spunta verde o punto esclamativo rosso, ognuno nel suo cerchio: lo
-        // stato si capisce dalla forma anche senza distinguere i due colori.
+        // Spunta verde, punto esclamativo rosso o, se lo stato non si può
+        // leggere, trattino grigio, ognuno nel suo cerchio: lo stato si capisce
+        // dalla forma anche senza distinguere i colori.
         const DATA_STATUS_ICONS = {
             ok: '<svg class="header-icon is-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M7.9 12.4l2.8 2.8 5.4-5.8"/></svg>',
             error: '<svg class="header-icon is-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 7.4v5.4M12 16.4v.01"/></svg>',
+            unknown: '<svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M8.2 12h7.6"/></svg>',
         };
         function setDataStatus(status, text) {
             if (!dataSourceBadge) return;
@@ -2729,19 +2775,26 @@
                     return fetch(`status/${key}.json`, { cache: 'no-cache' });
                 }
             };
-            const results = await Promise.all(API_STATUS_SOURCES.map(async src => {
+            // Un file di stato che non si riesce a leggere (rete assente, sito
+            // che non risponde) non dice niente sull'aggiornamento: si guardano
+            // gli altri. Fino al 2026-12-30 contava come non riuscito, e aprendo
+            // l'app senza rete la riga elencava tutti i dati in rosso.
+            const results = (await Promise.all(API_STATUS_SOURCES.map(async src => {
                 try {
                     const res = await fetchStatus(src.key);
-                    if (!res.ok) return { ...src, ok: false, error: 'file di stato non trovato' };
+                    if (!res.ok) return null;
                     const data = await res.json();
                     return { ...src, ok: !!data.ok, error: data.error, lastRun: data.lastRun };
                 } catch (err) {
-                    return { ...src, ok: false, error: 'file di stato non raggiungibile' };
+                    return null;
                 }
-            }));
+            }))).filter(Boolean);
 
             const failing = results.filter(r => !r.ok);
-            if (failing.length === 0) {
+            if (!results.length) {
+                setDataStatus('unknown', navigator.onLine === false ? 'Senza connessione: dati salvati' : 'Stato degli aggiornamenti non disponibile');
+                dataSourceBadge.title = '';
+            } else if (failing.length === 0) {
                 // L'ultimo aggiornamento riuscito tra tutte le automazioni.
                 // Prima era il più vecchio: classifica, penalità, storico e
                 // passo gara girano solo domenica sera e lunedì, quindi nel
@@ -2751,10 +2804,9 @@
                 // segnalato dall'icona rossa qui sotto.
                 const runs = results.map(r => new Date(r.lastRun).getTime()).filter(t => !isNaN(t));
                 if (runs.length) {
-                    const d = new Date(Math.max(...runs));
-                    const dateStr = `${d.getDate()} ${ITALIAN_MONTHS[d.getMonth()].toLowerCase()}`;
-                    const timeStr = d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
-                    setDataStatus('ok', `Dati aggiornati al ${dateStr} alle ${timeStr}`);
+                    const last = Math.max(...runs);
+                    const timeStr = new Date(last).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
+                    setDataStatus('ok', `Dati aggiornati ${upToDate(last)} alle ${timeStr}`);
                 } else {
                     setDataStatus('ok', 'Dati aggiornati');
                 }
@@ -3094,8 +3146,7 @@
             driverRanking.innerHTML = standingsRowsHtml(standingsData.drivers, true);
             teamRanking.innerHTML = standingsRowsHtml(standingsData.constructors, false);
 
-            const updatedDate = new Date(standingsData.updatedAt).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
-            classificaMeta.innerText = `Aggiornato al ${updatedDate}`;
+            classificaMeta.innerText = `Aggiornato ${upToDate(standingsData.updatedAt, true)}`;
         }
 
         function toggleCalendarPanel() {
@@ -3103,6 +3154,14 @@
         }
 
         const ITALIAN_MONTHS = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
+
+        // "al 7 dicembre", "all'8 dicembre", "all'11 dicembre", "al 1° gennaio"
+        // (ora italiana), con o senza anno.
+        function upToDate(when, withYear) {
+            const parts = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(new Date(when));
+            const { day, month, year } = Object.fromEntries(parts.map(p => [p.type, p.value]));
+            return `${day === '8' || day === '11' ? "all'" : 'al '}${day === '1' ? '1°' : day} ${month}${withYear ? ` ${year}` : ''}`;
+        }
 
         // Formatta l'intervallo del weekend di gara (es. "6-8 Marzo", o
         // "28 Febbraio - 1 Marzo" se il weekend attraversa due mesi). Il
@@ -3501,8 +3560,13 @@
             // corso, la stessa gara del widget "Prossimo GP"), nascoste per
             // tutte le altre. Le stagioni storiche non hanno mai prove
             // libere (già escluse a monte in history/{anno}.json), quindi
-            // per quelle il confronto sotto è ininfluente.
-            const featuredRound = idPrefix === 'cal' ? determineFeaturedRace()?.round : undefined;
+            // per quelle il confronto sotto è ininfluente. A stagione finita il
+            // riquadro passa al primo GP di quella dopo (season): qui vale
+            // l'ultimo corso, quello con le prove libere salvate (fino al
+            // 2026-12-30 valeva il numero del GP nuovo, e a dicembre le prove
+            // di Abu Dhabi erano nascoste).
+            const featured = idPrefix === 'cal' ? determineFeaturedRace() : null;
+            const featuredRound = (featured?.season ? data.races.at(-1) : featured)?.round;
             return [...winterTests(data), ...data.races].map(r => {
                 const first = r.isTest ? testBestLaps(r)[0] : r.winner;
                 return `
@@ -3540,8 +3604,7 @@
             document.getElementById('calendarPanelTitle').innerText = `Calendario & Risultati ${calendarData.season}`;
             calendarList.innerHTML = renderRaceList(calendarData, 'cal');
 
-            const updatedDate = new Date(calendarData.updatedAt).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
-            calendarMeta.innerText = `Aggiornato al ${updatedDate}`;
+            calendarMeta.innerText = `Aggiornato ${upToDate(calendarData.updatedAt, true)}`;
         }
 
         // --- PANNELLO ANNI PRECEDENTI ---
@@ -3584,6 +3647,7 @@
         // Pagina sotto bloccata come per le Novità; la Classifica, su due
         // colonne, e le Stagioni hanno la finestra più larga. Compare sfumando (dialogEnter).
         const SEASON_PANELS = ['classificaPanel', 'calendarPanel', 'previousYearsPanel', 'newsPanel'];
+        const SEASON_PANEL_NAMES = ['Classifica', 'Calendario', 'Stagioni precedenti', 'News'];
         let panelDialogScrollY = null;
         let panelDialogClosing = false;
         function syncPanelDialog() {
@@ -3597,8 +3661,8 @@
             box.classList.toggle('max-w-lg', !wide);
             if (open && panelDialogScrollY === null) {
                 panelDialogScrollY = window.scrollY;
-                lockPageScroll();
                 dlg.style.display = 'flex';
+                lockPageScroll(dlg, SEASON_PANEL_NAMES[SEASON_PANELS.indexOf(open)]);
                 // Sempre dall'inizio: il riquadro è uno solo e teneva lo
                 // scorrimento dell'ultima volta, anche da una finestra
                 // all'altra (la Classifica si apriva a metà dopo un
@@ -3608,7 +3672,7 @@
             } else if (!open && panelDialogScrollY !== null) {
                 dlg.style.display = 'none';
                 panelDialogScrollY = null;
-                unlockPageScroll();
+                unlockPageScroll(dlg);
             }
         }
         // Chiusura (✕, tocco fuori, Esc): la finestra sfuma, poi i pannelli
@@ -5161,13 +5225,12 @@ void main() {
                 (duels || '<p class="text-sm text-gray-500">Nessun dato disponibile.</p>') +
                 '<p class="text-[11px] text-gray-500 mt-1">Chi si è qualificato davanti al compagno, gara per gara (posizione in qualifica, prima delle penalità in griglia).</p>');
 
-            const updated = new Date(data.updatedAt);
             // Su computer due colonne (GP e duelli | racconto e numeri della
             // stagione); su telefono le colonne si sciolgono (contents) e
             // l'ordine è GP, racconto, stagione in numeri, duelli.
             box.innerHTML = `<div class="contents md:block"><div class="order-1">${lastGpCard}</div><div class="order-4">${duelsCard}</div></div>
                 <div class="contents md:block">${storyCard ? `<div class="order-2" id="statsSeasonStory">${storyCard}</div>` : ''}<div class="order-3">${seasonCard}</div>
-                <p class="order-5 text-[11px] text-gray-600 -mt-2">Aggiornate al ${updated.getDate()} ${ITALIAN_MONTHS[updated.getMonth()].toLowerCase()}</p></div>`;
+                <p class="order-5 text-[11px] text-gray-600 -mt-2">Aggiornate ${upToDate(data.updatedAt)}</p></div>`;
             // Al posto di "Caricamento statistiche..." (o della stagione di
             // prima): sfuma in entrata invece di comparire di colpo.
             fadeIn(box);
@@ -5837,10 +5900,15 @@ void main() {
             updateChartViewToggleIcon();
 
             const filtered = currentFiltered;
-            if (currentChart) currentChart.destroy();
+            if (currentChart) { currentChart.destroy(); currentChart = null; }
+            chartContainer.querySelector('[data-no-delta]')?.remove();
             const ctx = poleCanvas.getContext('2d');
 
-            if (chartViewMode === 'delta') {
+            if (chartViewMode === 'delta' && filtered.length < 2) {
+                // Un anno solo (Madrid, Sepang, Istanbul...): niente da
+                // confrontare. Fino al 2026-12-30 restava un grafico vuoto.
+                chartContainer.insertAdjacentHTML('beforeend', `<p data-no-delta class="absolute inset-0 flex items-center justify-center text-center text-sm text-gray-400 px-4">Per questo circuito c'è solo la pole del ${filtered[0]?.year}: nessun altro anno con cui confrontarla.</p>`);
+            } else if (chartViewMode === 'delta') {
                 // Delta rispetto all'anno precedente per lo stesso circuito: null per il
                 // primo anno disponibile (nessun confronto possibile). Negativo = più
                 // veloce (verde), positivo = più lento (rosso).
@@ -5875,7 +5943,7 @@ void main() {
                                 grid: { color: '#2C2C2E' },
                                 ticks: {
                                     color: '#AEAEB2',
-                                    callback: function(value) { return (value > 0 ? '+' : '') + value.toFixed(1) + 's'; }
+                                    callback: function(value) { return (value > 0 ? '+' : '') + fmtDec(value) + ' s'; }
                                 }
                             },
                             x: { grid: { display: false }, ticks: { color: '#AEAEB2' } }
@@ -5887,7 +5955,7 @@ void main() {
                                     label: function(context) {
                                         const v = deltas[context.dataIndex];
                                         if (v === null) return ' Nessun anno precedente';
-                                        return ' ' + (v > 0 ? '+' : '') + v.toFixed(3) + 's rispetto al ' + filtered[context.dataIndex - 1].year;
+                                        return ' ' + (v > 0 ? '+' : '') + fmtDec(v, 3) + ' s rispetto al ' + filtered[context.dataIndex - 1].year;
                                     }
                                 }
                             }
@@ -6171,11 +6239,11 @@ void main() {
             el.__close = () => {
                 if (closing) return;
                 closing = true;
-                dialogLeave(el, () => { el.remove(); unlockPageScroll(); });
+                dialogLeave(el, () => { el.remove(); unlockPageScroll(el); });
             };
             el.addEventListener('click', e => { if (backdropClick(e, el) || e.target.hasAttribute('data-close')) el.__close(); });
             document.body.appendChild(el);
-            lockPageScroll();
+            lockPageScroll(el, title, previous?.__opener);
             if (!previous) dialogEnter(el, el.firstElementChild);
             return el;
         }
@@ -6338,9 +6406,6 @@ void main() {
                             </details>`).join('')}
                     </div>
                 </div>`;
-            // Pagina sotto bloccata mentre le Novità sono aperte (vedi
-            // lockPageScroll).
-            lockPageScroll();
             // Chiusura sfumata (dialogLeave); un secondo tocco nel frattempo
             // non conta.
             let closing = false;
@@ -6349,7 +6414,7 @@ void main() {
                 closing = true;
                 dialogLeave(el, () => {
                     el.remove();
-                    unlockPageScroll();
+                    unlockPageScroll(el);
                 });
             };
             el.addEventListener('click', ev => { if (backdropClick(ev, el) || ev.target.closest('[data-close]')) el.__close(); });
@@ -6374,6 +6439,8 @@ void main() {
                 shareLink(`F1 Pole Tracker - ${entry.title}`, `${location.origin}${location.pathname}#novita=${entry.date}`);
             };
             document.body.appendChild(el);
+            // Pagina sotto bloccata mentre le Novità sono aperte.
+            lockPageScroll(el, 'Novità del sito');
             dialogEnter(el, el.firstElementChild);
             try { localStorage.setItem(CHANGELOG_SEEN_KEY, entries[0].date); } catch (e) {}
             document.getElementById('changelogDot').style.display = 'none';

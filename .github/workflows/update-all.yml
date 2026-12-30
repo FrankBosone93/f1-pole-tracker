@@ -21,12 +21,13 @@ env:
 jobs:
   update-all:
     runs-on: ubuntu-latest
+    timeout-minutes: 60   # senza, un blocco durerebbe fino a 6 ore
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
 
@@ -35,72 +36,26 @@ jobs:
           git config user.name "F1 Pole Tracker Bot"
           git config user.email "actions@users.noreply.github.com"
 
-      # continue-on-error su ognuno dei 4 script: se uno fallisce (es. l'API
-      # esterna (OpenF1, Jolpica) momentaneamente non ha ancora i dati di un round,
-      # 404 osservato in un test reale), gli altri tre vanno comunque
-      # avanti invece di essere saltati tutti insieme - punto centrale di
-      # questo workflow rispetto a lanciarli singolarmente.
-      - name: Aggiorna pole position
-        id: poles
-        continue-on-error: true
-        run: node scripts/update-poles.js
-
-      # if: always() (non "solo se success"): status/poles.json va committato
-      # anche quando lo script fallisce, altrimenti il sito non vedrebbe mai
-      # l'indicatore rosso per questa automazione.
-      - name: Commit pole position (se cambiato)
-        if: always()
-        run: |
-          if git diff --quiet -- data.json status/poles.json; then
-            echo "Nessuna modifica (pole position)."
-          else
-            git add data.json status/poles.json
-            git commit -m "🏎️ Aggiornamento automatico pole position"
-            source scripts/lib/push-with-retry.sh
-            push_with_retry
-          fi
-
-      - name: Controlla penalità pole position
-        id: penalty
-        continue-on-error: true
-        run: node scripts/check-pole-penalty.js
-
-      - name: Commit penalità (se cambiato)
-        if: always()
-        run: |
-          if git diff --quiet -- data.json status/penalty.json; then
-            echo "Nessuna modifica (penalità)."
-          else
-            git add data.json status/penalty.json
-            git commit -m "🚩 Aggiornamento automatico avviso penalità pole"
-            source scripts/lib/push-with-retry.sh
-            push_with_retry
-          fi
-
-      - name: Aggiorna classifica campionato
-        id: standings
-        continue-on-error: true
-        run: node scripts/update-standings.js
-
-      - name: Commit classifica (se cambiato)
-        if: always()
-        run: |
-          if git diff --quiet -- standings.json status/standings.json; then
-            echo "Nessuna modifica (classifica)."
-          else
-            git add standings.json status/standings.json
-            git commit -m "🏆 Aggiornamento automatico classifica campionato"
-            source scripts/lib/push-with-retry.sh
-            push_with_retry
-          fi
-
+      # continue-on-error su ogni script e ogni salvataggio: se uno fallisce (es.
+      # l'API esterna (OpenF1, Jolpica) momentaneamente non ha ancora i dati di un
+      # round, 404 osservato in un test reale), gli altri vanno comunque avanti
+      # invece di essere saltati tutti insieme - punto centrale di questo workflow
+      # rispetto a lanciarli singolarmente. Il run fallisce in fondo.
+      # Il calendario per primo (dal 2026-12-30; prima era dopo la classifica):
+      # la classifica ne legge vittorie e date, e lanciando questo workflow dopo
+      # una gara contava una vittoria in meno.
       - name: Aggiorna calendario
         id: calendar
         continue-on-error: true
         run: node scripts/update-calendar.js
 
+      # if: always() (non "solo se success"): status/calendar.json va committato
+      # anche quando lo script fallisce, altrimenti il sito non vedrebbe mai
+      # l'indicatore rosso per questa automazione. Lo stesso per gli altri.
       - name: Commit calendario (se cambiato)
+        id: save_calendar
         if: always()
+        continue-on-error: true
         run: |
           # git status e non git diff: auto-circuits.json (circuiti nuovi riconosciuti
           # in automatico) la prima volta è un file nuovo, che git diff non vede.
@@ -110,10 +65,67 @@ jobs:
             git add calendar.json status/calendar.json $(ls auto-circuits.json 2>/dev/null)
             git commit -m "📅 Aggiornamento automatico calendario"
             source scripts/lib/push-with-retry.sh
-            push_with_retry
+            push_or_yield
           fi
 
-      # Legge la copia di calendar.json appena aggiornata dallo step sopra,
+      - name: Aggiorna pole position
+        id: poles
+        continue-on-error: true
+        run: node scripts/update-poles.js
+
+      - name: Commit pole position (se cambiato)
+        id: save_poles
+        if: always()
+        continue-on-error: true
+        run: |
+          if git diff --quiet -- data.json status/poles.json; then
+            echo "Nessuna modifica (pole position)."
+          else
+            git add data.json status/poles.json
+            git commit -m "🏎️ Aggiornamento automatico pole position"
+            source scripts/lib/push-with-retry.sh
+            push_or_yield
+          fi
+
+      - name: Controlla penalità pole position
+        id: penalty
+        continue-on-error: true
+        run: node scripts/check-pole-penalty.js
+
+      - name: Commit penalità (se cambiato)
+        id: save_penalty
+        if: always()
+        continue-on-error: true
+        run: |
+          if git diff --quiet -- data.json status/penalty.json; then
+            echo "Nessuna modifica (penalità)."
+          else
+            git add data.json status/penalty.json
+            git commit -m "🚩 Aggiornamento automatico avviso penalità pole"
+            source scripts/lib/push-with-retry.sh
+            push_or_yield
+          fi
+
+      - name: Aggiorna classifica campionato
+        id: standings
+        continue-on-error: true
+        run: node scripts/update-standings.js
+
+      - name: Commit classifica (se cambiato)
+        id: save_standings
+        if: always()
+        continue-on-error: true
+        run: |
+          if git diff --quiet -- standings.json status/standings.json; then
+            echo "Nessuna modifica (classifica)."
+          else
+            git add standings.json status/standings.json
+            git commit -m "🏆 Aggiornamento automatico classifica campionato"
+            source scripts/lib/push-with-retry.sh
+            push_or_yield
+          fi
+
+      # Legge la copia di calendar.json appena aggiornata dal primo passaggio,
       # nello stesso job: nessun rischio di leggerne una versione non
       # aggiornata (a differenza del workflow standalone, che gira in un job
       # separato). Per la stragrande maggioranza delle esecuzioni (stagione
@@ -124,7 +136,9 @@ jobs:
         run: node scripts/archive-finished-season.js
 
       - name: Commit storico (se è stato archiviato un nuovo anno)
+        id: save_history
         if: always()
+        continue-on-error: true
         run: |
           # git status e non git diff: un file nuovo (history/standings/{anno}.json)
           # git diff non lo vede.
@@ -141,7 +155,7 @@ jobs:
               git commit -m "🕰️ Archiviazione automatica stagione conclusa"
             fi
             source scripts/lib/push-with-retry.sh
-            push_with_retry
+            push_or_yield
           fi
 
       - name: Aggiorna telemetria pole position
@@ -150,7 +164,9 @@ jobs:
         run: node scripts/build-telemetry.js
 
       - name: Commit telemetria (se cambiato)
+        id: save_telemetry
         if: always()
+        continue-on-error: true
         run: |
           if [ -z "$(git status --porcelain -- telemetry.json status/telemetry.json tracks telemetry)" ]; then
             echo "Nessuna modifica (telemetria)."
@@ -158,7 +174,7 @@ jobs:
             git add telemetry.json status/telemetry.json tracks telemetry
             git commit -m "🏎️ Aggiornamento automatico telemetria pole position"
             source scripts/lib/push-with-retry.sh
-            push_with_retry
+            push_or_yield
           fi
 
       - name: Aggiorna passo gara
@@ -167,7 +183,9 @@ jobs:
         run: node scripts/build-race-pace.js
 
       - name: Commit passo gara (se cambiato)
+        id: save_pace
         if: always()
+        continue-on-error: true
         run: |
           if [ -z "$(git status --porcelain -- pace status/pace.json)" ]; then
             echo "Nessuna modifica (passo gara)."
@@ -175,7 +193,7 @@ jobs:
             git add pace status/pace.json
             git commit -m "🏁 Aggiornamento automatico passo gara"
             source scripts/lib/push-with-retry.sh
-            push_with_retry
+            push_or_yield
           fi
 
       - name: Aggiorna news
@@ -184,7 +202,9 @@ jobs:
         run: node scripts/update-news.js
 
       - name: Commit news (se cambiato)
+        id: save_news
         if: steps.news.outcome == 'success'
+        continue-on-error: true
         run: |
           if git diff --quiet -- news.json; then
             echo "Nessuna modifica a news.json."
@@ -192,7 +212,7 @@ jobs:
             git add news.json
             git commit -m "📰 Aggiornamento automatico news"
             source scripts/lib/push-with-retry.sh
-            push_with_retry
+            push_or_yield
           fi
 
       - name: Riepilogo
@@ -210,9 +230,9 @@ jobs:
           echo "| Passo gara | ${{ steps.pace.outcome == 'success' && '✅' || '❌' }} |" >> "$GITHUB_STEP_SUMMARY"
           echo "| News | ${{ steps.news.outcome == 'success' && '✅' || '❌' }} |" >> "$GITHUB_STEP_SUMMARY"
 
-      # Se anche solo uno script è fallito, il run resta segnato come
-      # fallito (X rosso su GitHub) pur avendo lasciato provare tutti gli
+      # Se anche solo uno script o un salvataggio è fallito, il run resta segnato
+      # come fallito (X rosso su GitHub) pur avendo lasciato provare tutti gli
       # altri - così un fallimento non passa inosservato.
-      - name: Fallisci il run se qualche automazione è fallita
-        if: steps.poles.outcome != 'success' || steps.penalty.outcome != 'success' || steps.standings.outcome != 'success' || steps.calendar.outcome != 'success' || steps.history.outcome != 'success' || steps.telemetry.outcome != 'success' || steps.pace.outcome != 'success' || steps.news.outcome != 'success'
+      - name: Fallisci il run se qualche automazione o salvataggio è fallito
+        if: steps.poles.outcome != 'success' || steps.penalty.outcome != 'success' || steps.standings.outcome != 'success' || steps.calendar.outcome != 'success' || steps.history.outcome != 'success' || steps.telemetry.outcome != 'success' || steps.pace.outcome != 'success' || steps.news.outcome != 'success' || steps.save_calendar.outcome == 'failure' || steps.save_poles.outcome == 'failure' || steps.save_penalty.outcome == 'failure' || steps.save_standings.outcome == 'failure' || steps.save_history.outcome == 'failure' || steps.save_telemetry.outcome == 'failure' || steps.save_pace.outcome == 'failure' || steps.save_news.outcome == 'failure'
         run: exit 1

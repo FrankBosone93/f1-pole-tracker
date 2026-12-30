@@ -36,6 +36,7 @@ async function removeExpired(endpoints, token) {
                 method: 'POST',
                 headers: { ...headersFor(token), 'Content-Type': 'application/json' },
                 body: JSON.stringify({ endpoints: endpoints.slice(i, i + 100) }),
+                signal: AbortSignal.timeout(20000),
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
         }

@@ -10,7 +10,8 @@
 //       c'è una qualifica con i risultati ma la sua pole non è in data.json;
 //   node scripts/pole-pending.js telemetry  -> stampa "true" se una pole della
 //       stagione con qualifica nelle ultime 72 ore non ha ancora la telemetria
-//       in telemetry.json (OpenF1 la pubblica a volte dopo i risultati);
+//       in telemetry.json (OpenF1 la pubblica a volte dopo i risultati), o ha
+//       quella di un altro giro perché la pole è cambiata;
 //   node scripts/pole-pending.js race       -> stampa "true" se una gara delle
 //       ultime 72 ore ha i risultati in calendar.json ma la classifica non è
 //       ancora aggiornata dopo la gara (standings.json) o manca il passo gara
@@ -32,6 +33,7 @@
 const fs = require('fs');
 const path = require('path');
 const { standingsIncludeRace } = require('./lib/standings-fresh');
+const { samePoleLap } = require('./lib/gp-data');
 const { surnameKey } = require('./lib/driver-names');
 
 const ROOT = path.join(__dirname, '..');
@@ -63,11 +65,11 @@ function main() {
         const now = Date.now();
         const missing = withQualy.filter(r => {
             const start = qualyStart(r);
+            const pole = poles.find(p => p.circuit === r.circuit);
             return start && now - start.getTime() < RECENT_HOURS * 3600000 &&
-                poles.some(p => p.circuit === r.circuit) &&
-                !telemetry.seasons?.[season]?.circuits?.[r.circuit];
+                pole && !samePoleLap(telemetry.seasons?.[season]?.circuits?.[r.circuit], pole);
         });
-        missing.forEach(r => console.error(`Telemetria mancante: ${r.circuit}`));
+        missing.forEach(r => console.error(`Telemetria mancante o di un altro giro: ${r.circuit}`));
         console.log(missing.length > 0);
     } else if (mode === 'race') {
         const standings = readOptional('standings.json');

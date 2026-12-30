@@ -15,7 +15,7 @@
 // è styles.css, un file del sito (scripts/build-css.js).
 
 const CACHE_NAME = 'f1-pole-tracker-v1';
-const CORE_ASSETS = ['./', './index.html', './styles.css', './manifest.json'];
+const CORE_ASSETS = ['./', './styles.css', './manifest.json'];
 // Stessi indirizzi dei tag <script> di index.html (versione e hash si
 // cambiano lì). Una versione diversa viene comunque salvata alla prima
 // apertura con la rete.
@@ -27,6 +27,13 @@ const CDN_ASSETS = [
 const DATA_ASSETS = ['./data.json', './calendar.json', './standings.json', './telemetry/index.json', './news.json', './forecast.json', './history/index.json', './changelog.json', './notifications.json'];
 
 const isCdn = url => url.startsWith('https://cdn.jsdelivr.net/');
+
+// Nome della copia salvata. I parametri (?t=..., ?v=...) non contano, così lo
+// stesso file non si accumula in decine di copie; e la pagina è una sola, che
+// si apra dalla cartella (il sito) o da index.html (l'app sulla schermata
+// Home). Fino al 2026-12-30 erano due copie, e si aggiornava solo quella
+// dell'indirizzo usato: senza rete dall'altro si apriva una pagina vecchia.
+const copyKey = url => url.split('?')[0].replace(/\/index\.html$/, '/');
 
 // File del sito sempre dalla rete, mai dalla cache del browser (GitHub Pages
 // la tiene valida 10 minuti): appena pubblicato, un service worker nuovo
@@ -63,6 +70,8 @@ self.addEventListener('activate', event => {
         // Versioni vecchie delle librerie (cambiate in index.html): non servono più.
         const cache = await caches.open(CACHE_NAME);
         for (const req of await cache.keys()) if (isCdn(req.url) && !CDN_ASSETS.includes(req.url)) await cache.delete(req);
+        // La seconda copia della pagina, di prima del 2026-12-30 (vedi copyKey).
+        await cache.delete('./index.html');
     })());
     self.clients.claim();
 });
@@ -131,9 +140,7 @@ self.addEventListener('fetch', event => {
     if (isCdn(request.url)) { event.respondWith(cacheFirst(event)); return; }
     // Altre risorse esterne (es. immagini delle notizie): gestite dal browser.
     if (new URL(request.url).origin !== self.location.origin) return;
-    // Il parametro di query (?t=..., ?v=...) è ignorato nella chiave, così lo
-    // stesso file non si accumula in decine di copie.
-    event.respondWith(networkFirst(event, request.url.split('?')[0]));
+    event.respondWith(networkFirst(event, copyKey(request.url)));
 });
 
 // --- Notifiche push (web app sulla schermata Home) ---------------------

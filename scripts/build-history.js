@@ -125,7 +125,11 @@ async function buildRaceEntry(year, race, raceSessions = [], colors = {}) {
     const round = race.round;
     const mappedCircuit = race.circuit;
     const date = race.schedule?.race?.date || race.date || null;
-    const weekendStart = race.schedule?.qualy?.date || date;
+    // Primo giorno del weekend: quello delle prime prove libere, come in
+    // calendar.json. Fino al 2026-12-30 era quello della qualifica, e nelle
+    // stagioni passate i weekend cominciavano di sabato. (Monaco 2021 nel file
+    // è corretto a mano: prove di giovedì, Jolpica ha il venerdì.)
+    const weekendStart = ['fp1', 'sprintQualy', 'qualy'].map(key => race.schedule?.[key]?.date).find(Boolean) || date;
 
     // Niente prove libere per le stagioni passate (su richiesta esplicita):
     // quei campi restano null e le righe non compaiono nella lista sessioni

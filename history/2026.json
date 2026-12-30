@@ -7,7 +7,7 @@
       "circuit": "Melbourne (Australia)",
       "raceName": "Australian Grand Prix",
       "date": "2026-03-08",
-      "weekendStart": "2026-03-07",
+      "weekendStart": "2026-03-06",
       "winner": {
         "driver": "George Russell",
         "team": "Mercedes"
@@ -371,7 +371,7 @@
       "circuit": "Shanghai (Cina)",
       "raceName": "Chinese Grand Prix",
       "date": "2026-03-15",
-      "weekendStart": "2026-03-14",
+      "weekendStart": "2026-03-13",
       "winner": {
         "driver": "Andrea Kimi Antonelli",
         "team": "Mercedes"
@@ -1075,7 +1075,7 @@
       "circuit": "Suzuka",
       "raceName": "Japanese Grand Prix",
       "date": "2026-03-29",
-      "weekendStart": "2026-03-28",
+      "weekendStart": "2026-03-27",
       "winner": {
         "driver": "Andrea Kimi Antonelli",
         "team": "Mercedes"
@@ -1444,7 +1444,7 @@
       "circuit": "Miami",
       "raceName": "Miami Grand Prix",
       "date": "2026-05-03",
-      "weekendStart": "2026-05-02",
+      "weekendStart": "2026-05-01",
       "winner": {
         "driver": "Andrea Kimi Antonelli",
         "team": "Mercedes"
@@ -2147,7 +2147,7 @@
       "circuit": "Montreal (Canada)",
       "raceName": "Canadian Grand Prix",
       "date": "2026-05-24",
-      "weekendStart": "2026-05-23",
+      "weekendStart": "2026-05-22",
       "winner": {
         "driver": "Andrea Kimi Antonelli",
         "team": "Mercedes"
@@ -2855,7 +2855,7 @@
       "circuit": "Monaco",
       "raceName": "Monaco Grand Prix",
       "date": "2026-06-07",
-      "weekendStart": "2026-06-06",
+      "weekendStart": "2026-06-05",
       "winner": {
         "driver": "Andrea Kimi Antonelli",
         "team": "Mercedes"
@@ -3224,7 +3224,7 @@
       "circuit": "Barcellona",
       "raceName": "Barcelona Grand Prix",
       "date": "2026-06-14",
-      "weekendStart": "2026-06-13",
+      "weekendStart": "2026-06-12",
       "winner": {
         "driver": "Lewis Hamilton",
         "team": "Ferrari"
@@ -3593,7 +3593,7 @@
       "circuit": "Red Bull Ring",
       "raceName": "Austrian Grand Prix",
       "date": "2026-06-28",
-      "weekendStart": "2026-06-27",
+      "weekendStart": "2026-06-26",
       "winner": {
         "driver": "George Russell",
         "team": "Mercedes"
@@ -3962,7 +3962,7 @@
       "circuit": "Silverstone",
       "raceName": "British Grand Prix",
       "date": "2026-07-05",
-      "weekendStart": "2026-07-04",
+      "weekendStart": "2026-07-03",
       "winner": {
         "driver": "Charles Leclerc",
         "team": "Ferrari"
@@ -4672,7 +4672,7 @@
       "circuit": "Spa-Francorchamps",
       "raceName": "Belgian Grand Prix",
       "date": "2026-07-19",
-      "weekendStart": "2026-07-18",
+      "weekendStart": "2026-07-17",
       "winner": {
         "driver": "Andrea Kimi Antonelli",
         "team": "Mercedes"
@@ -5045,7 +5045,7 @@
       "circuit": "Hungaroring",
       "raceName": "Hungarian Grand Prix",
       "date": "2026-07-26",
-      "weekendStart": "2026-07-25",
+      "weekendStart": "2026-07-24",
       "winner": {
         "driver": "Lando Norris",
         "team": "McLaren"
@@ -5416,7 +5416,7 @@
       "circuit": "Zandvoort",
       "raceName": "Dutch Grand Prix",
       "date": "2026-08-23",
-      "weekendStart": "2026-08-22",
+      "weekendStart": "2026-08-21",
       "winner": {
         "driver": "Lando Norris",
         "team": "McLaren"
@@ -6124,7 +6124,7 @@
       "circuit": "Monza",
       "raceName": "Italian Grand Prix",
       "date": "2026-09-06",
-      "weekendStart": "2026-09-05",
+      "weekendStart": "2026-09-04",
       "winner": {
         "driver": "Andrea Kimi Antonelli",
         "team": "Mercedes"
@@ -6497,7 +6497,7 @@
       "circuit": "Madrid",
       "raceName": "Spanish Grand Prix",
       "date": "2026-09-13",
-      "weekendStart": "2026-09-12",
+      "weekendStart": "2026-09-11",
       "winner": {
         "driver": "Andrea Kimi Antonelli",
         "team": "Mercedes"
@@ -6865,7 +6865,7 @@
       "circuit": "Baku (Azerbaijan)",
       "raceName": "Azerbaijan Grand Prix",
       "date": "2026-09-26",
-      "weekendStart": "2026-09-25",
+      "weekendStart": "2026-09-24",
       "winner": {
         "driver": "George Russell",
         "team": "Mercedes"
@@ -7237,7 +7237,7 @@
       "circuit": "Sepang (Malesia)",
       "raceName": "Bahrain Grand Prix",
       "date": "2026-10-04",
-      "weekendStart": "2026-10-03",
+      "weekendStart": "2026-10-02",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -7609,7 +7609,7 @@
       "circuit": "Singapore",
       "raceName": "Singapore Grand Prix",
       "date": "2026-10-11",
-      "weekendStart": "2026-10-10",
+      "weekendStart": "2026-10-09",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -8318,7 +8318,7 @@
       "circuit": "Austin (COTA)",
       "raceName": "United States Grand Prix",
       "date": "2026-10-25",
-      "weekendStart": "2026-10-24",
+      "weekendStart": "2026-10-23",
       "winner": {
         "driver": "Andrea Kimi Antonelli",
         "team": "Mercedes"
@@ -8690,7 +8690,7 @@
       "circuit": "Città del Messico",
       "raceName": "Mexico City Grand Prix",
       "date": "2026-11-01",
-      "weekendStart": "2026-10-31",
+      "weekendStart": "2026-10-30",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -9059,7 +9059,7 @@
       "circuit": "Interlagos (San Paolo)",
       "raceName": "São Paulo Grand Prix",
       "date": "2026-11-08",
-      "weekendStart": "2026-11-07",
+      "weekendStart": "2026-11-06",
       "winner": {
         "driver": "Lando Norris",
         "team": "McLaren"
@@ -9433,7 +9433,7 @@
       "circuit": "Las Vegas",
       "raceName": "Las Vegas Grand Prix",
       "date": "2026-11-22",
-      "weekendStart": "2026-11-21",
+      "weekendStart": "2026-11-20",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"
@@ -9804,7 +9804,7 @@
       "circuit": "Qatar (Lusail)",
       "raceName": "Qatar Grand Prix",
       "date": "2026-11-29",
-      "weekendStart": "2026-11-28",
+      "weekendStart": "2026-11-27",
       "winner": {
         "driver": "Andrea Kimi Antonelli",
         "team": "Mercedes"
@@ -10174,7 +10174,7 @@
       "circuit": "Abu Dhabi (Yas Marina)",
       "raceName": "Abu Dhabi Grand Prix",
       "date": "2026-12-06",
-      "weekendStart": "2026-12-05",
+      "weekendStart": "2026-12-04",
       "winner": {
         "driver": "Max Verstappen",
         "team": "Red Bull"

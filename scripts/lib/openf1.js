@@ -6,7 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { fetchJson, sleep } = require('./http');
+const { HttpError, fetchJson, sleep } = require('./http');
 
 // Il piano gratuito di OpenF1 consente 3 richieste/secondo e 30 al minuto: con
 // un backoff reattivo sui 429 (tentativi ravvicinati per pochi secondi) una
@@ -15,13 +15,29 @@ const { fetchJson, sleep } = require('./http');
 // così il limite non scatta quasi mai.
 const OPENF1_MIN_INTERVAL_MS = 2100;
 let openf1NextSlot = 0;
+// Un intoppo passeggero (rete, 5xx, nessuna risposta) si ritenta due volte (dal
+// 2026-12-30: prima ne bastava uno per segnare l'aggiornamento come non
+// riuscito). Se OpenF1 resta ferma, le richieste successive dello stesso script
+// fanno un solo tentativo, più breve: altrimenti un giro durerebbe decine di
+// minuti.
+let openf1Down = false;
 async function openf1Json(url) {
     const now = Date.now();
     const wait = Math.max(0, openf1NextSlot - now);
     openf1NextSlot = Math.max(now, openf1NextSlot) + OPENF1_MIN_INTERVAL_MS;
     if (wait > 0) await sleep(wait);
-    return fetchJson(url);
+    try {
+        const data = await fetchJson(url, openf1Down ? { timeoutMs: 10000 } : { retries: 3, retryDelays: [2000, 5000] });
+        openf1Down = false;
+        return data;
+    } catch (err) {
+        openf1Down = !(err instanceof HttpError) || err.status >= 500;
+        throw err;
+    }
 }
+// OpenF1 gratuita risponde 401 a tutto da mezz'ora prima a mezz'ora dopo ogni
+// sessione F1: non è un guasto, i dati arrivano al giro dopo.
+const isOpenF1Closed = err => err instanceof HttpError && err.status === 401;
 
 // Elenchi della stagione (meetings e sessions), chiesti da quasi tutti gli
 // script: una sola richiesta per run, e le liste filtrate (solo gare, solo
@@ -115,4 +131,4 @@ function circuitSlug(circuitName) {
         .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-module.exports = { openf1Json, openf1Meetings, openf1Sessions, CIRCUIT_MAP, circuitSlug };
+module.exports = { openf1Json, isOpenF1Closed, openf1Meetings, openf1Sessions, CIRCUIT_MAP, circuitSlug };
