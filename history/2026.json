@@ -562,7 +562,7 @@
             "position": 1,
             "driver": "George Russell",
             "team": "Mercedes",
-            "time": "0:33:38.998",
+            "time": "33:38.998",
             "retired": null,
             "tyres": "MS"
           },
@@ -1634,7 +1634,7 @@
             "position": 1,
             "driver": "Lando Norris",
             "team": "McLaren",
-            "time": "0:29:15.045",
+            "time": "29:15.045",
             "retired": null,
             "tyres": "M"
           },
@@ -2339,7 +2339,7 @@
             "position": 1,
             "driver": "George Russell",
             "team": "Mercedes",
-            "time": "0:28:50.951",
+            "time": "28:50.951",
             "retired": null,
             "tyres": "M"
           },
@@ -4154,7 +4154,7 @@
             "position": 1,
             "driver": "Andrea Kimi Antonelli",
             "team": "Mercedes",
-            "time": "0:26:12.129",
+            "time": "26:12.129",
             "retired": null,
             "tyres": "M"
           },
@@ -5608,7 +5608,7 @@
             "position": 1,
             "driver": "George Russell",
             "team": "Mercedes",
-            "time": "0:30:25.318",
+            "time": "30:25.318",
             "retired": null,
             "tyres": "M"
           },
@@ -7800,7 +7800,7 @@
             "position": 1,
             "driver": "Max Verstappen",
             "team": "Red Bull",
-            "time": "0:39:48.162",
+            "time": "39:48.162",
             "retired": null,
             "tyres": "I"
           },

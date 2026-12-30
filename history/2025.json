@@ -520,7 +520,7 @@
             "position": 1,
             "driver": "Lewis Hamilton",
             "team": "Ferrari",
-            "time": "0:30:39.965",
+            "time": "30:39.965",
             "retired": null,
             "tyres": "M"
           },
@@ -2182,7 +2182,7 @@
             "position": 1,
             "driver": "Lando Norris",
             "team": "McLaren",
-            "time": "0:36:37.647",
+            "time": "36:37.647",
             "retired": null,
             "tyres": "IS"
           },
@@ -4848,7 +4848,7 @@
             "position": 1,
             "driver": "Max Verstappen",
             "team": "Red Bull",
-            "time": "0:26:37.997",
+            "time": "26:37.997",
             "retired": null,
             "tyres": "M"
           },
@@ -7160,7 +7160,7 @@
             "position": 1,
             "driver": "Max Verstappen",
             "team": "Red Bull",
-            "time": "0:37:58.229",
+            "time": "37:58.229",
             "retired": null,
             "tyres": "M"
           },
@@ -8145,7 +8145,7 @@
             "position": 1,
             "driver": "Lando Norris",
             "team": "McLaren",
-            "time": "0:53:25.928",
+            "time": "53:25.928",
             "retired": null,
             "tyres": "MS"
           },
@@ -9130,7 +9130,7 @@
             "position": 1,
             "driver": "Oscar Piastri",
             "team": "McLaren",
-            "time": "0:26:51.033",
+            "time": "26:51.033",
             "retired": null,
             "tyres": "M"
           },

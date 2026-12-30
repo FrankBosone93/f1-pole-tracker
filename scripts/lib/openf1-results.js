@@ -65,9 +65,13 @@ const fmtGap = sec => {
     const m = Math.floor(sec / 60);
     return `+${m}:${(sec - m * 60).toFixed(3).padStart(6, '0')}`;
 };
+// Tempo totale del vincitore: le ore solo se ci sono ("1:23:06.801", Sprint
+// "33:17.667"), come lo scrive Jolpica. Fino al 2026-12-30 le Sprint dal 2023
+// uscivano con uno zero davanti ("0:33:17.667").
 const fmtRaceTime = sec => {
     const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), rest = sec - h * 3600 - m * 60;
-    return `${h}:${String(m).padStart(2, '0')}:${rest.toFixed(3).padStart(6, '0')}`;
+    const ss = rest.toFixed(3).padStart(6, '0');
+    return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
 };
 async function openf1RaceResults(session, driverNames, colors = {}) {
     const rows = await openf1Json(`https://api.openf1.org/v1/session_result?session_key=${session.session_key}`);
