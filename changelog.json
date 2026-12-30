@@ -1,6 +1,84 @@
 {
   "entries": [
     {
+      "date": "2026-12-30",
+      "title": "Changelog — 30 Dicembre 2026",
+      "sections": [
+        {
+          "title": "Risultati",
+          "items": [
+            "Nelle tabelle dei risultati ogni pilota ha la **barretta del colore della sua scuderia** e le **gomme usate**. In prove e qualifiche c'è anche il **distacco** dal più veloce.",
+            "Le trovi così in Prossimo GP, Calendario e Stagioni. Colori e distacchi ci sono per tutte le stagioni dal 2021, le gomme dal 2023.",
+            "In qualifica la gomma è quella del giro migliore. In gara ci sono tutti i treni usati, in ordine.",
+            "Nelle **Sprint** dal 2023 il tempo del vincitore non ha più uno zero davanti: a Baku 2023, per esempio, si legge 33:17.667.",
+            "**Sergio Pérez** è scritto con l'accento in tutto il sito."
+          ]
+        },
+        {
+          "title": "Soste e gomme",
+          "items": [
+            "Una **sosta** ora conta solo se il pilota **cambia le gomme**. Prima contava anche chi attraversava i box dietro la safety car o per una penalità.",
+            "Corrette le soste in **32 gare** dal 2023. Soste e gomme di tutte le 93 gare sono state confrontate con i dati ufficiali di **Pirelli**."
+          ]
+        },
+        {
+          "title": "Statistiche",
+          "items": [
+            "Corrette soste e strategie di cinque GP del 2026: **Melbourne, Monaco, Silverstone, Baku e Città del Messico**.",
+            "Se due strategie sono state usate dallo stesso numero di piloti, ora sono indicate **entrambe**."
+          ]
+        },
+        {
+          "title": "Passo gara",
+          "items": [
+            "Il grafico del **distacco** si legge anche nelle gare con **bandiera rossa**. Prima un picco altissimo schiacciava tutto il resto.",
+            "Toccando un giro si distingue chi si ferma, chi **passa dai box** senza cambiare gomme e chi è fermo con la **gara sospesa**.",
+            "Sui telefoni più stretti il riquadro con i dati del giro resta sempre dentro il grafico.",
+            "Corretti i tempi dei giri 4 e 5 di nove piloti a Città del Messico 2026."
+          ]
+        },
+        {
+          "title": "Notifiche",
+          "items": [
+            "Per riceverle ora basta toccare la **campanella** e attivarle: ti arriva subito un messaggio di benvenuto. Non c'è più nessun codice da mandare.",
+            "Puoi **disattivarle** quando vuoi, dalla stessa finestra.",
+            "Su iPhone trovi le istruzioni **passo per passo** per aggiungere il sito alla schermata Home.",
+            "Se il telefono perde l'iscrizione, il sito la **rinnova da solo** quando lo riapri."
+          ]
+        },
+        {
+          "title": "Dati dopo ogni sessione",
+          "items": [
+            "Dal 2027 i **risultati** arrivano circa **mezz'ora dopo la fine** di ogni sessione, a qualsiasi ora. Lo stesso vale per le statistiche e per le notifiche di pole e gara. Prima potevano volerci anche diverse ore.",
+            "Con **bandiere rosse o ritardi** il sito aspetta la fine vera della sessione."
+          ]
+        },
+        {
+          "title": "Test invernali",
+          "items": [
+            "Da gennaio i test invernali compaiono **in cima al Calendario**.",
+            "Nella settimana dei test prendono il posto del prossimo GP, con i **tempi di ogni giornata** aggiornati la sera.",
+            "Alla fine trovi un **riepilogo** con il giro migliore di ogni pilota e i giri di ogni scuderia, e arriva una **notifica** con il più veloce."
+          ]
+        },
+        {
+          "title": "Barra delle sezioni",
+          "items": [
+            "La barra con Qualifiche, Passo gara e Statistiche ha l'aspetto di quella di **iOS 27**, con icone piene.",
+            "Puoi **trascinare la pillola** da una sezione all'altra. Mentre la tocchi diventa una **lente** che ingrandisce icone e nomi.",
+            "Sul telefono, quando scorri, la barra si riduce in modo più fluido."
+          ]
+        },
+        {
+          "title": "In cima alla pagina",
+          "items": [
+            "Il titolo è in corsivo e sotto c'è la descrizione «Qualifiche, gare e statistiche di F1 dal 2021».",
+            "Accanto alla data dei dati una **spunta verde** dice che è tutto aggiornato, un **punto esclamativo rosso** che qualcosa non va. Mentre si caricano gira un anello."
+          ]
+        }
+      ]
+    },
+    {
       "date": "2026-12-26",
       "title": "Changelog — 26 Dicembre 2026",
       "sections": [
