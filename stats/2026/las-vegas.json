@@ -44,6 +44,31 @@
       "text": "**Mercedes** è già Campione del Mondo Costruttori 2026: titolo deciso ad Interlagos, con 3 gare d'anticipo."
     }
   ],
+  "grid": {
+    "Max Verstappen": 1,
+    "George Russell": 2,
+    "Lando Norris": 3,
+    "Isack Hadjar": 4,
+    "Arvid Lindblad": 5,
+    "Andrea Kimi Antonelli": 6,
+    "Pierre Gasly": 8,
+    "Franco Colapinto": 9,
+    "Charles Leclerc": 10,
+    "Lewis Hamilton": 11,
+    "Nico Hülkenberg": 12,
+    "Gabriel Bortoleto": 13,
+    "Alex Albon": 14,
+    "Rafael Câmara": 15,
+    "Sergio Pérez": 16,
+    "Oscar Piastri": 17,
+    "Fernando Alonso": 18,
+    "Valtteri Bottas": 19,
+    "Carlos Sainz": 20,
+    "Lance Stroll": 21,
+    "Oliver Bearman": 22,
+    "Liam Lawson": "pit lane"
+  },
+  "gridOfficial": true,
   "standings": {
     "drivers": [
       {

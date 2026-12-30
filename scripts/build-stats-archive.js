@@ -35,7 +35,7 @@ const { jolpicaRaces, jolpicaDriver } = require('./lib/jolpica');
 const { knownDriverNames } = require('./lib/driver-names');
 const { matchCircuitById } = require('./lib/f1-mapping');
 const { circuitSlug } = require('./lib/openf1');
-const { hasSprint, atCircuit, atCircuitFull } = require('./lib/title-clinches');
+const { hasSprint, atCircuit, atCircuitFull, andName: and } = require('./lib/title-clinches');
 
 const FIRST_YEAR = 2021; // prima stagione del sito
 const LAST_YEAR = 2025;  // dal 2026 ci pensa build-stats.js
@@ -53,9 +53,10 @@ const NEW_LAYOUT = { 'Barcellona': 2023, 'Singapore': 2023 };
 const PIT_LANE = {
     '2022-18': ['Gasly'],
     '2023-3': ['Pérez', 'Bottas'], '2023-4': ['Ocon', 'Hülkenberg'], '2023-7': ['Leclerc', 'Sargeant'],
-    '2023-9': ['de Vries', 'Magnussen'], '2023-12': ['Hülkenberg'], '2023-16': ['Sargeant'], '2023-17': ['Pérez'],
+    '2023-9': ['de Vries', 'Magnussen'], '2023-12': ['Hülkenberg'], '2023-15': ['Zhou'], '2023-16': ['Sargeant'], '2023-17': ['Pérez'],
     '2023-18': ['Alonso', 'Hülkenberg', 'Magnussen', 'Stroll'], '2023-19': ['Stroll'],
-    '2024-5': ['Sargeant'], '2024-7': ['Alonso'], '2024-9': ['Bottas'], '2024-10': ['Albon'], '2024-12': ['Pérez'],
+    '2024-3': ['Zhou'], '2024-5': ['Sargeant'], '2024-7': ['Alonso'], '2024-9': ['Bottas', 'Zhou'], '2024-10': ['Albon'],
+    '2024-11': ['Zhou'], '2024-12': ['Pérez'],
     '2024-13': ['Gasly'], '2024-15': ['Magnussen'], '2024-17': ['Hamilton', 'Ocon'], '2024-19': ['Russell'],
     '2024-20': ['Ocon'], '2024-21': ['Sainz'], '2024-22': ['Colapinto'],
     '2025-1': ['Bearman', 'Lawson'], '2025-2': ['Lawson'], '2025-6': ['Gasly'], '2025-7': ['Tsunoda'],
@@ -81,7 +82,6 @@ const gare = n => `${n} ${n === 1 ? 'gara' : 'gare'}`;
 const decimal = n => String(n).replace('.', ',');
 const points = n => `${decimal(n)} ${n === 1 ? 'punto' : 'punti'}`;
 const isDamp = weather => /umid/i.test(weather || ''); // pioggia in qualifica, ma pole con le slick
-const and = name => (/^e/i.test(name) ? 'ed ' : 'e ') + name;
 const text = (icon, t) => ({ icon, text: t });
 
 // Come poleFact di build-stats.js, con tre differenze: il primo anno dei dati
@@ -134,10 +134,10 @@ function officialGrid(key, results, driverOf, teamOf) {
         .sort((a, b) => a.position - b.position);
 }
 
-// Pole, vincitore e posizioni guadagnate e perse. Rispetto a raceFacts di
+// Pole, vincitore, posizioni guadagnate e perse. Rispetto a raceFacts di
 // build-stats.js il vincitore c'è sempre e si dice da dove è partito chi aveva
 // la pole, se non dal primo posto (nel 2021-2022 capita spesso: la griglia dei
-// weekend Sprint la decideva la Sprint). Doppietta e prima fila sono le stesse.
+// weekend Sprint la decideva la Sprint). Le altre frasi sono le stesse.
 function winnerAndMoves(race, pole) {
     const facts = [];
     const results = race.results.race, grid = race.results.qualy;
@@ -154,21 +154,7 @@ function winnerAndMoves(race, pole) {
         facts.push(text('🚀', `**${winner.driver}** vince partendo ${w === 1 ? 'dal primo posto in griglia' : `${w}°${comeback(w)}`}.`));
     }
 
-    const moves = results.filter(r => !r.retired).map(r => ({ r, s: start(r.driver) })).map(m => ({ ...m, gain: m.s.position - m.r.position }));
-    // A pari merito due nomi, o il primo e quanti altri. Dalla pit lane niente
-    // numero: non c'è un posto di partenza da cui contare.
-    const list = gain => {
-        const tied = moves.filter(m => m.gain === gain), number = ` (${gain > 0 ? '+' : ''}${gain})`;
-        const shown = (tied.length > 2 ? tied.slice(0, 1) : tied).map(m => `${m.r.driver}, ${m.s.pit ? 'dalla pit lane' : `da ${m.s.position}°`} a ${m.r.position}°`);
-        const onGrid = tied.filter(m => !m.s.pit).length;
-        if (tied.length > 2) return `${shown[0]}, e altri ${tied.length - 1} piloti${number}`;
-        if (onGrid) shown[onGrid - 1] += number;
-        return shown.length > 1 ? `${shown[0]}, ${and(shown[1])}` : shown[0];
-    };
-    const best = Math.max(...moves.map(m => m.gain)), worst = Math.min(...moves.map(m => m.gain));
-    if (best >= 3) facts.push(text('📈', `**Più posizioni guadagnate**: ${list(best)}.`));
-    if (worst <= -3) facts.push(text('📉', `**Più posizioni perse**: ${list(worst)}.`));
-    return [...facts, ...raceFacts(race, pole).filter(f => ['🤝', '🔒'].includes(f.icon))];
+    return [...facts, ...raceFacts(race, pole).filter(f => ['📈', '📉', '🤝', '🔒'].includes(f.icon))];
 }
 
 function fastestLapFact(results, driverOf) {

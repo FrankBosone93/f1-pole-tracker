@@ -13,7 +13,7 @@
     },
     {
       "icon": "📈",
-      "text": "**Più posizioni guadagnate**: Max Verstappen, da 5° a 2° (+3)."
+      "text": "**Più posizioni guadagnate**: Max Verstappen, da 5° a 2°, e altri 2 piloti (+3)."
     },
     {
       "icon": "📉",
@@ -61,6 +61,6 @@
   "story": {
     "text": "George Russell ha vinto al Red Bull Ring, ottava gara della stagione, trasformando in vittoria la pole conquistata in 1:06.113 con una strategia a 2 soste (Medium, Hard, Hard). Alle sue spalle Max Verstappen, risalito dal 5° al 2° posto e staccato di 1,611 s, precede Andrea Kimi Antonelli, terzo a 1,986 s e autore del giro più veloce in 1:10.374. Giornata difficile per Charles Leclerc, scattato secondo e finito ottavo: nessuno ha perso più posizioni di lui.",
     "model": "claude-opus-5-5",
-    "hash": "4c41dd4246cb02ef"
+    "hash": "8e9b0fd2f74b5254"
   }
 }

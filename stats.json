@@ -1,6 +1,6 @@
 {
   "year": 2026,
-  "updatedAt": "2026-12-30T11:17:22.613Z",
+  "updatedAt": "2026-12-30T18:13:55.769Z",
   "lastGp": {
     "round": 23,
     "circuit": "Abu Dhabi (Yas Marina)",
@@ -51,6 +51,31 @@
         "text": "**Mercedes** è già Campione del Mondo Costruttori 2026: titolo deciso ad Interlagos, con 3 gare d'anticipo."
       }
     ],
+    "grid": {
+      "Isack Hadjar": 1,
+      "Andrea Kimi Antonelli": 2,
+      "George Russell": 3,
+      "Max Verstappen": 4,
+      "Oscar Piastri": 5,
+      "Lewis Hamilton": 6,
+      "Lando Norris": 7,
+      "Charles Leclerc": 8,
+      "Arvid Lindblad": 9,
+      "Liam Lawson": 10,
+      "Pierre Gasly": 11,
+      "Nico Hülkenberg": 12,
+      "Franco Colapinto": 13,
+      "Oliver Bearman": 14,
+      "Carlos Sainz": 15,
+      "Gabriel Bortoleto": 16,
+      "Alex Albon": 17,
+      "Rafael Câmara": 18,
+      "Fernando Alonso": 19,
+      "Lance Stroll": 20,
+      "Valtteri Bottas": 21,
+      "Sergio Pérez": 22
+    },
+    "gridOfficial": true,
     "standings": {
       "drivers": [
         {

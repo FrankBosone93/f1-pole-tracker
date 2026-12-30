@@ -24,6 +24,7 @@
 
 const { surnameKey } = require('./driver-names');
 const { titleClinches, atCircuit } = require('./title-clinches');
+const { startOf } = require('./start-grid');
 // Casi in cui il titolo contiene già il nome del GP.
 const CIRCUIT_KEYS = new Set(['rimonta', 'ultimo', 'vittoria']);
 
@@ -48,12 +49,13 @@ const winnerOf = r => (r.results?.race || []).find(x => x.position === 1) || nul
 // race = gara del GP (calendar.json, con risultati); races = tutte le gare
 // della stagione; pole = pole del GP in data.json (o null); progress =
 // classifica dopo ogni GP (stats.json season.progress, può non avere ancora
-// questo GP: allora niente casi 1, 2 e 8).
+// questo GP: allora niente casi 1, 2 e 8); grid = griglia di partenza salvata
+// con il GP (stats.json lastGp.grid, vedi start-grid.js).
 // Restituisce { key, emoji, text, hasCircuit } o null senza risultati di
 // gara. hasCircuit: il titolo nomina già il GP (rimonta, ultimo GP,
 // vittoria semplice); negli altri casi notify-gp.js lo scrive nella riga
 // della gara (dal 2026-12-11).
-function gpTitle({ race, races, pole, progress = [] }) {
+function gpTitle({ race, races, pole, progress = [], grid }) {
     const results = race.results?.race || [];
     const winner = winnerOf(race);
     if (!winner) return null;
@@ -70,10 +72,9 @@ function gpTitle({ race, races, pole, progress = [] }) {
         if (clinch.costruttori?.decisoA === race.circuit) return t('costruttori', '🏆', `${clinch.costruttori.squadra} Campione Costruttori`);
     }
 
-    // 3. Rimonta: posizione in griglia (results.qualy = griglia di partenza,
-    // con le penalità), come nei fatti del GP.
-    const grid = (race.results?.qualy || []).find(g => same(g.driver, winner.driver))?.position;
-    if (grid >= COMEBACK_GRID) return t('rimonta', '🚀', `${W} vince ${atCircuit(race.circuit)} partendo ${grid}°`);
+    // 3. Rimonta: posto di partenza, come nei fatti del GP.
+    const from = startOf(race, grid)(winner.driver);
+    if (from?.position >= COMEBACK_GRID) return t('rimonta', '🚀', `${W} vince ${atCircuit(race.circuit)} ${from.pit ? 'dalla pit lane' : `partendo ${from.position}°`}`);
 
     // 4. Pole sfumata.
     if (pole && !same(pole.driver, winner.driver)) {

@@ -16,9 +16,10 @@
 //     2026-12-20, vedi qualiTimesInput).
 //
 // Legge i file già scaricati dalle altre automazioni (calendar.json,
-// data.json, standings.json, telemetry.json, pace/). Richieste esterne: i
-// messaggi della direzione gara dell'ultimo GP da OpenF1, per il racconto
-// (lib/race-control.js), e da Jolpica la classifica delle qualifiche della
+// data.json, standings.json, telemetry.json, pace/). Richieste esterne: per
+// l'ultimo GP i messaggi della direzione gara da OpenF1, per il racconto
+// (lib/race-control.js), e la griglia di partenza da OpenF1 o Jolpica
+// (lib/start-grid.js); da Jolpica anche la classifica delle qualifiche della
 // stagione, per i duelli tra compagni (calendar.json ha la griglia di
 // partenza, che con le penalità non dice chi è andato più forte in
 // qualifica), e la classifica del mondiale dopo ogni gara. Se Jolpica non
@@ -43,11 +44,12 @@ const { knownDriverNames, surnameKey } = require('./lib/driver-names');
 const { matchTeam, matchCircuitById } = require('./lib/f1-mapping');
 const { writeStatus } = require('./lib/status');
 const { raceControlEvents } = require('./lib/race-control');
+const { PIT_LANE, startGrid, startOf } = require('./lib/start-grid');
 const { circuitSlug } = require('./lib/openf1');
 const { standingsIncludeRace } = require('./lib/standings-fresh');
 const { warnDeadline, gpDataChecks } = require('./lib/gp-data');
 const { isCreditError, alertCreditExhausted, clearCreditAlert } = require('./lib/credit-alert');
-const { MAX_RACE, MAX_SPRINT, MAX_TEAM_RACE, MAX_TEAM_SPRINT, hasSprint, titleClinches, completeProgress, atCircuit, atCircuitFull, toName } = require('./lib/title-clinches');
+const { MAX_RACE, MAX_SPRINT, MAX_TEAM_RACE, MAX_TEAM_SPRINT, hasSprint, titleClinches, completeProgress, atCircuit, atCircuitFull, toName, andName } = require('./lib/title-clinches');
 const { surname } = require('./lib/gp-title');
 
 const ROOT = path.join(__dirname, '..');
@@ -110,11 +112,33 @@ function sprintFact(race) {
     return { icon: '🏃', text: `**Sprint**: vince ${surname(top[0].driver)}${behind}.` };
 }
 
-function raceFacts(race, pole) {
+// Posizioni guadagnate e perse rispetto alla partenza, se almeno 3. A pari
+// merito due nomi, o il primo e quanti altri (dal 2026-12-30: prima si diceva
+// solo il primo). Dalla pit lane niente numero: non c'è un posto di partenza da
+// cui contare. start: vedi startOf in lib/start-grid.js.
+function movesFacts(results, start) {
+    const moves = results.filter(r => !r.retired).map(r => ({ r, s: start(r.driver) }))
+        .filter(m => m.s).map(m => ({ ...m, gain: m.s.position - m.r.position }));
+    const list = gain => {
+        const tied = moves.filter(m => m.gain === gain), number = ` (${gain > 0 ? '+' : ''}${gain})`;
+        const shown = (tied.length > 2 ? tied.slice(0, 1) : tied).map(m => `${m.r.driver}, ${m.s.pit ? 'dalla pit lane' : `da ${m.s.position}°`} a ${m.r.position}°`);
+        const onGrid = tied.filter(m => !m.s.pit).length;
+        if (tied.length > 2) return `${shown[0]}, e altri ${tied.length - 1} piloti${number}`;
+        if (onGrid) shown[onGrid - 1] += number;
+        return shown.length > 1 ? `${shown[0]}, ${andName(shown[1])}` : shown[0];
+    };
+    const best = Math.max(...moves.map(m => m.gain)), worst = Math.min(...moves.map(m => m.gain));
+    const facts = [];
+    if (best >= 3) facts.push({ icon: '📈', text: `**Più posizioni guadagnate**: ${list(best)}.` });
+    if (worst <= -3) facts.push({ icon: '📉', text: `**Più posizioni perse**: ${list(worst)}.` });
+    return facts;
+}
+
+// grid = griglia di partenza salvata con il GP (lib/start-grid.js).
+function raceFacts(race, pole, grid) {
     const facts = [];
     const results = race.results.race;
-    const grid = race.results.qualy || [];
-    const gridOf = driver => grid.find(g => same(g.driver, driver))?.position;
+    const start = startOf(race, grid);
     const winner = results.find(r => r.position === 1);
 
     if (pole) {
@@ -124,20 +148,17 @@ function raceFacts(race, pole) {
         else if (row) facts.push({ icon: '🏁', text: `**${pole.driver}**, autore della pole, chiude ${row.position}°.` });
     }
 
-    const winnerGrid = winner && gridOf(winner.driver);
-    if (winner && winnerGrid > 1 && !(pole && same(pole.driver, winner.driver))) {
-        facts.push({ icon: '🚀', text: `**${winner.driver}** vince partendo ${winnerGrid}°${winnerGrid >= 6 ? `: rimonta di ${winnerGrid - 1} posizioni` : ''}.` });
+    const from = winner && start(winner.driver);
+    if (from?.position > 1 && !(pole && same(pole.driver, winner.driver))) {
+        const where = from.pit ? 'dalla pit lane' : `${from.position}°${from.position >= 6 ? `: rimonta di ${from.position - 1} posizioni` : ''}`;
+        facts.push({ icon: '🚀', text: `**${winner.driver}** vince partendo ${where}.` });
     }
 
-    const moves = results.filter(r => !r.retired && gridOf(r.driver)).map(r => ({ r, gain: gridOf(r.driver) - r.position }));
-    const up = moves.reduce((a, b) => (!a || b.gain > a.gain ? b : a), null);
-    const down = moves.reduce((a, b) => (!a || b.gain < a.gain ? b : a), null);
-    if (up && up.gain >= 3) facts.push({ icon: '📈', text: `**Più posizioni guadagnate**: ${up.r.driver}, da ${up.r.position + up.gain}° a ${up.r.position}° (+${up.gain}).` });
-    if (down && down.gain <= -3) facts.push({ icon: '📉', text: `**Più posizioni perse**: ${down.r.driver}, da ${down.r.position + down.gain}° a ${down.r.position}° (${down.gain}).` });
+    facts.push(...movesFacts(results, start));
 
     const p2 = results.find(r => r.position === 2);
     if (winner && p2 && winner.team === p2.team) facts.push({ icon: '🤝', text: `**Doppietta ${winner.team}**: ${surname(winner.driver)} davanti ${toName(surname(p2.driver))}.` });
-    const front = grid.filter(g => g.position <= 2);
+    const front = (race.results.qualy || []).filter(g => g.position <= 2);
     if (front.length === 2 && front[0].team === front[1].team) facts.push({ icon: '🔒', text: `**Prima fila** tutta ${front[0].team}.` });
     return facts;
 }
@@ -196,11 +217,11 @@ function topSpeedFact(year, circuit) {
 
 // Fatti ricavati dai dati del sito: tutti tranne le frasi sul mondiale
 // (championshipFacts), che valgono solo subito dopo il GP.
-function dataFacts(season, race, pole, poles) {
+function dataFacts(season, race, pole, poles, grid) {
     return [
         poleFact(season, race.circuit, poles),
         sprintFact(race),
-        ...raceFacts(race, pole),
+        ...raceFacts(race, pole, grid),
         ...paceFacts(season, race.circuit, race.results.race),
         topSpeedFact(season, race.circuit),
     ].filter(Boolean);
@@ -221,7 +242,7 @@ const SOURCE_ICONS = [['⏱️', '🌧️'], ['⚡'], ['🛞'], ['🔧'], ['💨
 function archivedFacts(season, race, poles, archived) {
     if (!race.results.qualy?.length) return archived.facts;
     const pole = poles.find(p => p.year === season && p.circuit === race.circuit);
-    const facts = dataFacts(season, race, pole, poles);
+    const facts = dataFacts(season, race, pole, poles, archived.grid);
     const has = (list, icons) => list.some(f => icons.includes(f.icon));
     if (SOURCE_ICONS.some(icons => has(archived.facts, icons) && !has(facts, icons))) return archived.facts;
     const updated = [...facts, ...archived.facts.filter(f => CHAMPIONSHIP_ICONS.includes(f.icon))];
@@ -309,14 +330,19 @@ function championshipFacts(season, race, races, after, clinches = null) {
     return facts;
 }
 
+// Posto in griglia di un pilota per i racconti: numero, "pit lane" o null.
+const gridFor = (race, grid) => driver => {
+    const from = startOf(race, grid)(driver);
+    return from?.pit ? PIT_LANE : from?.position ?? null;
+};
+
 // Dati passati a Claude per il racconto del GP: solo quello che il sito sa,
 // e solo del GP della domenica (qualifica, gara, direzione gara della gara).
 // La classifica è quella subito dopo il GP (standingsAfterGp, come
 // championshipFacts), null finché non c'è.
-function storyInput(season, race, pole, facts, after, raceControl) {
+function storyInput(season, race, pole, facts, after, raceControl, grid) {
     const results = race.results.race;
-    const grid = race.results.qualy || [];
-    const gridOf = driver => grid.find(g => same(g.driver, driver))?.position ?? null;
+    const gridOf = gridFor(race, grid);
     return {
         gp: `${race.circuit} ${season}, gara ${race.round} della stagione`,
         pole: pole ? { pilota: pole.driver, squadra: pole.team, tempo: pole.timeStr, meteoQualifica: pole.weather || null } : null,
@@ -464,14 +490,13 @@ async function seasonProgress(season, done, previous, names) {
 // compagni. stats = numeri e duelli dei soli GP disputati (vedi main), così
 // pole e qualifica del GP successivo non cambiano i dati prima della sua gara.
 const SEASON_FACT_ICONS = new Set(['🚀', '🤝', '🔒', '🌧️']); // rimonte, doppiette, prime file, pole sul bagnato
-function seasonStoryInput(season, races, done, poles, stats, gpFacts) {
+function seasonStoryInput(season, races, done, poles, stats, gpData) {
     const seasonPoles = poles.filter(p => p.year === season);
     const gare = done.map(r => {
         const pole = seasonPoles.find(p => p.circuit === r.circuit);
-        const grid = r.results.qualy || [];
-        const gridOf = driver => grid.find(g => same(g.driver, driver))?.position ?? null;
+        const gridOf = gridFor(r, gpData.get(r.circuit)?.grid);
         const sprint = (r.results.sprintRace || []).find(x => x.position === 1 && !x.retired);
-        const fatti = (gpFacts.get(r.circuit) || []).filter(f => SEASON_FACT_ICONS.has(f.icon)).map(f => f.text.replace(/\*\*/g, ''));
+        const fatti = (gpData.get(r.circuit)?.facts || []).filter(f => SEASON_FACT_ICONS.has(f.icon)).map(f => f.text.replace(/\*\*/g, ''));
         return {
             gara: r.round,
             circuito: r.circuit,
@@ -604,11 +629,24 @@ function qualiTimesInput(season, races, poles) {
 async function buildGp(season, race, races, poles, standings, isLast, prev, facts = null, clinches = null, storyGate = null) {
     const pole = poles.find(p => p.year === season && p.circuit === race.circuit);
     const after = isLast ? standingsAfterGp(season, race, races, standings, prev) : (prev?.standings || null);
+    // Griglia di partenza (lib/start-grid.js): si chiede finché non è quella
+    // ufficiale. Se le fonti non rispondono resta quella di prima, o la
+    // tabella Qualifiche del sito.
+    let { grid, gridOfficial } = prev || {};
+    if (isLast && !gridOfficial) {
+        try {
+            ({ grid, official: gridOfficial } = await startGrid(season, race));
+        } catch (err) {
+            console.warn(`⚠️  ${race.circuit}: griglia di partenza non disponibile (${err.message}).`);
+        }
+        if (!gridOfficial) pending.push(`griglia ufficiale di ${race.circuit} su Jolpica`);
+    }
     const gp = {
         round: race.round,
         circuit: race.circuit,
         date: race.date,
-        facts: facts || [...dataFacts(season, race, pole, poles), ...championshipFacts(season, race, races, after, clinches)],
+        facts: facts || [...dataFacts(season, race, pole, poles, grid), ...championshipFacts(season, race, races, after, clinches)],
+        ...(grid ? { grid, gridOfficial } : {}),
     };
     if (after) gp.standings = after; // classifica subito dopo il GP, vedi standingsAfterGp
     gp.raceControl = prev?.raceControl;
@@ -626,7 +664,7 @@ async function buildGp(season, race, races, poles, standings, isLast, prev, fact
     let story = null;
     try {
         const { gpStory } = require('./lib/gp-story');
-        story = await gpStory(storyInput(season, race, pole, gp.facts, after, gp.raceControl), prev?.story);
+        story = await gpStory(storyInput(season, race, pole, gp.facts, after, gp.raceControl, grid), prev?.story);
     } catch (err) {
         pending.push(`racconto di ${race.circuit}`);
         if (isCreditError(err)) creditExhausted = true;
@@ -721,7 +759,7 @@ async function main() {
         round: r.round, circuit: r.circuit, standings: readJson(`stats/${season}/${circuitSlug(r.circuit)}.json`)?.standings,
     }))), races);
     const gps = [];
-    const gpFacts = new Map(); // circuito -> fatti del GP, per il racconto della stagione
+    const gpData = new Map(); // circuito -> GP (fatti e griglia), per il racconto della stagione
     let lastGp = null;
     for (const race of done) {
         const isLast = race === done[done.length - 1];
@@ -737,7 +775,7 @@ async function main() {
             writeJsonIfChanged(file, gp);
         }
         gps.push({ round: race.round, circuit: race.circuit, file });
-        gpFacts.set(race.circuit, gp?.facts || []);
+        gpData.set(race.circuit, gp);
         if (isLast) lastGp = gp;
     }
 
@@ -777,7 +815,7 @@ async function main() {
                     progress: stats.progress,
                     qualyDuels: qualifyings ? qualyDuels(qualifyings.filter(q => doneCircuits.has(q.circuit))) : stats.qualyDuels,
                 };
-                const input = seasonStoryInput(season, races, done, poles, storyStats, gpFacts);
+                const input = seasonStoryInput(season, races, done, poles, storyStats, gpData);
                 const story = await seasonStory(input, prevStory);
                 stats.story = story ? (story === prevStory ? prevStory : { ...story, round: lastRace.round, circuit: lastRace.circuit }) : prevStory;
             } catch (err) {

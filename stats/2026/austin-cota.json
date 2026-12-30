@@ -13,7 +13,7 @@
     },
     {
       "icon": "📈",
-      "text": "**Più posizioni guadagnate**: Gabriel Bortoleto, da 22° a 13° (+9)."
+      "text": "**Più posizioni guadagnate**: Gabriel Bortoleto, da 21° a 13° (+8)."
     },
     {
       "icon": "📉",
@@ -44,6 +44,31 @@
       "text": "**Titolo già a Città del Messico** se Antonelli ne esce con più di 100 punti di vantaggio su tutti gli avversari."
     }
   ],
+  "grid": {
+    "Andrea Kimi Antonelli": 1,
+    "Max Verstappen": 2,
+    "Isack Hadjar": 3,
+    "Charles Leclerc": 4,
+    "Lewis Hamilton": 5,
+    "George Russell": 6,
+    "Oscar Piastri": 7,
+    "Lando Norris": 8,
+    "Liam Lawson": 9,
+    "Pierre Gasly": 10,
+    "Nico Hülkenberg": 11,
+    "Fernando Alonso": 12,
+    "Oliver Bearman": 13,
+    "Arvid Lindblad": 14,
+    "Esteban Ocon": 15,
+    "Carlos Sainz": 16,
+    "Alex Albon": 17,
+    "Sergio Pérez": 18,
+    "Valtteri Bottas": 19,
+    "Franco Colapinto": 20,
+    "Gabriel Bortoleto": 21,
+    "Lance Stroll": 22
+  },
+  "gridOfficial": true,
   "raceControl": [
     {
       "giro": 2,
@@ -73,6 +98,6 @@
   "story": {
     "text": "Ad Austin Andrea Kimi Antonelli ha trasformato la pole in vittoria con una sola sosta (Medium → Hard), chiudendo con 13,078 s su Charles Leclerc. Il ferrarista, partito quarto, ha firmato il giro più veloce in 1:37.976, mentre Max Verstappen ha chiuso terzo a 17,485 s. George Russell, penalizzato di 5 secondi al giro 9, è arrivato ottavo. Antonelli sale a 365 punti, 123 più di Russell, e potrà prendersi il titolo già a Città del Messico se ne uscirà con più di 100 punti di vantaggio su tutti.",
     "model": "claude-opus-5-5",
-    "hash": "7330c5c1fb747b2f"
+    "hash": "1fee98e2a78f7ec9"
   }
 }

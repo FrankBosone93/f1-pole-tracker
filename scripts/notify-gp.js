@@ -133,7 +133,8 @@ function buildReport() {
     const stats = readJson('stats.json');
     const progress = Number(stats?.year) === year
         ? completeProgress(stats.season?.progress || [], (stats.gps || []).map(g => ({ ...g, standings: readJson(g.file)?.standings }))) : [];
-    const narrative = gpTitle({ race, races: calendar.races || [], pole: pole || null, progress });
+    const grid = statsHaveGp(stats, year, circuit) ? stats.lastGp.grid : null;
+    const narrative = gpTitle({ race, races: calendar.races || [], pole: pole || null, progress, grid });
 
     const lines = [];
     // La pole già arrivata con la notifica del sabato (notify-pole.js) non si

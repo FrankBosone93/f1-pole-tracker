@@ -44,6 +44,31 @@
       "text": "**Velocità massima** nel giro di pole: 317 km/h (2025: 324 km/h)."
     }
   ],
+  "grid": {
+    "Andrea Kimi Antonelli": 1,
+    "Charles Leclerc": 2,
+    "Lewis Hamilton": 3,
+    "George Russell": 4,
+    "Isack Hadjar": 5,
+    "Lando Norris": 6,
+    "Max Verstappen": 7,
+    "Oscar Piastri": 8,
+    "Arvid Lindblad": 9,
+    "Liam Lawson": 10,
+    "Gabriel Bortoleto": 11,
+    "Nico Hülkenberg": 12,
+    "Oliver Bearman": 13,
+    "Carlos Sainz": 14,
+    "Pierre Gasly": 15,
+    "Alex Albon": 16,
+    "Esteban Ocon": 17,
+    "Valtteri Bottas": 18,
+    "Franco Colapinto": 19,
+    "Sergio Pérez": 20,
+    "Lance Stroll": 22,
+    "Fernando Alonso": "pit lane"
+  },
+  "gridOfficial": true,
   "raceControl": [
     {
       "giro": 5,
