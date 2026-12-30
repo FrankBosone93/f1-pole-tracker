@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=e53172d40d">
+    <link rel="stylesheet" href="styles.css?v=4c2a9eb2ad">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -117,7 +117,7 @@
         .tab-bar button:active { transform: scale(.94); }
         /* Dal 2026-12-17 la barra c'è anche su computer, al posto
            dell'interruttore in alto (#modeToggle, nascosto ovunque): ferma
-           nell'intestazione, tra la riga delle Novità e "Scegli un circuito"
+           nella testata, dal 2026-12-30 a destra della scelta del circuito
            (#tabBarDesktopSlot, spostata da placeHeaderControls), senza
            rimpicciolimento. Il passaggio del mouse schiarisce lo sfondo delle
            sezioni non attive. */
@@ -129,13 +129,13 @@
         }
         #tabBarDesktopSlot .tab-bar { position: static; justify-content: flex-start; transform: none; visibility: visible; transition: none; }
         #tabBarDesktopSlot .tab-bar-glass { transform: none; transition: none; }
-        /* Versione compatta: icona e nome affiancati, per stare nello spazio
-           tra le Novità e la scelta del circuito senza allungare l'intestazione.
+        /* Versione compatta: icona e nome affiancati, alta 46px come il menu
+           del circuito che ha accanto.
            Nomi da 11px e non di più: sotto la lente ogni voce cresce del 16%
            attorno al suo centro, e con quelli da 13px il nome arrivava a
            toccare l'icona della sezione dopo. */
         #tabBarDesktopSlot .tab-bar button { flex-direction: row; justify-content: center; flex: 1 1 0; gap: 6px; width: auto; height: 38px; margin: 0; padding: 0 4px; font-size: 11px; }
-        /* Larga quanto il menu "Scegli un circuito" (colonna md:w-80, 320px). */
+        /* Larga quanto la sua colonna nella testata (320px). */
         #tabBarDesktopSlot .tab-bar-glass { width: 20rem; box-sizing: border-box; }
         /* flex: none: senza, le icone si stringevano per far posto alle scritte
            (14, 8 e 9 px invece di 19, tutte diverse). */
@@ -157,40 +157,118 @@
         .tab-lens { position: fixed; z-index: 41; visibility: hidden; pointer-events: none; }
         .tab-bar-glass.lens button { transition: none; }
         .tab-bar-glass.lens .tab-bar-blob { transform: none; transition: none; }
-        /* Tasti della stagione sotto il riquadro "Prossimo GP" (computer):
-           quattro in riga se c'è posto (schermi da 1180px, riquadro da
-           360px), altrimenti due per riga invece di tagliare le scritte. Fino
-           al 2026-12-30 le colonne si contavano da sole (auto-fit), e tra 900
-           e 1180px venivano tre tasti sopra e uno sotto. */
-        #seasonButtonsDesktopSlot #seasonButtons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        @media (min-width: 1180px) { #seasonButtonsDesktopSlot #seasonButtons { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-        /* Computer (dal 2026-12-17), nelle Qualifiche: scelta del circuito
-           allineata ai quattro tasti sotto il "Prossimo GP": le due colonne
-           dell'intestazione hanno la stessa altezza e i due blocchi stanno in
-           fondo a ciascuna (margin-top: auto), con tasti e menu alti 40px.
-           La barra delle sezioni sta nello spazio sopra, sotto le Novità. */
-        #tabBarDesktopSlot { margin-top: 17px; }
-        /* La scritta "Scegli un circuito:" non si vede (su computer dal
-           2026-12-17, sul telefono dal 2026-12-26): resta solo per la lettura
-           dello schermo (.sr-only). Su computer la pillola sta subito sotto le
-           Novità e il menu in fondo alla colonna, allineato ai tasti. */
-        body.quali-wide header { align-items: stretch; padding-bottom: .5rem; }
-        body.quali-wide header > div:first-child { display: flex; flex-direction: column; }
-        body.quali-wide #sectionControls { margin-top: auto; padding-top: .75rem; }
-        body.quali-wide #featuredRaceWidgetDesktop { display: flex; flex-direction: column; margin-bottom: 0; }
-        body.quali-wide #seasonButtonsDesktopSlot { margin-top: auto; padding-top: .5rem; }
-        #seasonButtonsDesktopSlot #seasonButtons button { height: 40px; font-size: 11px; padding-top: 0; padding-bottom: 0; }
+        /* --- Testata su computer (body.desk, vedi applyLayoutMode) ---
+           Dal 2026-12-30 la stessa in tutte le sezioni, così cambiando sezione
+           non si sposta niente. Prima riga: titolo con le righe piccole e, a
+           destra, il riquadro del prossimo GP. Seconda riga: la scelta del
+           circuito (nelle Statistiche quella del GP), la barra delle sezioni e
+           i quattro tasti della stagione. Prima circuito e barra stavano a
+           sinistra uno sotto l'altro, tasti e riquadro a destra, e solo nelle
+           Qualifiche. Righe della griglia: 1-3 titolo, sottotitolo e righe
+           piccole, 4 i comandi, 5 i risultati aperti dal riquadro. Accanto alla
+           barra servono 16px: la lente, trascinata fino in fondo, esce di 14. */
+        body.desk header { display: grid; grid-template: auto auto 1fr auto auto / minmax(0, 1fr) 320px minmax(0, 1fr); column-gap: 16px; align-items: start; margin-bottom: 16px; }
+        body.desk header > div { display: contents; }
+        body.desk :is(#headTitle, #headSub, #headNotes, #sectionControls) { grid-column: 1; }
+        body.desk #headTitle h1 { white-space: nowrap; }
+        body.desk #headSub { grid-row: 2; }
+        body.desk #headNotes { grid-row: 3; }
+        body.desk #featuredRaceWidgetDesktop { display: grid; grid-area: 1 / 2 / 4 / -1; align-self: stretch; }
+        body.desk :is(#sectionControls, #tabBarDesktopSlot, #seasonButtonsDesktopSlot) { display: block; grid-row: 4; margin: 12px 0 0; }
+        body.desk #sectionControls > div { width: auto; }
+        body.desk #circuitSelect { height: 46px; }
+        body.desk #tabBarDesktopSlot { grid-column: 2; }
+        body.desk #seasonButtonsDesktopSlot { grid-column: 3; align-self: center; }
+        /* Tasti bassi 36px, ma si toccano per 46 come quello che hanno accanto. */
+        #seasonButtonsDesktopSlot #seasonButtons button { position: relative; height: 36px; padding-top: 0; padding-bottom: 0; font-size: 11px; }
+        #seasonButtonsDesktopSlot #seasonButtons button::after { content: ''; position: absolute; inset: -5px 0; }
+        body.desk :is(#paceView, #statsView) { margin-top: 0; }
+        /* Riquadro del prossimo GP (gpCardHtml): nome, date e conto alla
+           rovescia su una riga; sotto, una colonna per sessione (--n), larga
+           almeno quanto le sue scritte. */
+        .gp-card { padding: 12px 18px; border-radius: var(--radius-xl); background: #1C1C1E; }
+        .gp-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #2C2C2E; }
+        .gp-head > .featured-countdown { margin-left: auto; font-size: 17px; line-height: 21px; }
+        .gp-sessions { display: grid; grid-template-columns: repeat(var(--n), 1fr); font-size: 13px; line-height: 17px; white-space: nowrap; }
+        .gp-sessions > div { position: relative; padding: 0 8px 0 14px; }
+        .gp-dot { position: absolute; left: 0; top: 5px; width: 7px; height: 7px; border-radius: 50%; }
+        .gp-label { margin-bottom: 2px; font-size: 12px; line-height: 16px; color: #AEAEB2; }
+        .gp-when { font-weight: 500; }
+        .gp-weather { margin-top: 1px; font-size: 12px; }
+        .gp-live { color: #fff; }
+        .gp-live span { margin-left: 5px; font-size: 11px; }
+        /* Risultati di una sessione: un riquadro largo quanto la pagina, sotto
+           i comandi, con la tabella su due colonne da 11 piloti. */
+        #gpResults { display: none; }
+        body.desk #gpResults { display: block; grid-area: 5 / 1 / 6 / -1; }
+        #gpResults > div { margin-top: 12px; padding: 14px 20px 12px; border-radius: var(--radius-xl); background: #1C1C1E; }
+        #gpResults h3 { margin-bottom: 8px; font-size: 13px; font-weight: 600; }
+        #gpResults :is(.res-box, .test-laps) { margin: 0; border: 0; background: none; }
+        #gpResults .res-scroll { max-height: none; }
+        #gpResults table { display: block; font-size: 12px; }
+        #gpResults :is(thead, colgroup) { display: none; }
+        #gpResults tbody { display: grid; grid-template-rows: repeat(11, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 40px; }
+        #gpResults tr { display: flex; align-items: center; }
+        #gpResults tr:nth-child(11n+1) { border-top: 0; }
+        #gpResults td { flex: none; }
+        #gpResults .res-driver { flex: 1; min-width: 0; }
+        #gpResults .res-team { width: 110px; }
+        #gpResults .res-time { width: 66px; }
+        #gpResults .res-gap { width: 62px; }
+        #gpResults .res-time.res-end { width: 100px; }
+        #gpResults .res-time.res-end[colspan] { width: 128px; }
+        #gpResults .res-laps { width: 74px; }
+        #gpResults .res-laps::after { content: ' giri'; }
+        /* Finestre sotto i 1196px: titolo più piccolo, tasti con l'icona sopra
+           il nome; la sessione in corso ha il nome verde al posto di LIVE. */
+        @media (max-width: 1195px) {
+            body.desk header { grid-template-columns: 312px 320px minmax(0, 1fr); }
+            body.desk #headTitle { gap: 8px; height: 40px; }
+            body.desk #headTitle h1 { font-size: 32px; }
+            body.desk #headSub { font-size: 15px; }
+            #seasonButtonsDesktopSlot #seasonButtons { gap: 6px; }
+            #seasonButtonsDesktopSlot #seasonButtons button { flex-direction: column; gap: 2px; height: 46px; }
+            .gp-card { padding: 12px 14px; }
+            .gp-sessions, .gp-label { font-size: 11.5px; }
+            .gp-sessions > div { padding: 0 5px 0 12px; }
+            .gp-when, .gp-weather { margin-left: -12px; }
+            .gp-live { font-weight: 600; color: #30D158; }
+            .gp-live span { display: none; }
+        }
+        /* Tablet in verticale e finestre sotto i 1000px, due colonne: titolo e
+           tasti, sottotitolo e righe piccole, riquadro del GP, poi circuito e
+           barra delle sezioni. */
+        @media (max-width: 999px) {
+            body.desk header { grid-template: repeat(5, auto) / minmax(0, 1fr) 320px; }
+            body.desk #headTitle { gap: 10px; height: 46px; }
+            body.desk #headSub { min-height: 36px; margin-top: 4px; font-size: 16px; }
+            body.desk #seasonButtonsDesktopSlot { grid-area: 1 / 2; margin-top: 0; }
+            body.desk #headNotes { grid-area: 2 / 2; justify-self: end; margin-top: 6px; text-align: right; }
+            body.desk #headNotes p { margin-top: 0; }
+            body.desk #headNotes p + p { margin-top: 2px; }
+            body.desk #featuredRaceWidgetDesktop { grid-area: 3 / 1 / 4 / -1; margin-top: 12px; }
+            .gp-card { padding: 12px 18px; }
+            .gp-sessions { font-size: 13px; }
+            .gp-sessions > div { padding: 0 6px 0 14px; }
+            .gp-label { font-size: 12px; }
+            .gp-when, .gp-weather { margin-left: 0; }
+            #gpResults tbody { column-gap: 28px; }
+            #gpResults .res-team { display: none; }
+            #gpResults .res-team-sub { display: block; }
+            #gpResults .res-bar { height: 24px; }
+        }
         /* Spazio della barra di stato in cima: con viewport-fit=cover la web
            app aperta dalla schermata Home parte dal bordo dello schermo, e il
            titolo finiva sotto ora e batteria. Nel browser e su computer
            env(safe-area-inset-top) vale 0 e resta il margine di prima. */
         body { padding-top: calc(.75rem + env(safe-area-inset-top)) !important; }
         @media (min-width: 768px) { body { padding-top: calc(1rem + env(safe-area-inset-top)) !important; } }
-        /* Sul telefono, in Passo gara e Statistiche, il contenitore dei
-           controlli in alto resta vuoto (interruttore sostituito dalla barra,
-           tasti e menu solo in Qualifiche): nascosto, altrimenti i suoi
-           margini lasciavano sotto le Novità 40px in più che in Qualifiche. */
-        body.pace-mode #sectionControls, body.stats-mode #sectionControls { display: none; }
+        /* Sul telefono, in Passo gara e Statistiche, niente tasti della
+           stagione né circuito in alto: ci sono solo nelle Qualifiche. */
+        body:not(.desk):is(.pace-mode, .stats-mode) #sectionControls { display: none; }
+        /* Su computer il circuito resta anche in Passo gara; nelle Statistiche
+           al suo posto c'è la scelta del GP (placeGpPicker). */
+        body.stats-mode #qualiSelector, body:not(.desk.stats-mode) #gpPickerSlot { display: none; }
         /* Toccando un anno la pagina scorre fino al grafico: si ferma sotto la
            barra di stato dell'iPhone (web app a tutto schermo), non dietro. */
         #chartCard { scroll-margin-top: calc(env(safe-area-inset-top) + 12px); }
@@ -235,7 +313,6 @@
         body.phone-landscape #leftColumn { position: static !important; }
         body.phone-landscape #chartCard { margin-bottom: 1.5rem; }
         body.phone-landscape #featuredRaceWidget { display: block !important; }
-        body.phone-landscape #featuredRaceWidgetDesktop { display: none !important; }
         body.phone-landscape #telemetryStatsGrid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
         body.phone-landscape #paceGrid { display: block !important; }
         body.phone-landscape #paceChartContainer { height: calc(100vh - 70px) !important; min-height: 220px; }
@@ -243,10 +320,7 @@
            sostituisce tutto il contenuto della vista Qualifiche. Queste regole
            vengono DOPO quelle del telefono ruotato apposta, così vincono. */
         body.pace-mode #mainGrid,
-        body.pace-mode #qualiSelector,
-        body.pace-mode #seasonButtons,
-        body.pace-mode #featuredRaceWidget,
-        body.pace-mode #featuredRaceWidgetDesktop { display: none !important; }
+        body.pace-mode #featuredRaceWidget { display: none !important; }
         body:not(.pace-mode) #paceView { display: none; }
         /* Gara non arrivata (senza rete e mai aperta prima): un messaggio al
            posto di grafici, piloti e classifica (showPaceMessage). Senza
@@ -254,16 +328,28 @@
         #paceView:not(.pace-empty) #paceMessage { display: none; }
         #paceView.pace-empty :is(.pace-driver, #paceHeader, #paceChartContainer, #paceGapWrap, #paceLegend, #paceStatsGrid, #paceNote, #paceResultsCard) { display: none; }
         #paceView.pace-no-list #paceMenus { display: none; }
+        /* Computer (dal 2026-12-30): il circuito è quello della testata e
+           l'anno si sceglie con i tasti (renderPaceYears), sulla riga dei due
+           piloti; sul telefono restano i quattro menu. */
+        body:not(.desk) #paceYearsBox { display: none; }
+        body.desk #paceMenus { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; }
+        body.desk #paceMenus > label:not(.pace-driver) { display: none; }
+        #paceYears button { flex: 1; height: 32px; padding: 0 11px; font-weight: 600; cursor: pointer; transition: background-color .2s, color .2s; }
+        /* Più stretti con cinque anni o in poco spazio: accanto ci devono stare
+           sigla e nome del pilota per intero. */
+        #paceYears:has(> :nth-child(5)) button { padding: 0 7px; }
+        @media (max-width: 1195px) { #paceYears button { padding: 0 7px; } }
+        #paceYears button:disabled { color: #5A5A5F; cursor: default; }
+        @media (hover: hover) { #paceYears button:enabled[aria-pressed="false"]:hover { background: #3A3A3C; } }
+        body.desk #paceView.pace-empty #paceCard { grid-column: 1 / -1; }
+        body.desk #paceMessage { padding-top: 5rem; padding-bottom: 5rem; }
         /* Gara in arrivo su rete lenta: quella di prima resta, attenuata. */
         :is(#paceHeader, #paceChartContainer, #paceGapWrap, #paceLegend, #paceStatsGrid, #paceNote, #paceResultsCard) { transition: opacity .2s; }
         #paceView.pace-loading :is(#paceHeader, #paceChartContainer, #paceGapWrap, #paceLegend, #paceStatsGrid, #paceNote, #paceResultsCard) { opacity: .4; }
         /* Modalità "Statistiche" (classe stats-mode, vedi setSiteMode): come il
            passo gara, sostituisce la vista Qualifiche. */
         body.stats-mode #mainGrid,
-        body.stats-mode #qualiSelector,
-        body.stats-mode #seasonButtons,
-        body.stats-mode #featuredRaceWidget,
-        body.stats-mode #featuredRaceWidgetDesktop { display: none !important; }
+        body.stats-mode #featuredRaceWidget { display: none !important; }
         body:not(.stats-mode) #statsView { display: none; }
         /* Mappa del tracciato: si apre scorrendo verso il basso e sfumando
            (righe della griglia da 0fr a 1fr = altezza reale del contenuto),
@@ -290,7 +376,7 @@
         #detailsList[hidden] { display: none !important; }
         /* Desktop, Qualifiche (body.quali-wide, vedi applyTelemetryWide): il
            box del grafico prende tutta la riga, fino al bordo destro della
-           colonna dei dettagli (= quello del widget "Prossimo GP"); i box
+           testata; i box
            "Dettagli Qualifiche" vanno sotto, affiancati dal 2021 al 2026 come
            l'asse del grafico (la lista è dalla stagione più recente: row-reverse,
            su mobile resta com'è). !important dove JS imposta stili inline. */
@@ -305,12 +391,6 @@
            ha una colonna sola anche di partenza (style di #mainGrid): la
            griglia a due colonne con le maniglie non si usava più. */
         body.quali-wide #mainGrid { grid-template-columns: minmax(0, 1fr) !important; }
-        /* Widget "Prossimo GP" nel flusso dell'header, non in posizione
-           assoluta: quando si allunga (risultati di una sessione aperti, meteo
-           a capo) l'header si allunga con lui e il grafico scende, invece di
-           finirci sotto coperto. Il margine sotto vale solo quando è il widget
-           il più alto: 16px dal grafico, contando il margine dell'header. */
-        body.quali-wide #featuredRaceWidgetDesktop { position: static; flex: 0 0 auto; }
         body.quali-wide #leftColumn { grid-column: 1 / -1; position: static; }
         body.quali-wide #detailsColumn { grid-column: 1 / -1; width: auto !important; margin-left: 0 !important; margin-top: 1.5rem !important; }
         body.quali-wide #detailsList { flex-direction: row; }
@@ -324,6 +404,13 @@
         .gp-picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; background: #2C2C2E; color: #fff; }
         .gp-picker:has(select:hover) { background: #343437; }
         .gp-picker:has(select:focus-visible) { outline: 2px solid #E10600; outline-offset: 2px; }
+        /* Su computer sta nella testata, al posto e con le misure del menu del
+           circuito, e la scheda ha un titolo suo. */
+        body:not(.desk) #statsGpTitle { display: none; }
+        #gpPickerSlot .gp-picker { height: 46px; padding: 4px 12px 5px 14px; border-radius: var(--radius-lg); background: #1C1C1E; }
+        #gpPickerSlot .gp-picker:has(select:hover) { background: #2C2C2E; }
+        #gpPickerSlot .gp-picker h2 { overflow: hidden; font-size: 15px; line-height: 19px; text-overflow: ellipsis; white-space: nowrap; }
+        #gpPickerSlot .gp-picker h2 + div { font-size: 11px; line-height: 14px; }
         /* Tasti degli anni da confrontare nella telemetria. */
         #telemetryCompare:not(.hidden) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #AEAEB2; white-space: nowrap; }
         #chartHeader + #telemetryCompare { margin: 2px 0 10px; }
@@ -492,27 +579,21 @@
      stesso bordo destro delle Qualifiche. -->
 <body class="p-4 md:p-8 max-w-md md:max-w-[1196px] mx-auto pb-12 pt-3 md:pt-4">
 
-    <!-- Su desktop l'header diventa una riga: titolo + selettore circuito a
-         sinistra, widget "Prossimo GP" in alto a destra. Il selettore vive
-         qui (non più dentro leftColumn) per due motivi: sfrutta lo spazio
-         verticale che l'header occupa comunque per pareggiare l'altezza del
-         widget (altrimenti sprecato, vuoto), e lascia il grafico come primo
-         elemento di leftColumn, così il suo bordo superiore combacia
-         naturalmente con quello del primo riquadro di "Dettagli Qualifiche"
-         (entrambi primi figli delle rispettive colonne di mainGrid), senza
-         bisogno di correzioni via JS. Su mobile l'ordine visivo resta
-         identico a prima (titolo, poi selettore, poi grafico), dato che
-         l'header precede comunque mainGrid nel flusso del documento. -->
-    <header class="relative mt-2 md:mt-3 mb-1 md:mb-2 md:flex md:items-start md:justify-between md:gap-6">
+    <!-- Testata. Sul telefono i pezzi stanno uno sotto l'altro; su computer li
+         dispone una griglia (body.desk header nello stile), nell'ordine in
+         cui si leggono e si raggiungono con la tastiera. md:flex vale per il
+         telefono ruotato, che di larghezza sarebbe un computer. -->
+    <header class="relative mt-2 md:mt-3 mb-1 md:mb-2 md:flex">
         <div class="text-center md:text-left">
             <!-- Campanella delle notifiche ricevute (dal 2026-12-11, openInbox):
                  sul telefono in alto a destra, su computer accanto al titolo.
                  Grigio tenue, per non competere con il titolo. -->
-            <div class="md:flex md:items-center md:gap-3">
+            <div id="headTitle" class="md:flex md:items-center md:gap-3">
                 <h1 class="text-2xl md:text-4xl italic font-black text-[#E10600] tracking-tight"><a href="./" onclick="goHome(event)" title="Torna alla home e ricarica" class="hover:opacity-80 transition-opacity">F1 POLE TRACKER</a></h1>
                 <button id="inboxButton" type="button" onclick="onInboxButton()" title="Notifiche" aria-label="Notifiche" class="absolute right-0 top-0 md:relative p-1.5 rounded-lg text-gray-500 hover:text-gray-300 transition-colors cursor-pointer"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span id="inboxDot" class="hidden absolute bottom-[7px] right-[7px] w-2 h-2 rounded-full bg-[#E10600] ring-2 ring-[#000000]" aria-hidden="true"></span></button>
             </div>
-            <p class="text-gray-400 text-sm md:text-base">Qualifiche, gare e statistiche di F1 dal 2021</p>
+            <p id="headSub" class="text-gray-400 text-sm md:text-base">Qualifiche, gare e statistiche di F1 dal 2021</p>
+            <div id="headNotes">
             <p id="dataSourceBadge" class="text-[10px] text-gray-600 mt-1"><svg class="header-icon is-loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8a9.2 9.2 0 1 1-9.2 9.2"/></svg>Caricamento dati...</p>
             <!-- Novità del sito (changelog.json, versione per gli utenti):
                  una riga discreta che apre l'elenco; pallino rosso se c'è un
@@ -520,23 +601,16 @@
             <p id="changelogLink" class="hidden text-[10px] mt-0.5">
                 <button type="button" onclick="openChangelog()" class="text-gray-500 hover:text-gray-300 hover:underline cursor-pointer"><svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H8a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Novità<span id="changelogDate"></span> · Clicca per i dettagli.</button><span id="changelogDot" class="w-1.5 h-1.5 rounded-full bg-[#E10600] ml-1 align-middle" style="display:none"></span>
             </p>
+            </div>
 
-            <!-- Widget "Prossimo GP" versione MOBILE (riquadro con bordo,
-                 come le altre card impilate su mobile): qui, sopra il
-                 selettore circuito, così su schermi piccoli si vede subito.
-                 Nascosto su desktop, dove vive #featuredRaceWidgetDesktop
-                 (in alto a destra, posizionato in assoluto) invece. -->
+            <!-- Riquadro del prossimo GP: sul telefono una riga per sessione,
+                 su computer una colonna (renderFeaturedRace). -->
             <div id="featuredRaceWidget" class="mt-4 mb-4 md:hidden text-left"></div>
+            <div id="featuredRaceWidgetDesktop" class="hidden"></div>
 
-            <!-- Interruttore Qualifiche / Passo gara / Statistiche, sopra la
-                 scelta del circuito (su mobile sotto il box del prossimo GP).
-                 Su desktop interruttore e menu hanno la stessa altezza (40px),
-                 lo stesso sfondo, bordo e testo, e il menu è largo quanto l'interruttore
-                 (colonna md:w-80). In Passo gara e Statistiche selettore ed etichetta si
-                 nascondono e l'interruttore resta da solo. -->
-            <!-- Barra delle sezioni su computer (dal 2026-12-17, vedi
-                 placeHeaderControls); sul telefono resta in basso. -->
-            <div id="tabBarDesktopSlot" class="hidden md:block"></div>
+            <!-- Tasti della stagione e scelta del circuito. Su computer i tasti
+                 passano in #seasonButtonsDesktopSlot, e nelle Statistiche al
+                 posto del circuito c'è la scelta del GP. -->
             <div id="sectionControls" class="mt-4 md:mt-6 mb-6 md:mb-0 text-left">
                 <div class="flex flex-col gap-3 md:gap-4 md:w-80">
                     <div id="modeToggle" class="md:flex">
@@ -546,10 +620,8 @@
                             <button id="modeBtnStats" type="button" onclick="setSiteMode('stats')" class="flex-1 whitespace-nowrap px-4 py-2.5 md:py-0 cursor-pointer transition-colors border-l border-gray-700">Statistiche</button>
                         </div>
                     </div>
-                    <!-- Classifica / Calendario / Stagioni precedenti / News:
-                         sotto i tasti delle sezioni, solo in Qualifiche
-                         (nascosti in Passo gara e Statistiche, vedi CSS).
-                         Ognuno apre il suo pannello in una finestra sopra la
+                    <!-- Classifica / Calendario / Stagioni precedenti / News: sul
+                         telefono solo nelle Qualifiche. Ognuno apre il suo pannello in una finestra sopra la
                          pagina (#panelDialog). -->
                     <div id="seasonButtons" class="grid grid-cols-4 gap-2" role="group" aria-label="Stagione">
                         <button type="button" onclick="toggleClassificaPanel()" class="flex items-center justify-center gap-1 whitespace-nowrap bg-[#1C1C1E] hover:bg-gray-800 text-gray-300 hover:text-white text-[11px] md:text-[10px] py-1.5 rounded-lg border border-gray-700 transition-colors cursor-pointer"><svg class="season-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8 20h8M10 17h4"/></svg>Classifica</button>
@@ -563,23 +635,15 @@
                             <!-- Inseriti automaticamente dallo script -->
                         </select>
                     </div>
+                    <div id="gpPickerSlot"></div>
                 </div>
             </div>
-        </div>
-        <!-- Si vede solo nelle Qualifiche su computer, dove il body ha
-             sempre la classe quali-wide (Passo gara, Statistiche e telefono
-             ruotato lo nascondono): lì sta nel flusso dell'header, non in
-             posizione assoluta (vedi body.quali-wide #featuredRaceWidgetDesktop
-             nello stile). Quando si allunga (risultati aperti, meteo a capo)
-             l'header si allunga con lui e il grafico scende, invece di
-             finirci sotto coperto. Le classi md:absolute qui sotto valgono
-             solo fuori da quel layout. -->
-        <div id="featuredRaceWidgetDesktop" class="hidden md:block md:absolute md:top-0 md:right-0 text-left pt-1">
-            <div id="featuredRaceDesktopCard"></div>
-            <!-- Su computer (dal 2026-12-17) qui sotto vanno i tasti
-                 Classifica/Calendario/Stagioni/News (#seasonButtons, spostati
-                 da placeSeasonButtons); sul telefono restano sopra il circuito. -->
-            <div id="seasonButtonsDesktopSlot" class="mt-2"></div>
+            <!-- Solo su computer (vedi placeHeaderControls): barra delle
+                 sezioni e tasti della stagione; sotto, i risultati aperti dal
+                 riquadro del GP. -->
+            <div id="tabBarDesktopSlot" class="hidden"></div>
+            <div id="seasonButtonsDesktopSlot" class="hidden"></div>
+            <div id="gpResults"></div>
         </div>
     </header>
 
@@ -697,6 +761,11 @@
         <div id="paceGrid" class="lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-4 lg:items-start">
             <div id="paceCard" class="bg-[#1C1C1E] px-2 py-3 md:p-4 rounded-xl border border-gray-800 mb-6 lg:mb-0">
                 <div id="paceMenus" class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
+                    <!-- Computer: i tasti degli anni; circuito in testata. -->
+                    <div id="paceYearsBox">
+                        <div class="text-[11px] text-gray-500" aria-hidden="true">Anno</div>
+                        <div id="paceYears" class="segmented flex mt-0.5" role="group" aria-label="Anno"></div>
+                    </div>
                     <label class="text-[11px] text-gray-500">Anno
                         <select id="paceYear" onchange="onPaceYearChange()" class="mt-0.5 w-full bg-[#2C2C2E] text-white text-sm border border-gray-700 rounded-lg p-2 focus:outline-none focus:border-[#E10600]"></select>
                     </label>
@@ -862,13 +931,15 @@
         }
         function applyLayoutMode() {
             document.body.classList.toggle('phone-landscape', isPhoneLandscape());
+            document.body.classList.toggle('desk', isDesktopLayout());
             placeHeaderControls();
+            placeGpPicker();
         }
-        // Tasti Classifica/Calendario/Stagioni/News: su computer sotto il
-        // riquadro "Prossimo GP" (dal 2026-12-17), sul telefono (anche
-        // ruotato) sopra la scelta del circuito, come prima.
-        // Anche la barra delle sezioni: su computer ferma nell'intestazione,
-        // sotto le Novità; sul telefono in basso, prima dell'avviso "Dati
+        // Tasti Classifica/Calendario/Stagioni/News: su computer in fondo alla
+        // riga dei comandi della testata, sul telefono (anche ruotato) sopra
+        // la scelta del circuito.
+        // Anche la barra delle sezioni: su computer ferma nella testata, a
+        // destra del circuito; sul telefono in basso, prima dell'avviso "Dati
         // nuovi" (è questo posto a farlo stare sopra la barra, vedi lo stile).
         function placeHeaderControls() {
             const desktop = isDesktopLayout();
@@ -1729,7 +1800,7 @@
             }
             // GP scelto nelle Statistiche; non se è l'ultimo (il primo del
             // menu), che dopo può essercene uno più nuovo.
-            const gpMenu = siteMode === 'stats' ? document.querySelector('#statsGpCard select') : null;
+            const gpMenu = siteMode === 'stats' ? document.querySelector('.gp-picker select') : null;
             const view = {
                 at: Date.now(),
                 hash: location.hash,
@@ -2342,7 +2413,6 @@
         function applyTelemetryWide() {
             const qualiWide = isDesktopLayout() && siteMode === 'quali';
             const wide = qualiWide && chartViewMode === 'telemetry';
-            const changed = wide !== document.body.classList.contains('telemetry-wide') || qualiWide !== document.body.classList.contains('quali-wide');
             document.body.classList.toggle('quali-wide', qualiWide);
             document.body.classList.toggle('telemetry-wide', wide);
             // Riquadri del giro sotto i grafici (layout largo) o sotto tutta la riga.
@@ -2353,7 +2423,6 @@
             // già stretti); renderTrackMap lo toglie se il circuito non ha tracciato.
             placeTrackMap(wide);
             if (!wide && chartViewMode === 'telemetry' && trackMapCtx) openTrackMapWrap();
-            if (changed) applyFeaturedWidgetWidth();
         }
         // Sposta lo stesso riquadro del tracciato (con i suoi eventi) a lato
         // dei grafici (side) o sotto i riquadri del giro.
@@ -2899,7 +2968,12 @@
             const uniqueCircuits = [...new Set(poleData.map(d => d.circuit))].sort();
             populateCircuitSelectors(uniqueCircuits);
 
-            select.addEventListener('change', (e) => updateApp(e.target.value));
+            // Su computer il menu è uno solo per Qualifiche e Passo gara.
+            select.addEventListener('change', async () => {
+                if (siteMode !== 'pace') return updateApp(select.value);
+                await openPaceView(await paceStateFromQualiCircuit());
+                syncUrlState();
+            });
 
             // Circuito e vista iniziali: quelli di un link condiviso se validi,
             // altrimenti il circuito di default (ultimo GP / weekend in corso).
@@ -2968,7 +3042,6 @@
                 updateApp(state.circuit, state);
             });
             applyChartHeight();
-            applyFeaturedWidgetWidth();
 
             // Dati nuovi mentre la pagina è aperta (vedi "DATI NUOVI").
             if (kept) restoreView(kept);
@@ -3017,33 +3090,6 @@
         const chartContainer = document.getElementById('chartContainer');
         const chartCard = document.getElementById('chartCard');
 
-        // Riquadro "Prossimo GP" nell'header su desktop: largo un terzo della
-        // pagina (quanto la colonna dei dettagli del vecchio layout), con il
-        // bordo destro allineato a quello del grafico. Almeno
-        // FEATURED_WIDGET_MIN_WIDTH: a 768px un terzo della pagina (231px)
-        // non bastava per "Qualifiche Sprint" accanto a un orario lungo, che
-        // finiva troncato. Pallino (6px), "Qualifiche Sprint" (94px in
-        // Safari) e l'orario più lungo ("Ven 28 mag, 20:30", 108px), con
-        // spazi e padding, fanno 258px; 264 per avere margine. Con la misura
-        // di prima (250) il nome restava tagliato a sessione in corso.
-        const featuredRaceWidgetDesktop = document.getElementById('featuredRaceWidgetDesktop');
-        const FEATURED_WIDGET_MIN_WIDTH = 264;
-        function applyFeaturedWidgetWidth() {
-            if (!isDesktopLayout()) {
-                featuredRaceWidgetDesktop.style.width = '';
-                featuredRaceWidgetDesktop.style.marginRight = '';
-                return;
-            }
-            // Passo gara e Statistiche: riquadro nascosto, restano le misure precedenti.
-            if (!document.body.classList.contains('quali-wide')) return;
-            const totalWidth = mainGrid.getBoundingClientRect().width;
-            const width = Math.max((totalWidth - 12) * (1 - 2 / 3), FEATURED_WIDGET_MIN_WIDTH);
-            const right = document.getElementById('leftColumn').getBoundingClientRect().right;
-            const parentRect = featuredRaceWidgetDesktop.parentElement.getBoundingClientRect();
-            featuredRaceWidgetDesktop.style.width = width + 'px';
-            featuredRaceWidgetDesktop.style.marginRight = (parentRect.right - right) + 'px';
-        }
-
         // Altezza del contenitore dei grafici, calcolata in un solo punto:
         // - desktop: 440px in telemetria (tre pannelli), 360px per il grafico
         //   dei tempi, così sotto si vedono già i box dei dettagli in riga;
@@ -3067,8 +3113,7 @@
         // Un solo handler di resize, al massimo una volta per frame: prima
         // c'erano 5 listener separati che leggevano e scrivevano il layout
         // ognuno per conto suo a ogni evento (decine al secondo durante un
-        // ridimensionamento). L'ordine conta: prima il tipo di layout, poi la
-        // larghezza del riquadro "Prossimo GP" (che misura il grafico) e
+        // ridimensionamento). L'ordine conta: prima il tipo di layout,
         // l'altezza del grafico per ultima.
         let resizeFramePending = false;
         window.addEventListener('resize', () => {
@@ -3080,7 +3125,6 @@
                 applyTelemetryWide();
                 placeTelemetryCompare();
                 applyDetailsPrefs(); // ordine di default diverso tra desktop e mobile
-                applyFeaturedWidgetWidth();
                 applyChartHeight();
                 // Rotazione del telefono / cambio di layout: la telemetria va
                 // ricreata (asse Y compatto o no, altezze diverse). Non a ogni
@@ -3089,7 +3133,11 @@
                 if (layoutKey !== lastLayoutKey) {
                     lastLayoutKey = layoutKey;
                     if (chartViewMode === 'telemetry') renderChart();
-                    if (siteMode === 'pace' && currentPaceRace()) renderPaceCharts(currentPaceRace());
+                    if (siteMode === 'pace' && paceYears().length) {
+                        // Anche i menu: su computer il circuito è in testata.
+                        if (currentPaceRace()) { fillPaceSelectors(); renderPaceCharts(currentPaceRace()); }
+                        else openPaceView(null);
+                    }
                 }
             });
         });
@@ -3344,7 +3392,7 @@
             const body = rows.map((r, i) => `<tr class="border-t border-gray-800">
                     <td class="res-pos text-gray-500">${i + 1}</td>${driverCellsHtml(r, test.colors)}
                     <td class="res-time num text-gray-300">${escapeHtml(r.time)}</td>
-                    <td class="res-end num text-gray-500">${byDay ? `G${r.day}` : r.laps}</td>
+                    <td class="res-end${byDay ? '' : ' res-laps'} num text-gray-500">${byDay ? `G${r.day}` : r.laps}</td>
                 </tr>`).join('');
             return `<div class="res-box mt-1 mb-2 rounded border border-gray-800 bg-black/20">
                 <div class="res-scroll"><table class="w-full table-fixed text-[11px]">
@@ -3368,7 +3416,7 @@
                 <span class="h-1.5 rounded-r" style="width:${(n / teams[0][1] * 100).toFixed(1)}%;background:${escapeHtml(test.colors[team] || '#8E8E93')}"></span>
                 <span class="num text-right font-semibold text-white">${n}</span>
                 <span class="num text-right text-gray-500">${test.trackKm ? `${Math.round(n * test.trackKm).toLocaleString('it-IT', { useGrouping: 'always' })} km` : ''}</span>`).join('');
-            return `<div class="mt-1 mb-2 rounded border border-gray-800 bg-black/20">
+            return `<div class="test-laps mt-1 mb-2 rounded border border-gray-800 bg-black/20">
                 <div class="grid grid-cols-[auto_1fr_auto_auto] gap-x-2 gap-y-1.5 items-center p-2 text-[11px]">${rows}</div>
                 <div class="px-2 py-1.5 text-[10px] leading-snug text-gray-500 border-t border-gray-800">Una sola auto per squadra: i giri dicono quanto è affidabile.</div>
             </div>`;
@@ -3384,25 +3432,25 @@
             return [...best.values()].sort((a, b) => lapSeconds(a.time) - lapSeconds(b.time));
         }
 
-        // Ultima riga dei test, quando sono finiti: il più veloce e, toccandola,
-        // il riepilogo di tutte le giornate, "Tempi" o "Giri per squadra".
-        function testSummaryRow(test, idPrefix) {
+        // Ultima voce dei test, quando sono finiti: il più veloce e, toccandolo,
+        // il riepilogo di tutte le giornate, "Tempi" o "Giri per squadra"
+        // (stessi campi delle sessioni, vedi sessionList).
+        function testSummary(test, idPrefix) {
             const best = testBestLaps(test);
-            if (!best.length || !testIsOver(test)) return '';
+            if (!best.length || !testIsOver(test)) return null;
             const panelId = `${idPrefix}-results-${test.round}-riepilogo`;
             const tab = (view, label) => `<button type="button" data-view="${view}" onclick="showTestView('${view}')" aria-pressed="${testView === view}" class="flex-1 py-1.5 text-xs font-semibold transition-colors cursor-pointer">${label}</button>`;
             const content = (view, html) => `<div data-view="${view}"${testView === view ? '' : ' hidden'}>${html}</div>`;
             // Cognome con la particella: "de Vries".
             const surname = best[0].driver.match(/(?:(?:de|di|da|van|von|der|den) )*\S+$/i)[0];
-            return `<div class="contents">
-                    <span class="w-1.5 h-1.5 rounded-full bg-gray-600"></span>
-                    <span class="text-white font-semibold truncate">Riepilogo</span>
-                    <span class="text-right whitespace-nowrap"><span role="button" tabindex="0" class="text-white underline decoration-dotted cursor-pointer" onclick="toggleSessionResults('${panelId}')">${escapeHtml(surname)} <span class="num">${best[0].time}</span></span></span>
-                    <div id="${panelId}" class="hidden col-span-3"><div class="test-summary">
+            return {
+                label: 'Riepilogo', status: 'past', isSummary: true, panelId,
+                time: `<span role="button" tabindex="0" class="text-white underline decoration-dotted cursor-pointer" onclick="toggleSessionResults('${panelId}')">${escapeHtml(surname)} <span class="num">${best[0].time}</span></span>`,
+                panel: `<div class="test-summary">
                         <div class="segmented flex my-1.5" role="group" aria-label="Riepilogo dei test">${tab('times', 'Tempi')}${tab('laps', 'Giri per squadra')}</div>
                         ${content('times', testTimesHtml(test, best, true))}${content('laps', testLapsHtml(test))}
-                    </div></div>
-                </div>`;
+                    </div>`,
+            };
         }
         // Vista scelta nel riepilogo, la stessa ovunque compaia (riquadro in alto,
         // Calendario, Stagioni).
@@ -3423,30 +3471,30 @@
         // Espande/richiude a tendina i risultati completi di una singola
         // sessione già disputata (prove libere, qualifiche o gara). Il
         // contenuto è già renderizzato (non serve richiesta di rete: i dati
-        // sono già in calendarData). Su computer il widget "Prossimo GP" sta
-        // nel flusso dell'header (body.quali-wide): aprendo i risultati
-        // l'header si allunga e il grafico scende insieme alla tendina, senza
-        // altri riallineamenti.
+        // sono già in calendarData). Quelli del riquadro in testata su
+        // computer (#gpResults) hanno un posto solo: aprendone uno, l'altro si
+        // chiude nello stesso tempo.
         function toggleSessionResults(panelId) {
             const panel = document.getElementById(panelId);
             if (!panel) return;
-            slide(panel, !slideIsOpen(panel));
+            const open = !slideIsOpen(panel);
+            if (open && panel.parentElement.id === 'gpResults') [...panel.parentElement.children].filter(el => el !== panel && slideIsOpen(el)).forEach(el => slide(el, false));
+            slide(panel, open);
         }
 
-        // Griglia a 3 colonne (pallino, etichetta, orario) condivisa tra il
-        // pannello Calendario (una per ogni gara, espandibile) e il widget
-        // "Prossimo GP" (una sola gara, sempre visibile): stesso identico
-        // comportamento in entrambi i posti, come richiesto esplicitamente.
+        // Le sessioni di un GP che hanno un orario, in ordine, pronte da
+        // mostrare: in righe (renderSessionsBlock) o, nella testata su
+        // computer, in colonne (gpCardHtml). [] se non ce ne sono.
         // idPrefix rende univoci gli id dei pannelli "Risultati" quando la
         // stessa gara compare in più punti della pagina contemporaneamente
-        // (es. widget mobile + widget desktop, entrambi nel DOM).
+        // (es. riquadro del telefono e del computer, entrambi nel DOM).
         // hidePractice: nasconde le righe prove libere (fp1/fp2/fp3). Usato
         // dall'elenco gare della stagione in corso per tutte le gare tranne
         // quella in evidenza (l'ultimo GP disputato/in corso) - le prove
         // libere restano visibili solo lì, su richiesta esplicita. Il widget
         // "Prossimo GP" (che mostra sempre e solo quella gara) non lo passa
         // mai, quindi non è mai affetto.
-        function renderSessionsBlock(race, idPrefix, { hidePractice = false } = {}) {
+        function sessionList(race, idPrefix, hidePractice = false) {
             const labels = hidePractice && !race.isTest
                 ? SESSION_LABELS.filter(([key]) => key !== 'fp1' && key !== 'fp2' && key !== 'fp3')
                 : sessionLabels(race);
@@ -3462,71 +3510,98 @@
                 return s && s.date ? Date.parse(`${s.date}T${s.time || '12:00:00Z'}`) : Infinity;
             };
             const ordered = labels.map((l, i) => [l, i]).sort((a, b) => (start(a[0][0]) - start(b[0][0])) || (a[1] - b[1])).map(([l]) => l);
-            const rows = ordered.map(([key, label]) => {
+            const list = ordered.map(([key, label]) => {
                 const session = race.schedule && race.schedule[key];
                 const formatted = formatSessionTime(session);
-                if (!formatted) return '';
+                if (!formatted) return null;
                 const results = race.results && race.results[key];
                 const hasResults = Array.isArray(results) && results.length > 0;
                 // Con i risultati è finita anche se l'orario manca (giornate di
                 // test con gli orari ancora provvisori).
                 const status = hasResults ? 'past' : getSessionStatus(session, session.minutes || SESSION_DURATION_MIN[key]);
-                const dotClass = status === 'live' ? 'bg-green-500 motion-safe:animate-pulse' : status === 'past' ? 'bg-gray-600' : 'bg-white';
-                // Etichetta e orario usano lo stesso colore in base allo
-                // stato: sessione non ancora disputata o in corso devono
-                // "accendersi" insieme (nome + orario), non solo l'orario.
-                const textClass = status === 'past' ? 'text-gray-500' : 'text-white';
-                const liveTag = status === 'live' ? '<span class="text-green-400 font-bold whitespace-nowrap">● LIVE</span>' : '';
-
                 const panelId = `${idPrefix}-results-${race.round}-${key}`;
 
                 // Sessione già disputata e con risultati disponibili: "Risultati"
                 // (bianco, per leggerlo meglio rispetto ai colori di stato)
                 // al posto della data, cliccabile per espandere la tabella.
-                const timeCell = (status === 'past' && hasResults)
+                const time = (status === 'past' && hasResults)
                     ? `<span role="button" tabindex="0" class="text-white underline decoration-dotted cursor-pointer" onclick="toggleSessionResults('${panelId}')">Risultati</span>`
                     : formatted;
 
-                const resultsPanel = hasResults
-                    ? `<div id="${panelId}" class="hidden col-span-3">${race.isTest ? testTimesHtml(race, results, false) : renderResultsTable(results, key, race)}</div>`
-                    : '';
-
+                const panel = !hasResults ? '' : race.isTest ? testTimesHtml(race, results, false) : renderResultsTable(results, key, race);
                 const weather = forecast && forecast[key] && (status === 'upcoming' || status === 'live') ? forecast[key] : null;
-                const badge = weather ? forecastBadgeHtml(weather) : '';
+                return { label, status, time, badge: weather ? forecastBadgeHtml(weather) : '', panelId, panel };
+            });
+            if (race.isTest) list.push(testSummary(race, idPrefix));
+            return list.filter(Boolean);
+        }
+        const sessionDot = status => status === 'live' ? 'bg-green-500 motion-safe:animate-pulse' : status === 'past' ? 'bg-gray-600' : 'bg-white';
 
+        // Griglia a 3 colonne (pallino, etichetta, orario) condivisa tra il
+        // pannello Calendario (una per ogni gara, espandibile) e, sul
+        // telefono, il riquadro del prossimo GP (una sola gara, sempre
+        // visibile): stesso identico comportamento in entrambi i posti, come
+        // richiesto esplicitamente.
+        function renderSessionsBlock(race, idPrefix, { hidePractice = false } = {}) {
+            const rows = sessionList(race, idPrefix, hidePractice).map(({ label, status, time, badge = '', isSummary, panelId, panel }) => {
+                // Etichetta e orario usano lo stesso colore in base allo
+                // stato: sessione non ancora disputata o in corso devono
+                // "accendersi" insieme (nome + orario), non solo l'orario.
+                const textClass = isSummary ? 'text-white font-semibold' : status === 'past' ? 'text-gray-500' : 'text-white';
+                const liveTag = status === 'live' ? '<span class="text-green-400 font-bold whitespace-nowrap">● LIVE</span>' : '';
                 // Col meteo o con "● LIVE" la cella può andare a capo, ma solo
                 // tra un pezzo e l'altro (meteo, giorno e ora, LIVE: ognuno
-                // resta intero): nel riquadro stretto (desktop sotto i 950px
-                // circa) vanno uno sotto l'altro invece di togliere spazio al
-                // nome della sessione, che finiva troncato (a 768px, durante
-                // una sessione in corso, anche "Prove Libere 1"). Flex con gap
+                // resta intero): in poco spazio vanno uno sotto l'altro invece
+                // di toglierne al nome della sessione, che finiva troncato.
+                // Flex con gap
                 // e non un margine: il gap c'è solo quando stanno sulla stessa
                 // riga, mentre il margine restava anche andando a capo.
                 // Giorno e ora con "● LIVE" accanto stanno insieme in un
                 // gruppo: si separano solo se non c'è spazio nemmeno per loro
                 // due, così sul telefono LIVE resta accanto all'orario.
                 const when = liveTag
-                    ? `<span class="flex flex-wrap justify-end items-baseline gap-x-1"><span class="whitespace-nowrap">${timeCell}</span> ${liveTag}</span>`
-                    : `<span class="whitespace-nowrap">${timeCell}</span>`;
+                    ? `<span class="flex flex-wrap justify-end items-baseline gap-x-1"><span class="whitespace-nowrap">${time}</span> ${liveTag}</span>`
+                    : `<span class="whitespace-nowrap">${time}</span>`;
                 const timeHtml = (badge || liveTag)
                     ? `<span class="${textClass} flex flex-wrap justify-end items-baseline gap-x-1.5">${badge} ${when}</span>`
-                    : `<span class="${textClass} text-right whitespace-nowrap">${timeCell}</span>`;
+                    : `<span class="${isSummary ? '' : textClass} text-right whitespace-nowrap">${time}</span>`;
 
                 // "contents" toglie il wrapper dal flusso: i suoi figli (le 3
                 // celle + l'eventuale pannello risultati) diventano celle
                 // dirette della griglia del genitore, così il pannello si
                 // apre esattamente sotto la riga della sessione cliccata.
                 return `<div class="contents">
-                    <span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span>
+                    <span class="w-1.5 h-1.5 rounded-full ${sessionDot(status)}"></span>
                     <span class="${textClass} truncate">${label}</span>
                     ${timeHtml}
-                    ${resultsPanel}
+                    ${panel ? `<div id="${panelId}" class="hidden col-span-3">${panel}</div>` : ''}
                 </div>`;
-            }).join('') + (race.isTest ? testSummaryRow(race, idPrefix) : '') || '<span class="col-span-3 text-gray-500 italic">Orari non disponibili.</span>';
+            }).join('') || '<span class="col-span-3 text-gray-500 italic">Orari non disponibili.</span>';
 
             const grid = `<div class="grid grid-cols-[auto_auto_1fr] gap-x-2 gap-y-1.5 text-[13px] md:text-xs items-center">${rows}</div>`;
-            return forecast ? `<div class="sessions-weather">${grid}</div>` : grid;
+            return forecastFor(race) ? `<div class="sessions-weather">${grid}</div>` : grid;
         }
+
+        // Il riquadro del prossimo GP su computer (dal 2026-12-30): largo due
+        // terzi della testata e basso, con le sessioni affiancate.
+        function gpCardHtml(race, sessions, countdown) {
+            const columns = sessions.map(({ label, status, time, badge }) => `<div>
+                        <span class="gp-dot ${sessionDot(status)}"></span>
+                        <div class="gp-label${status === 'live' ? ' gp-live' : ''}">${label}${status === 'live' ? ' <span class="text-green-400 font-bold">LIVE</span>' : ''}</div>
+                        <div class="gp-when ${status === 'past' ? 'text-gray-500' : 'text-white'}">${time}</div>
+                        ${badge ? `<div class="gp-weather">${badge}</div>` : ''}
+                    </div>`).join('');
+            return `<div class="gp-card">
+                    <div class="gp-head">
+                        <div class="text-[17px] leading-tight font-bold text-white">${escapeHtml(race.isTest ? race.name : race.circuit)}</div>
+                        <div class="text-xs text-gray-400">${raceSubtitle(race)}</div>
+                        ${countdown ? `<div class="featured-countdown num font-semibold text-white whitespace-nowrap">${countdown}</div>` : ''}
+                    </div>
+                    ${columns ? `<div class="gp-sessions" style="--n:${sessions.length}">${columns}</div>` : '<div class="text-[13px] text-gray-500 italic">Orari non disponibili.</div>'}
+                </div>`;
+        }
+        // "R20 · 4-6 dic", sotto o accanto al nome del GP.
+        const raceSubtitle = race => `${race.isTest ? escapeHtml(race.circuit) : `R${race.round}`} · ${formatRaceDateRange(race.weekendStart, race.date)}${race.season ? ' ' + race.season : ''}`;
 
         // Espande/richiude a tendina gli orari (ora italiana) di un singolo
         // weekend di gara. Il contenuto è già renderizzato in renderRaceList()
@@ -3957,12 +4032,12 @@
 
         function renderFeaturedRace() {
             const mobileContainer = document.getElementById('featuredRaceWidget');
-            const desktopContainer = document.getElementById('featuredRaceDesktopCard');
+            const desktopContainer = document.getElementById('featuredRaceWidgetDesktop');
+            const resultsContainer = document.getElementById('gpResults');
             const { race, countdown, key } = featuredWidgetState();
             featuredWidgetKey = key;
             if (!race) {
-                if (mobileContainer) mobileContainer.innerHTML = '';
-                if (desktopContainer) desktopContainer.innerHTML = '';
+                [mobileContainer, desktopContainer, resultsContainer].forEach(el => el.replaceChildren());
                 return;
             }
 
@@ -3975,7 +4050,7 @@
             // "- R20" come le schede GP delle Stats); stesso carattere di prima.
             const headerHtml = `<div class="flex items-end justify-between gap-3">
                     <div class="min-w-0"><div class="text-[17px] leading-tight font-bold text-white">${escapeHtml(race.isTest ? race.name : race.circuit)}</div>
-                    <div class="text-xs text-gray-400 mt-0.5">${race.isTest ? escapeHtml(race.circuit) : `R${race.round}`} · ${formatRaceDateRange(race.weekendStart, race.date)}${race.season ? ' ' + race.season : ''}</div></div>
+                    <div class="text-xs text-gray-400 mt-0.5">${raceSubtitle(race)}</div></div>
                     ${countdown ? `<div class="featured-countdown num text-[17px] leading-tight font-semibold text-white whitespace-nowrap">${countdown}</div>` : ''}
                 </div>`;
 
@@ -3990,19 +4065,15 @@
             // mentre li leggeva.
             const openPanelIds = openResultPanels();
 
-            if (mobileContainer) {
-                mobileContainer.innerHTML = `<div class="bg-[#1C1C1E] px-4 py-3 rounded-xl border border-gray-800">
+            mobileContainer.innerHTML = `<div class="bg-[#1C1C1E] px-4 py-3 rounded-xl border border-gray-800">
                     <div class="mb-2.5 pb-2.5 border-b border-gray-800">${headerHtml}</div>
                     ${renderSessionsBlock(race, 'widget-mobile')}
                 </div>`;
-            }
-            if (desktopContainer) {
-                // Stesso riquadro della versione mobile (sfondo, bordo, angoli).
-                desktopContainer.innerHTML = `<div class="bg-[#1C1C1E] px-4 py-3 rounded-xl border border-gray-800">
-                    <div class="mb-2.5 pb-2.5 border-b border-gray-800">${headerHtml}</div>
-                    ${renderSessionsBlock(race, 'widget-desktop')}
-                </div>`;
-            }
+            // Computer: i risultati si aprono sotto la testata, non nel riquadro.
+            const sessions = sessionList(race, 'widget-desktop');
+            desktopContainer.innerHTML = gpCardHtml(race, sessions, countdown);
+            resultsContainer.innerHTML = sessions.filter(s => s.panel)
+                .map(s => `<div id="${s.panelId}" class="hidden"><h3>${race.isTest ? '' : 'Risultati · '}${s.label}</h3>${s.panel}</div>`).join('');
 
             showResultPanels(openPanelIds);
         }
@@ -4925,16 +4996,14 @@ void main() {
             return { follow };
         })();
 
-        // Parti della pagina di ogni vista: quella appena aperta sfuma in
-        // entrata invece di sostituire l'altra di colpo.
-        const MODE_VIEW_IDS = {
-            quali: ['mainGrid', 'qualiSelector', 'seasonButtons', 'featuredRaceWidget', 'featuredRaceWidgetDesktop'],
-            pace: ['paceView'],
-            stats: ['statsView'],
-        };
+        // Parti della pagina che cambiano da una sezione all'altra: quelle che
+        // prima non si vedevano sfumano in entrata invece di comparire di colpo.
+        const MODE_VIEW_IDS = ['mainGrid', 'qualiSelector', 'gpPickerSlot', 'seasonButtons', 'featuredRaceWidget', 'paceView', 'statsView'];
 
         async function setSiteMode(mode, { state = null } = {}) {
             const previousMode = siteMode;
+            const visibleViews = () => MODE_VIEW_IDS.map(id => document.getElementById(id)).filter(el => el.getClientRects().length);
+            const before = visibleViews();
             siteMode = ['pace', 'stats'].includes(mode) ? mode : 'quali';
             document.body.classList.toggle('pace-mode', siteMode === 'pace');
             document.body.classList.toggle('stats-mode', siteMode === 'stats');
@@ -4942,7 +5011,7 @@ void main() {
                 // La sezione si apre dall'inizio: prima restava il punto in cui
                 // si era scorsa quella di prima.
                 window.scrollTo(0, 0);
-                fadeIn(...MODE_VIEW_IDS[siteMode].map(id => document.getElementById(id)));
+                fadeIn(...visibleViews().filter(el => !before.includes(el)));
             }
             applyTelemetryWide();
             updateModeToggle();
@@ -4959,10 +5028,10 @@ void main() {
                 if (!state) state = await paceStateFromQualiCircuit();
                 await openPaceView(state);
             } else {
-                // Tornando alle qualifiche il layout ha di nuovo il suo
-                // contenuto: si rimisurano riquadro "Prossimo GP" e grafico.
-                applyFeaturedWidgetWidth();
                 applyChartHeight();
+                // Circuito cambiato intanto in Passo gara (computer).
+                markPaceCircuits();
+                if (currentFiltered.length && currentFiltered[0].circuit !== select.value) updateApp(select.value);
             }
             syncUrlState();
         }
@@ -5025,6 +5094,7 @@ void main() {
                 try {
                     await fetchStatsData();
                 } catch (err) {
+                    document.getElementById('gpPickerSlot').replaceChildren();
                     box.innerHTML = '<p class="text-sm text-gray-500">Statistiche non disponibili al momento.</p>';
                     return;
                 }
@@ -5071,9 +5141,10 @@ void main() {
         const statsCard = (title, body, head = statsTitle(title)) => `<div class="bg-[#1C1C1E] p-4 rounded-xl border border-gray-800 mb-4">
                 <div class="mb-3">${head}</div>${body}</div>`;
 
-        // Titolo della scheda del GP e insieme menu per cambiarlo (dal
-        // 2026-12-26, prima un menu "Scegli un circuito" accanto al titolo): nome
-        // del GP, sotto stagione e round. Nel menu i GP della stagione in corso
+        // Nome del GP, sotto stagione e round, e insieme menu per cambiarlo (dal
+        // 2026-12-26, prima un menu "Scegli un circuito" accanto al titolo): sul
+        // telefono fa da titolo della scheda, su computer sta nella testata
+        // (placeGpPicker). Nel menu i GP della stagione in corso
         // e, divisi per anno, quelli delle stagioni passate (pastSeasons), dal
         // più recente. Con un solo GP resta il riquadro, senza menu.
         function statsGpPickerHtml(title, subtitle, file) {
@@ -5092,11 +5163,34 @@ void main() {
             </div>`;
         }
 
+        // Il menu del GP al suo posto: su computer nella testata, dove le altre
+        // sezioni hanno il circuito (dal 2026-12-30), sul telefono in cima alla
+        // scheda. Chiamata quando la scheda si ridisegna o cambia il layout.
+        function placeGpPicker() {
+            const slot = document.getElementById('gpPickerSlot');
+            const inCard = document.querySelector('#statsGpCard .gp-picker');
+            const inHead = slot.firstElementChild;
+            const list = picker => [...picker.querySelectorAll('option')].map(o => o.value).join();
+            if (!isDesktopLayout()) { if (!inCard && inHead) document.getElementById('statsGpTitle').after(inHead); }
+            else if (inCard && inHead && list(inCard) === list(inHead)) { refreshGpPicker(inHead, inCard); inCard.remove(); }
+            else if (inCard) slot.replaceChildren(inCard);
+        }
+        // Un altro GP nel menu già in pagina. Il select resta lo stesso
+        // elemento: rifarlo toglie il cursore a chi usa la tastiera, e
+        // ridarglielo con focus() su iPhone riapre l'elenco.
+        function refreshGpPicker(picker, fresh) {
+            picker.firstElementChild.replaceWith(fresh.firstElementChild);
+            const menu = picker.querySelector('select');
+            if (menu) menu.value = menu.dataset.file = fresh.querySelector('select').dataset.file;
+        }
+        // Intestazione della scheda del GP: il titolo si vede solo su computer.
+        const statsGpHead = picker => `<div id="statsGpTitle">${statsTitle('Il racconto del GP')}</div>${picker}`;
+
         // Scheda di un GP: il racconto scritto da Claude (se c'è), un fatto per
         // riga, poi i link alle viste del GP.
         function statsGpCardHtml(data, gp) {
             if (!gp) return statsCard('', '<p class="text-sm text-gray-500">Nessun GP ancora disputato in questa stagione.</p>',
-                statsGpPickerHtml(`GP ${data.year}`, 'Stagione non ancora iniziata'));
+                statsGpHead(statsGpPickerHtml(`GP ${data.year}`, 'Stagione non ancora iniziata')));
             // **grassetto** nei fatti, come nelle Novità.
             const facts = gp.facts.map(f => `<li class="flex gap-2"><span class="shrink-0">${f.icon}</span><span>${changelogItemHtml(f.text)}</span></li>`).join('');
             const qualiLink = '#' + new URLSearchParams({ c: gp.circuit }).toString().replace(/\+/g, '%20');
@@ -5109,7 +5203,7 @@ void main() {
                     <div class="flex gap-4 mt-4 text-xs">
                         <a href="${qualiLink}" class="text-gray-400 hover:text-white underline">Qualifiche →</a>
                         <a href="${paceLink}" class="text-gray-400 hover:text-white underline">Passo gara →</a>
-                    </div>`, statsGpPickerHtml(escapeHtml(gp.circuit), `Stagione ${data.year} · Round ${gp.round}`, file));
+                    </div>`, statsGpHead(statsGpPickerHtml(escapeHtml(gp.circuit), `Stagione ${data.year} · Round ${gp.round}`, file)));
         }
 
         // Un GP di un'altra stagione porta con sé la sua stagione in numeri e
@@ -5134,28 +5228,23 @@ void main() {
                 const sameSeason = data === statsView;
                 if (!sameSeason) renderStats(data);
                 const gpCard = document.getElementById('statsGpCard');
-                const oldPicker = gpCard.querySelector('.gp-picker');
+                const oldPicker = document.querySelector('.gp-picker');
                 const fresh = document.createElement('div');
                 fresh.innerHTML = statsGpCardHtml(data, gp);
                 if (sameSeason && oldPicker?.querySelector('select')) {
-                    // Il select resta lo stesso elemento: rifarlo toglie il
-                    // cursore a chi usa la tastiera, e ridarglielo con focus()
-                    // su iPhone riapre l'elenco.
-                    const newPicker = fresh.querySelector('.gp-picker');
-                    oldPicker.firstElementChild.replaceWith(newPicker.firstElementChild);
-                    const menu = oldPicker.querySelector('select');
-                    menu.value = menu.dataset.file = file;
-                    const card = oldPicker.parentElement.parentElement;
+                    refreshGpPicker(oldPicker, fresh.querySelector('.gp-picker'));
+                    const card = gpCard.firstElementChild;
                     while (card.children.length > 1) card.lastElementChild.remove();
                     card.append(...[...fresh.firstElementChild.children].slice(1));
                 } else {
                     gpCard.replaceChildren(...fresh.children);
+                    placeGpPicker();
                 }
                 if (sameSeason) fadeIn(gpCard);
             } catch (err) {
                 if (request !== statsGpRequest) return;
                 // Il menu torna sul GP ancora mostrato.
-                const menu = document.querySelector('#statsGpCard select');
+                const menu = document.querySelector('.gp-picker select');
                 if (menu) menu.value = menu.dataset.file;
                 if (!document.querySelector('#statsGpCard [data-gp-error]')) document.querySelector('#statsGpCard ul')?.insertAdjacentHTML('beforebegin', '<p data-gp-error class="text-sm text-gray-500 mb-3">GP non disponibile al momento.</p>');
             }
@@ -5246,6 +5335,7 @@ void main() {
             box.innerHTML = `<div class="contents md:block"><div class="order-1">${lastGpCard}</div><div class="order-4">${duelsCard}</div></div>
                 <div class="contents md:block">${storyCard ? `<div class="order-2" id="statsSeasonStory">${storyCard}</div>` : ''}<div class="order-3">${seasonCard}</div>
                 <p class="order-5 text-[11px] text-gray-600 -mt-2">Aggiornate ${upToDate(data.updatedAt)}</p></div>`;
+            placeGpPicker();
             // Al posto di "Caricamento statistiche..." (o della stagione di
             // prima): sfuma in entrata invece di comparire di colpo.
             fadeIn(box);
@@ -5255,6 +5345,9 @@ void main() {
             const circuit = select.value;
             await loadPaceIndex();
             const yearsWith = paceYears().filter(y => paceIndex.races[y].some(r => r.circuit === circuit)); // dal più recente
+            // Su computer il menu in testata resta sul circuito scelto anche se
+            // non ha dati: lo dice openPaceView.
+            if (!yearsWith.length && isDesktopLayout() && paceYears().length) return { circuit };
             if (!yearsWith.length) {
                 // Circuito senza dati (OpenF1 parte dal 2023): si apre l'ultima gara.
                 if (circuit && paceYears().length) showToast(`Nessun dato del passo gara per ${circuit} (disponibile dal 2023): ${paceState.year ? 'resta la gara aperta prima' : "mostro l'ultima gara"}`);
@@ -5326,6 +5419,14 @@ void main() {
                 showPaceMessage('Passo gara non disponibile: controlla la connessione e riprova.', { menus: false });
                 return;
             }
+            if (isDesktopLayout() && state && [...select.options].some(o => o.value === state.circuit) && !paceCircuits().has(state.circuit)) {
+                paceState.year ||= years[0];
+                paceState.circuit = state.circuit;
+                paceRequest++; // una gara ancora in arrivo non conta più
+                fillPaceSelectors();
+                showPaceMessage(`Nessun passo gara per ${state.circuit}: i dati partono dal 2023 e da allora qui non si è corso.`, { retry: false, menus: false });
+                return;
+            }
             const year = state && years.includes(String(state.year)) ? String(state.year) : (paceState.year || years[0]);
             const races = paceIndex.races[year];
             const circuit = state && races.some(r => r.circuit === state.circuit) ? state.circuit
@@ -5344,6 +5445,41 @@ void main() {
             const circSel = document.getElementById('paceCircuit');
             circSel.innerHTML = paceIndex.races[paceState.year].map(r => `<option value="${escapeHtml(r.circuit)}">${escapeHtml(r.circuit)}</option>`).join('');
             circSel.value = paceState.circuit;
+            if (isDesktopLayout()) select.value = paceState.circuit;
+            markPaceCircuits();
+            renderPaceYears();
+        }
+
+        // Circuiti con almeno una gara nei dati del passo gara.
+        const paceCircuits = () => new Set(paceYears().flatMap(y => paceIndex.races[y].map(r => r.circuit)));
+
+        // Menu del circuito in testata (computer): in Passo gara i circuiti
+        // senza dati non si possono scegliere.
+        function markPaceCircuits() {
+            const circuits = siteMode === 'pace' && isDesktopLayout() ? paceCircuits() : null;
+            for (const option of select.options) option.disabled = !!circuits && !circuits.has(option.value);
+        }
+
+        // Anno della gara, un tasto per ogni stagione con dati (computer, dal
+        // 2026-12-30): dalla più vecchia, come nelle Qualifiche. Spenti gli anni
+        // in cui su questo circuito non si è corso.
+        function renderPaceYears() {
+            const box = document.getElementById('paceYears'), years = paceYears().reverse();
+            if (box.childElementCount !== years.length) box.innerHTML = years.map(y => `<button type="button" data-year="${y}" onclick="selectPaceYear('${y}')">${y}</button>`).join('');
+            for (const button of box.children) {
+                const { year } = button.dataset;
+                const raced = paceIndex.races[year].some(r => r.circuit === paceState.circuit);
+                button.disabled = !raced;
+                button.title = raced ? '' : `Nel ${year} qui non si è corso`;
+                button.setAttribute('aria-pressed', String(raced && year === paceState.year));
+            }
+        }
+
+        async function selectPaceYear(year) {
+            if (year === paceState.year) return;
+            paceState.year = year;
+            fillPaceSelectors();
+            await showPaceRace();
         }
 
         async function onPaceYearChange() {
