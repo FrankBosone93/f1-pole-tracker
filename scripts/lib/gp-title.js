@@ -79,7 +79,13 @@ function gpTitle({ race, races, pole, progress = [] }) {
     if (pole && !same(pole.driver, winner.driver)) {
         const row = results.find(r => same(r.driver, pole.driver));
         if (row && (row.retired || row.position >= POLE_LOST_POSITION)) {
-            return t('pole-sfumata', '💥', `${W} vince, ${surname(pole.driver)} dalla pole ${row.retired ? 'al ritiro' : `al ${row.position}°`}`);
+            const P = surname(pole.driver);
+            // Dal 2026-12-30: prima anche un pilota in pole squalificato (come
+            // Norris a Las Vegas 2025) o non partito (Leclerc a Monaco 2021)
+            // sarebbe uscito come "dalla pole al ritiro".
+            if (row.retired === 'Non partito') return t('pole-sfumata', '💥', `${W} vince, ${P} in pole ma non parte`);
+            const end = row.retired === 'Squalificato' ? 'alla squalifica' : row.retired ? 'al ritiro' : `al ${row.position}°`;
+            return t('pole-sfumata', '💥', `${W} vince, ${P} dalla pole ${end}`);
         }
     }
 

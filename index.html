@@ -316,14 +316,6 @@
         body.quali-wide #detailsList { flex-direction: row; }
         body.quali-wide #detailsList.details-asc { flex-direction: row-reverse; }
         body.quali-wide #detailsList > * { flex: 1 1 0; min-width: 0; margin: 0 !important; }
-        /* Box stretti: anno sopra e tempo sotto, invece che affiancati. */
-        body.quali-wide #detailsList > * { padding: .75rem; }
-        body.quali-wide #detailsList > * > div:first-child { flex-direction: column; align-items: flex-start; gap: .125rem; }
-        body.quali-wide #detailsList > * > div:first-child > span:first-child { font-size: .875rem; }
-        /* Gomma a destra del nome (va a capo se non c'è spazio, senza
-           lasciare righe vuote negli altri box); gli avvisi vengono dopo
-           "Clicca per la telemetria", sotto la linea. */
-        body.quali-wide #detailsList .detail-driver { row-gap: .125rem; }
         /* Vista Telemetria (body.telemetry-wide): pilota e tempo centrati. */
         #chartCaption.is-centered, body.telemetry-wide #chartCaption { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
         /* Statistiche: il titolo del GP è anche il menu per cambiarlo (il
@@ -1341,6 +1333,8 @@
                             }
                             if (target.origin === location.origin && target.pathname === location.pathname) {
                                 if (target.hash && target.hash !== location.hash) location.hash = target.hash;
+                                // Già nelle Statistiche, magari su un altro GP.
+                                else if (target.hash === '#mode=stats') reopenStats();
                             } else location.href = target.href;
                         } catch (err) { /* indirizzo non valido */ }
                     });
@@ -1625,8 +1619,12 @@
             // Elenco delle gare non arrivato: resta l'indirizzo del link aperto.
             if (siteMode === 'pace' && !paceState.year) return;
             const hash = buildUrlHash();
-            if (hash !== location.hash) {
-                try { history.replaceState(null, '', hash); } catch (err) { /* es. file:// */ }
+            // Le Statistiche lasciano un segno sulla loro voce della
+            // cronologia: tornandoci con "indietro" si ritrovano com'erano
+            // (vedi hashchange).
+            const mark = siteMode === 'stats' ? { stats: true } : null;
+            if (hash !== location.hash || !!history.state !== !!mark) {
+                try { history.replaceState(mark, '', hash); } catch (err) { /* es. file:// */ }
             }
         }
 
@@ -1637,6 +1635,9 @@
         // rivalida index.html con cache:'reload': la cache HTTP di GitHub
         // Pages lo terrebbe per 10 minuti, e si rivedrebbe la versione vecchia.
         async function goHome(event) {
+            // Cmd, Ctrl, Maiusc o Alt insieme al clic: scheda o finestra
+            // nuova, ci pensa il browser come per ogni link (dal 2026-12-30).
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             try { await fetch(location.pathname, { cache: 'reload' }); } catch (err) { /* offline: si ricarica comunque */ }
             if (location.hash || location.search) location.replace(location.pathname);
@@ -2952,14 +2953,9 @@
                 const state = parseUrlState();
                 if (state.site === 'pace') { setSiteMode('pace', { state: { year: state.year, circuit: state.circuit, a: state.a, b: state.b } }); return; }
                 if (state.site === 'stats') {
-                    // Arrivando da un link le statistiche si riscaricano
-                    // sempre: quelle in memoria possono essere di ore prima
-                    // (fino al 2026-11-10 solo per il link del racconto della
-                    // stagione; con quello della notifica del GP si rivedeva
-                    // il racconto vecchio).
-                    statsData = null;
-                    statsView = null;
-                    setSiteMode('stats').then(() => { if (state.focus === 'stagione') focusSeasonStory(); });
+                    // "Indietro" (es. dopo "Passo gara →" di un GP): com'erano.
+                    if (history.state?.stats && statsView) setSiteMode('stats');
+                    else reopenStats(state.focus);
                     return;
                 }
                 if (siteMode !== 'quali') setSiteMode('quali');
@@ -5004,7 +5000,26 @@ void main() {
             }).catch(() => {});
         }
 
+        // Da un link o da una notifica le Statistiche ripartono dall'ultimo GP e
+        // si riscaricano sempre: quelle in memoria possono essere di ore prima
+        // (fino al 2026-11-10 solo per il link del racconto della stagione; con
+        // quello della notifica del GP si rivedeva il racconto vecchio).
+        async function reopenStats(focus = null) {
+            statsData = null;
+            statsView = null;
+            statsGpRequest++; // un GP scelto nel menu e ancora in arrivo non conta più
+            window.scrollTo(0, 0);
+            await setSiteMode('stats');
+            if (focus === 'stagione') focusSeasonStory();
+        }
+
         async function openStatsView() {
+            // Già aperte prima: si ritrovano com'erano, sul GP scelto nel menu
+            // (dal 2026-12-30; prima ripartivano dall'ultimo a ogni ritorno).
+            if (statsView && document.getElementById('statsGpCard')) {
+                document.querySelector('#statsGpCard [data-gp-error]')?.remove();
+                return;
+            }
             const box = document.getElementById('statsContent');
             if (!statsData) {
                 try {

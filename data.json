@@ -294,7 +294,8 @@
     "team": "Ferrari",
     "timeStr": "1:10.346",
     "seconds": 70.346,
-    "weather": "☁️ Nuvoloso"
+    "weather": "☁️ Nuvoloso",
+    "penaltyNote": "Pole in qualifica, ma non partito per un guasto al semiasse nel giro verso la griglia: il primo al via è stato Max Verstappen, dalla seconda casella."
   },
   {
     "year": 2022,
@@ -1113,7 +1114,7 @@
     "timeStr": "1:22.868",
     "seconds": 82.868,
     "weather": "☁️ Nuvoloso",
-    "penaltyNote": "Pole in qualifica, ma partito P11 per una penalità sul cambio motore: il via al palo è stato di Valtteri Bottas."
+    "penaltyNote": "Pole in qualifica, ma partito 11° per una penalità sul cambio motore: il via al palo è stato di Valtteri Bottas."
   },
   {
     "year": 2026,

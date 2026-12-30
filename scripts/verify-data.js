@@ -5,8 +5,8 @@
 // rivedere a mano.
 //
 //   - Jolpica (tutti gli anni): pilota, tempo e squadra del primo in
-//     qualifica; griglia di partenza della gara, per verificare che i polisti
-//     non partiti primi abbiano la nota (penaltyNote).
+//     qualifica; griglia di partenza della gara, per verificare che chi era in
+//     pole e non è partito primo, o non è partito, abbia la nota (penaltyNote).
 //   - OpenF1 (dal 2023): pilota e tempo del primo in qualifica.
 //
 // Regola del sito: pole = il più veloce in qualifica, a prescindere dalle
@@ -63,8 +63,10 @@ async function main() {
             const row = race?.Results.find(r => surnameKey(r.Driver.familyName) === surnameKey(entry.driver));
             if (row) {
                 const grid = parseInt(row.grid, 10);
-                if (grid !== 1 && !entry.penaltyNote) report('jolpica', year, circuit, `${entry.driver} partito ${grid ? grid + '°' : 'dalla pit lane'} ma senza penaltyNote`);
-                if (grid === 1 && entry.penaltyNote) report('jolpica', year, circuit, 'penaltyNote presente ma il polista è partito primo');
+                // Non partito: in griglia risulta 1° (Leclerc, Monaco 2021).
+                const absent = row.positionText === 'W';
+                if ((grid !== 1 || absent) && !entry.penaltyNote) report('jolpica', year, circuit, `${entry.driver} ${absent ? 'non partito' : `partito ${grid ? grid + '°' : 'dalla pit lane'}`} ma senza penaltyNote`);
+                if (grid === 1 && !absent && entry.penaltyNote) report('jolpica', year, circuit, 'penaltyNote presente ma il pilota in pole è partito primo');
             }
         }
 

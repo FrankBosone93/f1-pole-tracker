@@ -45,7 +45,7 @@ const path = require('path');
 const { autoCircuitsAddedIn } = require('./lib/auto-circuits');
 const { sendAll, sendWebPushAll } = require('./lib/notify-channels');
 const { standingsIncludeRace } = require('./lib/standings-fresh');
-const { warnDeadline, gpDataChecks } = require('./lib/gp-data');
+const { warnDeadline, gpDataChecks, poleDidNotStart } = require('./lib/gp-data');
 const { liveJson, waitForLive } = require('./lib/live-site');
 const { shortCircuit, completeProgress } = require('./lib/title-clinches');
 const { gpTitle, surname } = require('./lib/gp-title');
@@ -141,7 +141,8 @@ function buildReport() {
     // (sent: false = segnata senza inviarla, la pole va mostrata qui).
     const poleState = readJson('status/notified-pole.json', {});
     const poleNotified = poleState.pole === `${year}|${circuit}` && poleState.sent !== false;
-    if (pole && !poleNotified) lines.push(`⏱️ Pole: ${surname(pole.driver)} (${pole.team}) ${pole.timeStr}${pole.penaltyNote ? ' · penalità in griglia' : ''}`);
+    const poleNote = !pole?.penaltyNote ? '' : poleDidNotStart(race, pole) ? ' · non partito' : ' · penalità in griglia';
+    if (pole && !poleNotified) lines.push(`⏱️ Pole: ${surname(pole.driver)} (${pole.team}) ${pole.timeStr}${poleNote}`);
     if (results) {
         const podium = results.slice(0, 3).map(r => `${r.position}° ${surname(r.driver)}`).join(' · ');
         // Con il titolo che inizia già con 🏆 la riga della gara usa 🏎️.

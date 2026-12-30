@@ -9,6 +9,8 @@
 // segnala aggiungendo un campo "penaltyNote" alla entry corrispondente in
 // data.json — la pole resta assegnata al più veloce in qualifica (invariata),
 // si aggiunge solo un avviso sintetico su chi è partito davanti per davvero.
+// Dal 2026-12-30 l'avviso si mette anche se il pilota in pole non è partito
+// (come Leclerc a Monaco 2021), quando arrivano i risultati di gara.
 //
 // Uso manuale: node scripts/check-pole-penalty.js
 
@@ -21,6 +23,7 @@ const { writeStatus } = require('./lib/status');
 const { HttpError } = require('./lib/http');
 const { openf1Json, openf1Sessions: openf1SeasonSessions, CIRCUIT_MAP } = require('./lib/openf1');
 const { surnameKey, knownDriverNames, siteDriverName } = require('./lib/driver-names');
+const { poleDidNotStart } = require('./lib/gp-data');
 
 // Nome di chi parte davanti come sul resto del sito ("Andrea Kimi Antonelli",
 // non "Kimi Antonelli" di OpenF1): fino al 2026-11-10 la nota usava il nome
@@ -45,6 +48,7 @@ async function gridFromOpenF1(session, poleDriver) {
 }
 
 const DATA_JSON_PATH = path.join(__dirname, '..', 'data.json');
+const CALENDAR_JSON_PATH = path.join(__dirname, '..', 'calendar.json');
 
 // Quante delle ultime gare già disputate ricontrollare a ogni run: coprono un
 // run saltato o un 404 temporaneo senza riscaricare l'intera stagione.
@@ -57,7 +61,7 @@ const PENDING_GRACE_HOURS = 72;
 // Controlla la penalità di un singolo round. Ritorna true se currentData
 // (in memoria) è cambiato. Il circuito viene dal calendario (/current), così
 // OpenF1 si può interrogare anche se Jolpica non ha ancora i risultati.
-async function checkRound(season, race, currentData, openf1Sessions) {
+async function checkRound(season, race, currentData, openf1Sessions, savedCalendar) {
     const round = race.round;
     const mappedCircuit = race.circuit;
     const year = parseInt(season, 10);
@@ -71,6 +75,19 @@ async function checkRound(season, race, currentData, openf1Sessions) {
     if (!entry) {
         console.log(`Nessuna entry in data.json per ${year} - ${mappedCircuit} (la qualifica non è ancora stata registrata?). Nessuna azione.`);
         return false;
+    }
+
+    // Non partito: nella griglia di partenza risulta ancora primo, lo dicono
+    // solo i risultati di gara.
+    const saved = Number(savedCalendar?.season) === year ? savedCalendar.races.find(r => r.circuit === mappedCircuit) : null;
+    if (poleDidNotStart(saved, entry)) {
+        if (entry.penaltyNote) {
+            console.log(`${entry.driver} in pole ma non partito: nota già presente, lasciata com'è.`);
+            return false;
+        }
+        entry.penaltyNote = 'Pole in qualifica, ma non partito in gara.';
+        console.log(`🚩 ${entry.driver} in pole ma non partito (${year} - ${mappedCircuit}): nota aggiunta.`);
+        return true;
     }
 
     // 1. OpenF1 (principale)
@@ -170,6 +187,7 @@ async function main() {
     }
 
     const currentData = JSON.parse(fs.readFileSync(DATA_JSON_PATH, 'utf-8'));
+    const savedCalendar = fs.existsSync(CALENDAR_JSON_PATH) ? JSON.parse(fs.readFileSync(CALENDAR_JSON_PATH, 'utf-8')) : null;
     let openf1Sessions = null;
     try {
         openf1Sessions = (await openf1SeasonSessions(season)).filter(s => s.session_name === 'Qualifying');
@@ -180,7 +198,7 @@ async function main() {
     const errors = [];
     for (const race of recent) {
         try {
-            if (await checkRound(season, race, currentData, openf1Sessions)) changed = true;
+            if (await checkRound(season, race, currentData, openf1Sessions, savedCalendar)) changed = true;
         } catch (err) {
             const hoursSince = raceStart(race) ? (now - raceStart(race)) / 3600000 : 0;
             if (err instanceof HttpError && err.status === 404 && hoursSince < PENDING_GRACE_HOURS) {

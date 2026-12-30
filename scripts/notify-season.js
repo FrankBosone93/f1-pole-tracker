@@ -44,6 +44,7 @@ const { sendAll } = require('./lib/notify-channels');
 const { liveJson, waitForLive } = require('./lib/live-site');
 const { standingsIncludeRace } = require('./lib/standings-fresh');
 const { surnameKey } = require('./lib/driver-names');
+const { surname } = require('./lib/gp-title');
 
 const ROOT = path.join(__dirname, '..');
 const STATE_PATH = path.join(ROOT, 'status', 'notified-season.json');
@@ -61,7 +62,6 @@ const sendFrom = race => Date.parse(`${race.schedule?.race?.date || race.date}T0
 // Attesa massima del racconto della stagione dopo l'orario di invio.
 const STORY_WAIT_MS = DAY_MS;
 
-const surname = name => String(name).trim().split(/\s+/).pop();
 const pts = n => String(n).replace('.', ',');
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const iso = ms => new Date(ms).toISOString();

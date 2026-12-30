@@ -27,6 +27,12 @@ const POLE_LAP_TOLERANCE_S = 0.1;
 const samePoleLap = (entry, pole) => !!entry && !!pole && surnameKey(entry.driver) === surnameKey(pole.driver)
     && Math.abs(entry.lapTime - pole.seconds) <= POLE_LAP_TOLERANCE_S;
 
+// Il pilota in pole non è proprio partito (Leclerc a Monaco 2021, guasto nel
+// giro verso la griglia): in griglia risulta primo, ma la nota sulla pole
+// (penaltyNote di data.json) serve lo stesso. Dal 2026-12-30.
+const poleDidNotStart = (race, pole) => !!pole && (race?.results?.race || [])
+    .some(r => r.retired === 'Non partito' && surnameKey(r.driver) === surnameKey(pole.driver));
+
 // Scadenza: il giorno dopo la gara alle 7:00 UTC (8:00 in Italia d'inverno),
 // dopo i run di recupero del mattino. Prima la notifica aspetta i dati
 // completi; da lì parte il ⚠️ con i dati che ci sono, e il racconto si scrive
@@ -46,4 +52,4 @@ function gpDataChecks({ year, race, poles, standings, telemetry, paceIndex }) {
     ];
 }
 
-module.exports = { warnDeadline, gpDataChecks, samePoleLap, POLE_LAP_TOLERANCE_S };
+module.exports = { warnDeadline, gpDataChecks, samePoleLap, poleDidNotStart, POLE_LAP_TOLERANCE_S };

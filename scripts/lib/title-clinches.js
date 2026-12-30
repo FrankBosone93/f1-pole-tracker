@@ -53,9 +53,14 @@ const shortCircuit = circuit => String(circuit).replace(/\s*\(.*\)\s*$/, '');
 // stagione) e titolo della notifica della pole ("Pole ad Abu Dhabi"). "ad"
 // davanti a ogni vocale dal 2026-12-11 (prima solo davanti alla a: "a Imola").
 const PREPOSITIONS = { 'Qatar': 'in ', 'Bahrain': 'in ', 'Red Bull Ring': 'al ', 'Paul Ricard': 'al ', 'Hungaroring': "all'" };
+// Dal 2026-12-30 una regola sola anche per i cognomi ("davanti ad Ocon").
+const toName = name => (/^[aeiou]/i.test(name) ? 'ad ' : 'a ') + name;
 function atCircuit(circuit) {
     const name = shortCircuit(circuit);
-    return (PREPOSITIONS[name] || (/^[aeiou]/i.test(name) ? 'ad ' : 'a ')) + name;
+    return PREPOSITIONS[name] ? PREPOSITIONS[name] + name : toName(name);
 }
+// Con il nome intero, nei fatti del GP: "in Qatar (Lusail)", "ad Abu Dhabi
+// (Yas Marina)". Fino al 2026-12-30 lì c'era sempre "a".
+const atCircuitFull = circuit => atCircuit(circuit) + String(circuit).slice(shortCircuit(circuit).length);
 
-module.exports = { MAX_RACE, MAX_SPRINT, MAX_TEAM_RACE, MAX_TEAM_SPRINT, hasSprint, titleClinches, completeProgress, atCircuit, shortCircuit };
+module.exports = { MAX_RACE, MAX_SPRINT, MAX_TEAM_RACE, MAX_TEAM_SPRINT, hasSprint, titleClinches, completeProgress, atCircuit, atCircuitFull, toName, shortCircuit };

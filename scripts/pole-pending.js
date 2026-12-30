@@ -33,7 +33,7 @@
 const fs = require('fs');
 const path = require('path');
 const { standingsIncludeRace } = require('./lib/standings-fresh');
-const { samePoleLap } = require('./lib/gp-data');
+const { samePoleLap, poleDidNotStart } = require('./lib/gp-data');
 const { surnameKey } = require('./lib/driver-names');
 
 const ROOT = path.join(__dirname, '..');
@@ -95,9 +95,11 @@ function main() {
             const pole = poles.find(p => p.circuit === r.circuit);
             const front = r.results.qualy.find(x => x.position === 1);
             if (!pole || !front) return false;
-            const penalized = surnameKey(front.driver) !== surnameKey(pole.driver);
-            if (penalized === !!pole.penaltyNote) return false;
-            console.error(`Avviso della pole da ${penalized ? 'aggiungere' : 'togliere'}: ${r.circuit} (in griglia davanti ${front.driver}, pole ${pole.driver})`);
+            // Avviso anche se il pilota in pole non è partito (dal 2026-12-30).
+            const absent = poleDidNotStart(r, pole);
+            const noted = absent || surnameKey(front.driver) !== surnameKey(pole.driver);
+            if (noted === !!pole.penaltyNote) return false;
+            console.error(`Avviso della pole da ${noted ? 'aggiungere' : 'togliere'}: ${r.circuit} (${absent ? 'non partito' : `in griglia davanti ${front.driver}`}, pole ${pole.driver})`);
             return true;
         });
         console.log(missing.length > 0);

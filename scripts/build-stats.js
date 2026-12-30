@@ -47,7 +47,8 @@ const { circuitSlug } = require('./lib/openf1');
 const { standingsIncludeRace } = require('./lib/standings-fresh');
 const { warnDeadline, gpDataChecks } = require('./lib/gp-data');
 const { isCreditError, alertCreditExhausted, clearCreditAlert } = require('./lib/credit-alert');
-const { MAX_RACE, MAX_SPRINT, MAX_TEAM_RACE, MAX_TEAM_SPRINT, hasSprint, titleClinches, completeProgress, atCircuit } = require('./lib/title-clinches');
+const { MAX_RACE, MAX_SPRINT, MAX_TEAM_RACE, MAX_TEAM_SPRINT, hasSprint, titleClinches, completeProgress, atCircuit, atCircuitFull, toName } = require('./lib/title-clinches');
+const { surname } = require('./lib/gp-title');
 
 const ROOT = path.join(__dirname, '..');
 const readJson = (rel, fallback = null) => {
@@ -69,7 +70,6 @@ const isWet = weather => /Pioggia|Piovoso/.test(weather || '');
 const same = (a, b) => surnameKey(a) === surnameKey(b);
 const secs = d => Math.abs(d).toFixed(3).replace('.', ',');
 const lapStr = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, '0')}`;
-const surname = name => String(name).trim().split(/\s+/).pop();
 
 // --- Ultimo GP ---------------------------------------------------------------
 
@@ -80,7 +80,7 @@ function poleFact(season, circuit, poles) {
         return { icon: '🌧️', text: `**Pole sul bagnato** per ${pole.driver} (${pole.timeStr}): tempo non confrontabile con le qualifiche asciutte.` };
     }
     const past = poles.filter(p => p.circuit === circuit && p.year < season && !isWet(p.weather)).sort((a, b) => b.year - a.year);
-    if (!past.length) return { icon: '⏱️', text: `**Prima pole di sempre** a ${circuit} nei nostri dati: ${pole.driver} in ${pole.timeStr}.` };
+    if (!past.length) return { icon: '⏱️', text: `**Prima pole di sempre** ${atCircuitFull(circuit)} nei nostri dati: ${pole.driver} in ${pole.timeStr}.` };
     const era = eraOf(season);
     const sameEra = past.filter(p => eraOf(p.year) === era);
     if (!sameEra.length) {
@@ -90,7 +90,7 @@ function poleFact(season, circuit, poles) {
     }
     const best = sameEra.reduce((a, b) => (b.seconds < a.seconds ? b : a));
     if (pole.seconds < best.seconds) {
-        return { icon: '⏱️', text: `**Pole più veloce** a ${circuit} con le regole attuali (dal ${era}): ${pole.timeStr}, ${secs(best.seconds - pole.seconds)} s meglio di ${best.driver} nel ${best.year}.` };
+        return { icon: '⏱️', text: `**Pole più veloce** ${atCircuitFull(circuit)} con le regole attuali (dal ${era}): ${pole.timeStr}, ${secs(best.seconds - pole.seconds)} s meglio di ${best.driver} nel ${best.year}.` };
     }
     const prev = sameEra[0];
     const d = pole.seconds - prev.seconds;
@@ -105,9 +105,8 @@ function poleFact(season, circuit, poles) {
 function sprintFact(race) {
     const top = (race.results?.sprintRace || []).filter(r => !r.retired && r.position <= 3).sort((a, b) => a.position - b.position);
     if (top[0]?.position !== 1) return null;
-    const a = n => `${/^[aeiou]/i.test(n) ? 'ad' : 'a'} ${n}`;
     const others = top.slice(1).map(r => surname(r.driver));
-    const behind = others.length === 2 ? ` davanti ${a(others[0])} e ${others[1]}` : others.length === 1 ? ` davanti ${a(others[0])}` : '';
+    const behind = others.length === 2 ? ` davanti ${toName(others[0])} e ${others[1]}` : others.length === 1 ? ` davanti ${toName(others[0])}` : '';
     return { icon: '🏃', text: `**Sprint**: vince ${surname(top[0].driver)}${behind}.` };
 }
 
@@ -137,7 +136,7 @@ function raceFacts(race, pole) {
     if (down && down.gain <= -3) facts.push({ icon: '📉', text: `**Più posizioni perse**: ${down.r.driver}, da ${down.r.position + down.gain}° a ${down.r.position}° (${down.gain}).` });
 
     const p2 = results.find(r => r.position === 2);
-    if (winner && p2 && winner.team === p2.team) facts.push({ icon: '🤝', text: `**Doppietta ${winner.team}**: ${surname(winner.driver)} davanti ${/^a/i.test(surname(p2.driver)) ? 'ad' : 'a'} ${surname(p2.driver)}.` });
+    if (winner && p2 && winner.team === p2.team) facts.push({ icon: '🤝', text: `**Doppietta ${winner.team}**: ${surname(winner.driver)} davanti ${toName(surname(p2.driver))}.` });
     const front = grid.filter(g => g.position <= 2);
     if (front.length === 2 && front[0].team === front[1].team) facts.push({ icon: '🔒', text: `**Prima fila** tutta ${front[0].team}.` });
     return facts;
@@ -291,7 +290,7 @@ function championshipFacts(season, race, races, after, clinches = null) {
             const after = remaining.slice(1);
             const threshold = after.length * MAX_RACE + after.filter(hasSprint).length * MAX_SPRINT;
             if (threshold < gap + MAX_RACE + (hasSprint(next) ? MAX_SPRINT : 0)) {
-                facts.push({ icon: '🏆', text: `**Titolo già a ${next.circuit}** se ${surname(d1.driver)} ne esce con più di ${threshold} punti di vantaggio su tutti gli avversari.` });
+                facts.push({ icon: '🏆', text: `**Titolo già ${atCircuitFull(next.circuit)}** se ${surname(d1.driver)} ne esce con più di ${threshold} punti di vantaggio su tutti gli avversari.` });
             }
         }
     }

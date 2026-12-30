@@ -6,7 +6,7 @@
 // confrontata con quelle infografiche in tutte le 93 gare dal 2023, 1894 piloti:
 // sono uguali tranne questi e sei casi in cui i dati danno ragione a OpenF1
 // (ora dell'ingresso ai box, tempo in corsia o da fermo): Norris a Sakhir e
-// Hulkenberg a Montreal nel 2023, Colapinto a Interlagos nel 2024, Albon a
+// Hülkenberg a Montreal nel 2023, Colapinto a Interlagos nel 2024, Albon a
 // Melbourne nel 2025, Lawson a Baku e Bearman a Zandvoort nel 2026.
 //
 // session_key di OpenF1 -> numero del pilota -> treni in ordine: mescola (S soft,
@@ -24,7 +24,7 @@ module.exports = {
     11353: { 18: 'S2 S15 M35 H45' },                  // 2026 Zandvoort: Stroll, terzo treno medium e non hard
     11404: {                                          // 2026 Città del Messico (gara sospesa al giro 45)
         18: 'S3 S5',                                  //   Stroll: secondo treno senza mescola in OpenF1
-        27: 'M31 S45 S59 S71',                        //   Hulkenberg: al 59 penalità e cambio gomme
+        27: 'M31 S45 S59 S71',                        //   Hülkenberg: al 59 penalità e cambio gomme
         63: 'S33 M44 S45 S71',                        //   Russell
         81: 'S26 M44 S71',                            //   Piastri: un treno solo di soft dopo le medium
     },
