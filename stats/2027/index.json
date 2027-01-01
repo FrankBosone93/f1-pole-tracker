@@ -1,0 +1,23 @@
+{
+  "year": 2027,
+  "updatedAt": "2027-01-01T07:29:12.744Z",
+  "lastGp": null,
+  "gps": [],
+  "season": {
+    "racesDone": 0,
+    "racesTotal": 24,
+    "winners": 0,
+    "poleSitters": 0,
+    "poleToWin": {
+      "converted": 0,
+      "of": 0
+    },
+    "frontRowLockouts": 0,
+    "sprints": 0,
+    "wetQualifyings": 0,
+    "drivers": [],
+    "teams": [],
+    "qualyDuels": [],
+    "progress": []
+  }
+}
