@@ -568,7 +568,6 @@
         body:not(.quali-wide) #detailsList > .year-row { min-height: 112px; }
         #detailsList .year-row { background: #1C1C1E; --tw-ring-inset: inset; outline-offset: -3px !important; border-radius: 22px; }
         @media (hover: hover) { #detailsList .year-row.cursor-pointer:hover { background: #2C2C2E; } }
-        #detailsList .year-row { -webkit-tap-highlight-color: transparent; } /* si schiarisce da solo, vedi updateApp */
         body.quali-wide #detailsList > .year-row { flex-direction: column-reverse; justify-content: flex-end; padding: .9rem; gap: .6rem; }
         body.quali-wide .year-time { text-align: left; font-size: var(--t); }
         body.quali-wide .year-driver { font-size: 14px; }
@@ -6505,9 +6504,9 @@ void main() {
                 card.className = "year-row" + (hasTelemetryForYear ? " cursor-pointer" : "");
                 if (hasTelemetryForYear) {
                     card.onclick = () => {
-                        // Si schiarisce un attimo: sul telefono non c'è il
-                        // mouse che ci passa sopra.
-                        if (!reducedMotion()) card.animate([{ offset: 0, backgroundColor: '#3A3A3C' }], { duration: 500, easing: 'ease-in' });
+                        // Con il mouse, al clic si schiarisce un attimo; al
+                        // tocco no (provato e tolto il 2027-01-01).
+                        if (window.matchMedia('(hover: hover)').matches && !reducedMotion()) card.animate([{ offset: 0, backgroundColor: '#3A3A3C' }], { duration: 500, easing: 'ease-in' });
                         showTelemetryForYear(d.year);
                     };
                     card.setAttribute('role', 'button');
