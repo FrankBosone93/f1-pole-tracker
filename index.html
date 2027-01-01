@@ -414,10 +414,11 @@
         #chartCard.trend-off #trendBtn { display: none; }
         #trendBtn { display: flex; align-items: center; width: calc(100% + 16px); height: 52px; margin: 12px -8px 0; padding: 0 16px; border-top: 1px solid #2C2C2E; color: #fff; text-align: left; cursor: pointer; }
         #trendBtn:focus-visible { outline: 2px solid #E10600; outline-offset: -4px; border-radius: var(--radius-lg); }
-        /* Su una riga sola anche sugli schermi più stretti (misura presa sul
-           grassetto). Da chiusa è una riga come le altre, aperta è il titolo
-           del testo: il grassetto arriva con l'apertura. */
-        #trendTitle { flex: 1; min-width: 0; white-space: nowrap; font-size: min(18px, calc((100vw - 128px) / 15.5)); font-weight: 400; }
+        /* 16px, sul telefono un po' meno (15 su uno schermo da 390): su una
+           riga sola, anche in grassetto, fino a 320px. Da chiusa è una riga
+           come le altre, aperta è il titolo del testo: il grassetto arriva
+           con l'apertura. */
+        #trendTitle { flex: 1; min-width: 0; white-space: nowrap; font-size: min(16px, calc(100vw / 26)); font-weight: 400; }
         #trendBtn[aria-expanded="true"] #trendTitle { font-weight: 700; }
         #trendBtn svg { flex: none; }
         .trend-icon { width: 22px; height: 22px; margin-right: 10px; color: #FF3B30; }
@@ -433,7 +434,6 @@
             #trendBody { padding: 2px 18px 18px; }
         }
         @media (min-width: 1024px) {
-            body.desk #trendTitle { font-size: min(18px, calc((100vw - 252px) / 46.5)); }
             body.desk #trendBtn > * { transition: none; }
             body.desk #trendBtn .trend-arrow { transform: rotate(calc(-90deg + 180deg * var(--ty, 0))); }
             #chartCard.trend-side { padding-right: calc(16px + 100% / 3 * var(--tx, 1)); padding-bottom: calc(66px - 50px * var(--ty, 1)); }
