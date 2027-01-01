@@ -401,6 +401,46 @@
         /* Contorno per chi usa la tastiera, uguale nelle tre sezioni; sul
            telefono no: per Safari anche un tocco sul menu è :focus-visible. */
         @media (hover: hover) { #qualiSelector:has(select:focus-visible) { border-radius: var(--radius-lg); outline: 2px solid #E10600; outline-offset: 2px; } }
+        /* "Analisi dei tempi in qualifica" (dal 2027-01-01, vedi toggleTrend):
+           riga in fondo al riquadro del grafico, insieme tasto e titolo del
+           testo, che si apre nello stesso riquadro. Su telefono e tablet
+           scende sotto la riga, a tendina. Su computer dai 1024px (.trend-side)
+           il riquadro si divide: grafico ai due terzi e, nell'altro terzo, la
+           riga in cima e il testo sotto. --tx, --ty e --tt vanno da 0 a 1
+           durante l'animazione (shiftTrend): riga e grafico di lato, riga in
+           alto, testo che compare. In telemetria (.trend-off) non c'è. */
+        #chartCard { position: relative; }
+        #chartCard:not(.trend-off) { padding-bottom: 0; }
+        #chartCard.trend-off #trendBtn { display: none; }
+        #trendBtn { display: flex; align-items: center; width: calc(100% + 16px); height: 52px; margin: 12px -8px 0; padding: 0 16px; border-top: 1px solid #2C2C2E; color: #fff; text-align: left; cursor: pointer; }
+        #trendBtn:focus-visible { outline: 2px solid #E10600; outline-offset: -4px; border-radius: var(--radius-lg); }
+        /* Su una riga sola anche sugli schermi più stretti. */
+        #trendTitle { flex: 1; min-width: 0; white-space: nowrap; font-size: min(18px, calc((100vw - 128px) / 15.5)); }
+        #trendBtn svg { flex: none; }
+        .trend-icon { width: 22px; height: 22px; margin-right: 10px; color: #FF3B30; }
+        .trend-arrow { width: 16px; height: 16px; }
+        #trendBtn[aria-expanded="true"] .trend-arrow { transform: rotate(180deg); }
+        #trendBtn > * { transition: opacity .2s, transform .3s; }
+        @media (hover: hover) { #trendBtn:hover > * { opacity: .8; } }
+        #trendBox { margin: 0 -8px; }
+        #trendBody { padding: 2px 16px 16px; }
+        @media (min-width: 768px) {
+            #trendBtn { width: calc(100% + 32px); margin: 14px -16px 0; padding: 0 18px; }
+            #trendBox { margin: 0 -16px; }
+            #trendBody { padding: 2px 18px 18px; }
+        }
+        @media (min-width: 1024px) {
+            body.desk #trendTitle { font-size: min(18px, calc((100vw - 252px) / 46.5)); }
+            body.desk #trendBtn > * { transition: none; }
+            body.desk #trendBtn .trend-arrow { transform: rotate(calc(-90deg + 180deg * var(--ty, 0))); }
+            #chartCard.trend-side { padding-right: calc(16px + 100% / 3 * var(--tx, 1)); padding-bottom: calc(66px - 50px * var(--ty, 1)); }
+            .trend-side #trendBtn { position: absolute; z-index: 1; top: calc((100% - 52px) * (1 - var(--ty, 1))); right: 0; width: calc(100% - 200% / 3 * var(--tx, 1)); margin: 0; border-top-color: rgb(44 44 46 / calc(1 - 4 * var(--ty, 1))); }
+            .trend-side .trend-icon { width: calc(22px * (1 - var(--tx, 1))); margin-right: calc(10px * (1 - var(--tx, 1))); opacity: calc(1 - var(--tx, 1)) !important; }
+            body.desk .trend-side #trendBtn .trend-arrow { transform: rotate(calc(-90deg + 180deg * var(--ty, 1))); }
+            .trend-side #trendBox { position: absolute; top: 0; right: 0; bottom: 0; width: calc(100% / 3); margin: 0; overflow: hidden; }
+            .trend-side #trendBox::before { content: ""; position: absolute; top: 0; left: 0; width: 1px; height: calc(100% * var(--ty, 1)); background: #2C2C2E; }
+            .trend-side #trendBody { padding-top: 52px; opacity: var(--tt, 1); transform: translateY(calc(14px * (1 - var(--tt, 1)))); }
+        }
         /* Tasti degli anni da confrontare nella telemetria. */
         #telemetryCompare:not(.hidden) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #AEAEB2; white-space: nowrap; }
         #chartHeader + #telemetryCompare { margin: 2px 0 10px; }
@@ -711,6 +751,14 @@
                     </div>
                     </div></div>
                 </div>
+                <!-- Solo con il grafico dei tempi: la riga apre l'analisi dei
+                     tempi in qualifica ed è anche il suo titolo (toggleTrend). -->
+                <button type="button" id="trendBtn" onclick="toggleTrend()" aria-expanded="false" aria-controls="trendBox">
+                    <svg class="trend-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 17 9 11 13 15 21 7"></polyline><polyline points="15 7 21 7 21 13"></polyline></svg>
+                    <span id="trendTitle" class="leading-snug italic font-bold tracking-tight uppercase">Analisi dei tempi in qualifica</span>
+                    <svg class="trend-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div id="trendBox" hidden><div id="trendBody"></div></div>
             </div>
         </div>
 
@@ -1798,6 +1846,7 @@
                 y: window.scrollY,
                 results: openResultPanels(),
                 testView,
+                trend: trendOpen,
                 panel: SEASON_PANELS.find(id => !document.getElementById(id).classList.contains('hidden')),
                 panelY: document.getElementById('panelDialogBox').scrollTop,
             };
@@ -1813,9 +1862,13 @@
                 return view && view.hash === location.hash && Date.now() - view.at < 60000 ? view : null;
             } catch (e) { return null; }
         }
-        async function restoreView({ y, results, testView = 'times', panel, panelY }) {
+        async function restoreView({ y, results, testView = 'times', trend, panel, panelY }) {
             showResultPanels(results);
             showTestView(testView);
+            if (trend) {
+                trendOpen = true;
+                loadTrend().catch(() => {}).then(() => { fillTrend('Analisi non disponibile al momento.'); applyTrend(); applyChartHeight(); });
+            }
             // L'altezza della pagina si assesta in qualche istante (grafici,
             // mappa del tracciato): si tiene il punto finché non si tocca nulla.
             const hold = new ResizeObserver(() => { if (lastInputAt) hold.disconnect(); else window.scrollTo(0, y); });
@@ -1907,10 +1960,12 @@
         // Promessa in corso mentre il riquadro del grafico cambia altezza: la
         // mappa sotto i grafici (telefono) si apre dopo, vedi openTrackMapWrap.
         let chartCardSettling = null;
-        function chartFadeTargets() {
+        // trend = anche l'analisi dei tempi, che in telemetria non c'è.
+        function chartFadeTargets(trend) {
             const row = document.getElementById('telemetryRow');
             const stats = document.getElementById('telemetryStats');
-            return row.contains(stats) ? [row] : [row, stats];
+            return [row, ...(row.contains(stats) ? [] : [stats]),
+                ...(trend ? [document.getElementById('trendBtn'), document.getElementById('trendBox')] : [])];
         }
         // Cambia il contenuto del riquadro del grafico (change) facendo
         // scorrere l'altezza da quella di prima a quella nuova (0,3 s): cambio
@@ -1928,7 +1983,7 @@
                 if (anim) anim.finished.then(done, done); else done();
             }
         }
-        function swapChartView(update) {
+        function swapChartView(update, trend = true) {
             if (chartSwapPending) return;
             const swap = () => {
                 update();
@@ -1936,7 +1991,7 @@
             };
             if (reducedMotion()) { swap(); return; }
             chartSwapPending = true;
-            const fadeOuts = chartFadeTargets().map(el => el.animate(
+            const fadeOuts = chartFadeTargets(trend).map(el => el.animate(
                 [{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }],
                 { duration: 200, easing: EASE_IN, fill: 'forwards' }));
             setTimeout(() => {
@@ -1946,7 +2001,7 @@
                 } finally {
                     // Anche con un errore: i grafici non restano invisibili.
                     fadeOuts.forEach(a => a.cancel());
-                    fadeIn(...chartFadeTargets());
+                    fadeIn(...chartFadeTargets(trend));
                 }
             }, 200);
         }
@@ -1956,7 +2011,154 @@
                 chartViewMode = chartViewMode === 'line' ? 'delta' : 'line';
                 updateChartViewToggleIcon();
                 syncUrlState();
-            });
+            }, false);
+        }
+
+        // --- ANALISI DEI TEMPI IN QUALIFICA ----------------------------------
+        // Dal 2027-01-01: la riga in fondo al riquadro del grafico apre, nello
+        // stesso riquadro, l'analisi dei tempi della pole rispetto agli anni
+        // precedenti, la stessa delle Statistiche (qualiTimes). È una per
+        // stagione, uguale per tutti i circuiti. Solo con il grafico dei tempi:
+        // in telemetria si toglie e tornando ai tempi si ritrova aperta.
+        let trendOpen = false;
+        let trendText = null;  // { year, text }, appena letto
+        let trendShift = null; // animazione su computer: { t: 0 chiusa - 1 aperta, openH, frame }
+        const trendVisible = () => trendOpen && chartViewMode !== 'telemetry';
+        const trendBeside = () => isDesktopLayout() && window.innerWidth >= 1024;
+
+        // L'analisi più recente: della stagione in corso se è conclusa,
+        // altrimenti dell'ultima che ce l'ha.
+        async function loadTrend() {
+            if (!statsData) await fetchStatsData();
+            for (const { year } of [statsData, ...(statsData.pastSeasons || [])]) {
+                const times = finalQualiTimes((await statsYearData(year)).season);
+                if (times) return (trendText = { year, text: times.text });
+            }
+            throw new Error('nessuna analisi dei tempi in qualifica');
+        }
+        function fillTrend(message) {
+            document.getElementById('trendBody').innerHTML = trendText
+                ? qualiTimesBody(trendText.text, `Stagione ${trendText.year}, tutti i circuiti. `)
+                : `<p class="text-sm text-gray-500">${message}</p>`;
+        }
+
+        // Riga e testo come devono stare, senza animazione: cambio di vista o
+        // di circuito, finestra ridimensionata, fine dell'animazione. Una
+        // tendina in corso verso lo stesso stato prosegue: sull'iPhone la barra
+        // di Safari, nascondendosi, conta come finestra ridimensionata.
+        function applyTrend() {
+            const open = trendVisible(), side = open && trendBeside(), box = document.getElementById('trendBox');
+            if (trendShift) {
+                cancelAnimationFrame(trendShift.frame);
+                trendShift = null;
+                if (currentChart) delete currentChart.resize;
+                ['--tx', '--ty', '--tt'].forEach(v => chartCard.style.removeProperty(v));
+            }
+            if (box.__slideAnim && (side || box.__slideTarget !== open)) box.__slideAnim.finish();
+            if (box.__slideAnim?.playState !== 'running') box.hidden = !open;
+            chartCard.classList.toggle('trend-off', chartViewMode === 'telemetry');
+            chartCard.classList.toggle('trend-side', side);
+            document.getElementById('trendBtn').setAttribute('aria-expanded', String(open));
+        }
+
+        // Altezza del grafico con il testo accanto: quella di prima più i 50px
+        // lasciati dalla riga salita in cima, così il riquadro resta alto
+        // uguale, e di più se il testo non ci sta: si legge intero, senza
+        // scorrere. 66px = la riga (52) e lo spazio sopra (14), 1px = bordo.
+        function trendSideChartHeight() {
+            const above = chartContainer.getBoundingClientRect().top - chartCard.getBoundingClientRect().top - 1;
+            const closed = above + DESKTOP_TIMES_CHART_HEIGHT + 66;
+            return DESKTOP_TIMES_CHART_HEIGHT + 50 + Math.max(0, document.getElementById('trendBody').offsetHeight - closed);
+        }
+
+        // Computer: il grafico si stringe ai due terzi mentre la riga scorre a
+        // destra; poi la riga sale in cima alla sua colonna e sotto compare il
+        // testo (0,7 s in tutto, con i tempi che si accavallano). Un solo
+        // avanzamento (t) per tutto, grafico compreso, ridisegnato a ogni
+        // fotogramma (con resizeDelay Chart.js aspetterebbe la fine). Chiudendo
+        // fa lo stesso al contrario; cliccata a metà, riparte da dove si trova.
+        function shiftTrend() {
+            const to = trendOpen ? 1 : 0, from = trendShift?.t ?? (chartCard.classList.contains('trend-side') ? 1 : 0);
+            if (trendShift) cancelAnimationFrame(trendShift.frame);
+            if (from === to || reducedMotion()) { applyTrend(); applyChartHeight(); return; }
+            const clamp = x => Math.min(1, Math.max(0, x));
+            const shift = trendShift = { t: from, openH: 0, frame: 0 };
+            const paint = () => {
+                const x = 1 - (1 - clamp(shift.t / .6)) ** 3, up = clamp((shift.t - .28) / .72);
+                const y = up < .5 ? 4 * up ** 3 : 1 - (2 - 2 * up) ** 3 / 2;
+                chartCard.style.setProperty('--tx', x);
+                chartCard.style.setProperty('--ty', y);
+                chartCard.style.setProperty('--tt', clamp((shift.t - .6) / .4));
+                chartContainer.style.height = `${DESKTOP_TIMES_CHART_HEIGHT + (shift.openH - DESKTOP_TIMES_CHART_HEIGHT) * y}px`;
+            };
+            document.getElementById('trendBtn').setAttribute('aria-expanded', String(trendOpen));
+            document.getElementById('trendBox').hidden = false;
+            chartCard.classList.add('trend-side');
+            shift.openH = trendSideChartHeight();
+            const start = performance.now(), ms = 700 * Math.abs(to - from);
+            const step = now => {
+                const k = clamp((now - start) / ms);
+                shift.t = from + (to - from) * k;
+                if (k === 1) { applyTrend(); applyChartHeight(); }
+                else { paint(); shift.frame = requestAnimationFrame(step); }
+                if (!currentChart) return;
+                // Ridisegnato adesso, non al fotogramma dopo (stop e 'none'), e
+                // solo da qui: Chart.js, che segue da sé la misura del
+                // riquadro, rimetterebbe quella del fotogramma prima.
+                if (k < 1) currentChart.resize = () => {};
+                currentChart.stop();
+                Chart.prototype.resize.call(currentChart);
+                currentChart.update('none');
+            };
+            step(start);
+        }
+
+        // Telefono e tablet: il testo scende a tendina sotto la riga. Se
+        // finirebbe fuori dallo schermo, o dietro la barra delle sezioni, la
+        // pagina scorre quanto basta, senza far uscire la riga.
+        function slideTrend() {
+            const btn = document.getElementById('trendBtn'), box = document.getElementById('trendBox');
+            btn.setAttribute('aria-expanded', String(trendOpen));
+            if (slideIsOpen(box) === trendOpen) return;
+            slide(box, trendOpen, v => { box.hidden = v; });
+            if (!trendOpen) return;
+            const { top, bottom } = btn.getBoundingClientRect(), textH = document.getElementById('trendBody').offsetHeight;
+            const below = Math.min(bottom + textH + (isDesktopLayout() ? 16 : 96) - window.innerHeight, top - 64);
+            if (below <= 0) return;
+            // Pagina subito alta come a testo aperto: con un anno solo (Madrid)
+            // è corta, e lo scorrimento si fermava alla sua fine di adesso.
+            const opening = box.__slideAnim;
+            if (opening) {
+                document.body.style.minHeight = `${document.body.offsetHeight + textH}px`;
+                const release = () => { document.body.style.minHeight = ''; };
+                opening.finished.then(release, release);
+            }
+            window.scrollBy({ top: below, behavior: reducedMotion() ? 'auto' : 'smooth' });
+        }
+
+        async function toggleTrend() {
+            trendOpen = !trendOpen;
+            if (trendOpen && !trendText) {
+                // Di solito i dati ci sono già (prefetchStats); con rete lenta
+                // si apre lo stesso e il testo arriva dopo.
+                let done = false;
+                const loading = loadTrend().catch(() => {}).then(() => { done = true; });
+                await Promise.race([loading, new Promise(r => setTimeout(r, 150))]);
+                fillTrend(done ? 'Analisi non disponibile al momento.' : 'Caricamento…');
+                if (!done) loading.then(fillTrendLate);
+            }
+            if (trendBeside()) shiftTrend(); else slideTrend();
+        }
+        function fillTrendLate() {
+            const h0 = chartCard.getBoundingClientRect().height, box = document.getElementById('trendBox');
+            fillTrend('Analisi non disponibile al momento.');
+            if (!trendVisible()) return;
+            // Ancora in apertura: prosegue verso l'altezza del testo intero.
+            if (trendShift) { trendShift.openH = trendSideChartHeight(); return; }
+            if (box.__slideAnim) { slide(box, true, v => { box.hidden = v; }); return; }
+            applyChartHeight();
+            animateHeightFrom(chartCard, h0);
+            fadeIn(document.getElementById('trendBody'));
         }
 
         // Il tasto "Telemetria" appare solo se il circuito scelto ha dati
@@ -3096,7 +3298,7 @@
         // scorrendo) riportava la telemetria su mobile a 200px.
         const DESKTOP_TIMES_CHART_HEIGHT = 360, DESKTOP_TELEMETRY_CHART_HEIGHT = 440;
         function chartContainerHeight() {
-            if (isDesktopLayout()) return (chartViewMode === 'telemetry' ? DESKTOP_TELEMETRY_CHART_HEIGHT : DESKTOP_TIMES_CHART_HEIGHT) + 'px';
+            if (isDesktopLayout()) return (chartViewMode === 'telemetry' ? DESKTOP_TELEMETRY_CHART_HEIGHT : trendVisible() && trendBeside() ? trendSideChartHeight() : DESKTOP_TIMES_CHART_HEIGHT) + 'px';
             if (isPhoneLandscape()) return Math.max(220, window.innerHeight - 64) + 'px';
             return chartViewMode === 'telemetry' ? '380px' : '';
         }
@@ -3120,6 +3322,7 @@
                 applyTelemetryWide();
                 placeTelemetryCompare();
                 applyDetailsPrefs(); // ordine di default diverso tra desktop e mobile
+                applyTrend();
                 applyChartHeight();
                 // Rotazione del telefono / cambio di layout: la telemetria va
                 // ricreata (asse Y compatto o no, altezze diverse). Non a ogni
@@ -5279,6 +5482,14 @@ void main() {
             fadeIn(gpCard);
         }
 
+        // Tempi in qualifica rispetto agli anni precedenti, scritti dall'IA una
+        // volta sola a stagione conclusa (dal 2026-12-20): qui nella scheda
+        // della stagione e, dal 2027-01-01, nel riquadro del grafico dei tempi
+        // (toggleTrend), con la nota che comincia dalla stagione (about).
+        const finalQualiTimes = s => s.racesDone >= s.racesTotal && s.qualiTimes?.text ? s.qualiTimes : null;
+        const qualiTimesBody = (text, about = '') => `${text.split(/\n\s*\n/).map(p => `<p class="text-sm text-gray-200 leading-relaxed mb-3">${escapeHtml(p.trim())}</p>`).join('')}
+                    <p class="text-[11px] text-gray-500">${about}Scritto con l'IA a fine stagione dai tempi della pole sul sito, qualifiche sul bagnato escluse.</p>`;
+
         function renderStats(data, gp, text) {
             statsView = data;
             const box = document.getElementById('statsContent');
@@ -5329,11 +5540,10 @@ void main() {
             // scritti dall'IA una volta sola dopo l'ultima gara. Con la
             // stagione nuova la scheda mostra quella nuova; si rilegge
             // scegliendo un GP di quell'anno nel menu.
-            const qualiTimes = s.racesDone >= s.racesTotal && s.qualiTimes?.text ? s.qualiTimes : null;
+            const qualiTimes = finalQualiTimes(s);
             const qualiTimesHtml = qualiTimes ? `<div class="${story ? 'mt-4 pt-4 border-t border-gray-800' : ''}">
                     <h3 class="text-lg leading-snug italic font-bold tracking-tight uppercase text-[#E10600] mb-3">Tempi in qualifica rispetto agli anni precedenti</h3>
-                    ${qualiTimes.text.split(/\n\s*\n/).map(p => `<p class="text-sm text-gray-200 leading-relaxed mb-3">${escapeHtml(p.trim())}</p>`).join('')}
-                    <p class="text-[11px] text-gray-500">Scritto con l'IA a fine stagione dai tempi della pole sul sito, qualifiche sul bagnato escluse.</p>
+                    ${qualiTimesBody(qualiTimes.text)}
                 </div>` : '';
             const storyCard = story || qualiTimes ? card(`La stagione ${data.year}${s.racesDone < s.racesTotal ? ' finora' : ''}`,
                 (story ? story.text.split(/\n\s*\n/).map(p => `<p class="text-sm text-gray-200 leading-relaxed mb-3">${escapeHtml(p.trim())}</p>`).join('') +
@@ -5983,6 +6193,16 @@ void main() {
                 </div>`).join('');
         }
 
+        // Toglie il grafico dei tempi. Chart.js rifà i conti 200 ms dopo un
+        // cambio di misura (resizeDelay), anche su un grafico già tolto: senza
+        // spegnere update, un errore in console.
+        function dropPoleChart() {
+            if (!currentChart) return;
+            currentChart.destroy();
+            currentChart.update = () => {};
+            currentChart = null;
+        }
+
         function renderChart() {
             // Senza Chart.js (offline e libreria mai salvata): solo il
             // messaggio. Vale per tutti i punti che ridisegnano il grafico.
@@ -5998,7 +6218,8 @@ void main() {
                 telemetryPanels.classList.remove('hidden');
                 document.getElementById('telemetryStats').classList.remove('hidden');
                 toggleIconBtn.classList.add('hidden');
-                if (currentChart) { currentChart.destroy(); currentChart = null; }
+                dropPoleChart();
+                applyTrend();
                 applyTelemetryWide();
                 // Su mobile l'altezza normale (200px, dal CSS) è troppo
                 // stretta per 3 pannelli leggibili: qui serve più spazio,
@@ -6008,7 +6229,6 @@ void main() {
                 return;
             }
 
-            chartContainer.style.height = chartContainerHeight();
             poleCanvas.style.display = '';
             telemetryPanels.classList.add('hidden');
             placeTrackMap(false);
@@ -6019,9 +6239,11 @@ void main() {
             document.getElementById('telemetryMapWrap').classList.remove('map-open');
             toggleIconBtn.classList.remove('hidden');
             updateChartViewToggleIcon();
+            applyTrend();
+            applyChartHeight();
 
             const filtered = currentFiltered;
-            if (currentChart) { currentChart.destroy(); currentChart = null; }
+            dropPoleChart();
             chartContainer.querySelector('[data-no-delta]')?.remove();
             const ctx = poleCanvas.getContext('2d');
 
