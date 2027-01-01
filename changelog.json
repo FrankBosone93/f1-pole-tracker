@@ -1,6 +1,34 @@
 {
   "entries": [
     {
+      "date": "2027-01-01",
+      "title": "Changelog — 1 Gennaio 2027",
+      "sections": [
+        {
+          "title": "Analisi dei tempi in qualifica",
+          "items": [
+            "In Qualifiche, in fondo al grafico dei tempi, c'è la nuova riga **«Analisi dei tempi in qualifica»**. Si apre lì un testo scritto con l'IA che spiega quanto sono cambiati i tempi della pole rispetto agli anni precedenti. Prima si leggeva solo nelle Statistiche.",
+            "Su computer il testo compare **accanto al grafico**, su telefono e tablet subito sotto. Parla di tutti i circuiti della stagione, non solo di quello scelto.",
+            "L'analisi si aggiorna **tre volte l'anno**, a ogni terzo di stagione: nel 2027 dopo 8, 16 e 24 gare. Prima usciva solo a fine stagione.",
+            "Un **pallino rosso** accanto al titolo avvisa che c'è un testo che non hai ancora aperto."
+          ]
+        },
+        {
+          "title": "Dettagli Qualifiche",
+          "items": [
+            "Nei riquadri dei singoli anni ora c'è scritto **«Vedi la telemetria»**: tocca il riquadro e si apre il giro della pole di quell'anno. Prima si leggeva solo «Telemetria»."
+          ]
+        },
+        {
+          "title": "Prossimo GP sul telefono",
+          "items": [
+            "Una **freccetta** a destra del conto alla rovescia chiude e riapre l'elenco delle sessioni. Da chiuso restano il nome del GP, le date e il conto alla rovescia.",
+            "Il telefono **ricorda** come l'hai lasciato."
+          ]
+        }
+      ]
+    },
+    {
       "date": "2026-12-30",
       "title": "Changelog — 30 Dicembre 2026",
       "sections": [
