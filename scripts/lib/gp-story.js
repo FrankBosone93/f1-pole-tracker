@@ -12,10 +12,11 @@
 //     paragrafi (GP per GP, classifica dopo ogni gara, titoli decisi, stagione
 //     in numeri, duelli tra compagni: seasonStoryInput in build-stats.js).
 //     Se non c'è, il sito non mostra la scheda;
-//   - qualiTimesStory (dal 2026-12-20): a stagione conclusa, un paragrafo
-//     sui tempi della pole rispetto agli anni precedenti, con i cambi di
-//     regolamento indicati (qualiTimesInput in build-stats.js). Il sito lo
-//     mostra sotto il racconto della stagione, nella stessa scheda.
+//   - qualiTimesStory (dal 2026-12-20; dal 2027-01-01 a ogni terzo di
+//     stagione, prima solo alla fine): un paragrafo sui tempi della pole
+//     rispetto agli anni precedenti, con i cambi di regolamento indicati
+//     (qualiTimesDue e qualiTimesInput in build-stats.js). Il sito lo mostra
+//     nel riquadro del grafico dei tempi e sotto il racconto della stagione.
 //
 // Chiave nella variabile d'ambiente ANTHROPIC_API_KEY (segreto del
 // repository, account API separato dall'abbonamento a Claude). Un testo si
@@ -45,8 +46,9 @@ Se "stagioneConclusa" è false, chiudi con cosa resta da decidere e quante gare 
 Riporta nomi, posizioni, punti e numeri esattamente come nei dati. Usa "ad" davanti a città e circuiti che iniziano per vocale (ad Austin, ad Imola, ad Interlagos) e davanti alle altre parole che iniziano per a. Non usare la parola "polista": scrivi "poleman" o "pilota in pole".`;
 
 const QUALI_SYSTEM = `Sei un giornalista di Formula 1 che scrive per un sito italiano di statistiche.
-Scrivi un paragrafo in italiano sull'andamento dei tempi in qualifica (tempi della pole position) della stagione appena conclusa rispetto agli anni precedenti: un solo paragrafo, 4-6 frasi, al massimo 130 parole, testo semplice senza titoli, elenchi, grassetti o emoji.
+Scrivi un paragrafo in italiano sull'andamento dei tempi in qualifica (tempi della pole position) della stagione rispetto agli anni precedenti: un solo paragrafo, 4-6 frasi, al massimo 130 parole, testo semplice senza titoli, elenchi, grassetti o emoji.
 Usa SOLO i dati forniti. Parti dal confronto con l'anno prima ("annoPerAnno": differenza mediana e quanti circuiti più lenti o più veloci), poi mettilo nella tendenza degli anni precedenti e cita al massimo due o tre circuiti significativi (differenze più grandi o più piccole, nuovi riferimenti del circuito o del regolamento, circuiti nuovi).
+Se "stagioneConclusa" è false il confronto riguarda solo le gare disputate finora ("gareDisputate"): dillo subito (per esempio "dopo 8 gare su 24"), non presentarlo come un bilancio della stagione e non fare previsioni sulle gare che mancano. Se è true, è il bilancio della stagione.
 Quando confronti anni con regolamenti diversi ("regolamenti", "cambioDiRegolamento") dillo sempre in modo esplicito, per esempio "con le auto del regolamento precedente", così è chiaro che le auto erano diverse. Non spiegare perché le auto sono più veloci o più lente: niente aerodinamica, motori, gomme, carburante o pesi, che non sono nei dati.
 Le qualifiche sul bagnato e i confronti segnati come non confrontabili non vanno usati come prova di velocità: al massimo dì che sono esclusi.
 Riporta tempi, anni, nomi e differenze esattamente come nei dati, con la virgola come in italiano (2,097 s). Usa "ad" davanti a città e circuiti che iniziano per vocale (ad Austin, ad Imola, ad Interlagos) e davanti alle altre parole che iniziano per a. Non usare la parola "polista": scrivi "poleman" o "pilota in pole".`;

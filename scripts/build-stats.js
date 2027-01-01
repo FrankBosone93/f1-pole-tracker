@@ -11,9 +11,9 @@
 //     squadra, pole trasformate in vittoria, prime file monopolizzate, duelli
 //     in qualifica tra compagni di squadra), la classifica dopo ogni gara
 //     (progress) e il racconto della stagione scritto da Claude (story, dal
-//     2026-11-08, vedi seasonStoryInput) e, a stagione conclusa, il paragrafo
-//     sui tempi in qualifica rispetto agli anni precedenti (qualiTimes, dal
-//     2026-12-20, vedi qualiTimesInput).
+//     2026-11-08, vedi seasonStoryInput) e, a ogni terzo di stagione, il
+//     paragrafo sui tempi in qualifica rispetto agli anni precedenti
+//     (qualiTimes, dal 2026-12-20, vedi qualiTimesDue e qualiTimesInput).
 //
 // Legge i file già scaricati dalle altre automazioni (calendar.json,
 // data.json, standings.json, telemetry.json, pace/). Richieste esterne: per
@@ -535,9 +535,24 @@ function seasonStoryInput(season, races, done, poles, stats, gpData) {
     };
 }
 
-// Tempi in qualifica a fine stagione (dal 2026-12-20): dati per il
-// paragrafo scritto da Claude sotto il racconto della stagione, che confronta
-// i tempi della pole della stagione appena conclusa con quelli degli anni
+// Quando scrivere il paragrafo sui tempi in qualifica (dal 2027-01-01, prima
+// solo a stagione conclusa): ogni volta che si raggiunge un terzo del
+// calendario, quindi tre volte l'anno con qualsiasi numero di gare. La gara
+// giusta è la prima con cui le gare disputate sono almeno uno, due o tre terzi
+// del totale: 8, 16 e 24 su 24; 8, 16 e 23 su 23; 8, 15 e 22 su 22. Ritorna
+// { third, races } = terzo raggiunto e gare da contare (le prime del
+// calendario: con quelle dopo il testo cambierebbe a ogni GP), o null prima
+// del primo terzo. prev = il paragrafo salvato: se per quel terzo c'è già
+// restano le sue gare, anche se nel frattempo il calendario si è accorciato o
+// allungato.
+function qualiTimesDue(done, total, prev) {
+    const third = Math.floor(3 * done / total);
+    if (third < 3 && prev?.third >= third) return { third: prev.third, races: prev.races };
+    return third ? { third, races: Math.ceil(third * total / 3) } : null;
+}
+
+// Dati per quel paragrafo, scritto da Claude: i tempi della pole delle gare
+// contate (races, racesTotal = quante ne ha la stagione) e quelli degli anni
 // precedenti (data.json, dal 2021). Qualifiche sul bagnato escluse dai
 // confronti; una differenza di oltre QUALI_OUTLIER_S secondi rispetto
 // all'anno prima (tracciato cambiato, come Singapore e Barcellona nel 2023,
@@ -549,7 +564,10 @@ const eraLabel = era => ({
     2022: 'regolamento 2022-2025 (auto a effetto suolo)',
     2026: 'regolamento 2026',
 }[era] || `regolamento dal ${era}`);
-function qualiTimesInput(season, races, poles) {
+function qualiTimesInput(season, races, racesTotal, allPoles) {
+    const counted = new Set(races.map(r => r.circuit));
+    const poles = allPoles.filter(p => p.year !== season || counted.has(p.circuit));
+    const ended = races.length === racesTotal;
     const dry = poles.filter(p => !isWet(p.weather));
     const poleOf = (year, circuit) => dry.find(p => p.year === year && p.circuit === circuit);
     const years = [...new Set(poles.map(p => p.year))].filter(y => y <= season).sort((a, b) => a - b);
@@ -607,10 +625,12 @@ function qualiTimesInput(season, races, poles) {
     }).filter(Boolean);
     return {
         stagione: season,
+        stagioneConclusa: ended,
+        gareDisputate: `${races.length} su ${racesTotal}`,
         regolamentoDellaStagione: eraLabel(era),
         primaStagioneDelRegolamento: era === season,
         regolamenti: [...new Set(years.map(eraOf))].map(e => ({ era: eraLabel(e), anni: years.filter(y => eraOf(y) === e).join(', ') })),
-        nota: `Tempi della pole position (dati dal ${years[0]}). Qualifiche sul bagnato escluse dai confronti; differenze di oltre ${QUALI_OUTLIER_S} s rispetto all'anno prima escluse dalle mediane.`,
+        nota: `Tempi della pole position (dati dal ${years[0]}). Qualifiche sul bagnato escluse dai confronti; differenze di oltre ${QUALI_OUTLIER_S} s rispetto all'anno prima escluse dalle mediane.${ended ? '' : ` Per il ${season} contano solo le gare disputate finora, per gli anni precedenti le stagioni intere.`}`,
         annoPerAnno,
         circuiti,
     };
@@ -827,22 +847,26 @@ async function main() {
         }
         if (!stats.story) delete stats.story;
 
-        // Tempi in qualifica (dal 2026-12-20): solo a stagione conclusa, con
-        // la pole di tutte le gare e il racconto della stagione già scritto
-        // dopo l'ultima gara. Poi resta fermo: con la stagione nuova questo
-        // file non si aggiorna più (si rilegge scegliendo l'anno nel sito).
-        const prevQuali = prevSeason?.qualiTimes;
-        const allPoles = races.every(r => poles.some(p => p.year === season && p.circuit === r.circuit));
-        if (done.length === races.length && allPoles && stats.story?.circuit === lastRace.circuit) {
+        // Tempi in qualifica (dal 2026-12-20, dal 2027-01-01 a ogni terzo di
+        // stagione, vedi qualiTimesDue): con la pole di tutte le gare contate e
+        // il racconto della stagione già scritto dopo l'ultimo GP. Fino ad
+        // allora, o se Claude non risponde, resta il paragrafo di prima. A
+        // stagione nuova questo file non si aggiorna più (si rilegge scegliendo
+        // l'anno nel sito).
+        stats.qualiTimes = prevSeason?.qualiTimes;
+        const due = qualiTimesDue(done.length, races.length, stats.qualiTimes);
+        const counted = due ? done.slice(0, due.races) : [];
+        if (due && stats.story?.circuit === lastRace.circuit && counted.every(r => poles.some(p => p.year === season && p.circuit === r.circuit))) {
+            let written = null;
             try {
                 const { qualiTimesStory } = require('./lib/gp-story');
-                stats.qualiTimes = await qualiTimesStory(qualiTimesInput(season, races, poles), prevQuali) || prevQuali;
+                written = await qualiTimesStory(qualiTimesInput(season, counted, races.length, poles), stats.qualiTimes);
+                if (written) stats.qualiTimes = { ...written, ...due };
             } catch (err) {
                 if (isCreditError(err)) creditExhausted = true;
                 console.warn(`⚠️  Racconto dei tempi in qualifica non disponibile (${err.message}).`);
-                stats.qualiTimes = prevQuali;
             }
-            if (!stats.qualiTimes) pending.push('racconto dei tempi in qualifica');
+            if (!written) pending.push('racconto dei tempi in qualifica');
         }
         if (!stats.qualiTimes) delete stats.qualiTimes;
     }
@@ -859,7 +883,7 @@ async function main() {
     (lastGp?.facts || []).forEach(f => console.log(`  ${f.icon} ${f.text}`));
     console.log(`Stagione ${season}: ${stats.racesDone}/${stats.racesTotal} GP, ${stats.drivers.length} piloti, ${stats.qualyDuels.length} duelli in qualifica, classifica dopo ${stats.progress.length} gare.`);
     if (stats.story) console.log(`  📖 (dopo ${stats.story.circuit}) ${stats.story.text}`);
-    if (stats.qualiTimes) console.log(`  ⏱️  ${stats.qualiTimes.text}`);
+    if (stats.qualiTimes) console.log(`  ⏱️  (dopo ${stats.qualiTimes.races} GP) ${stats.qualiTimes.text}`);
 
     // Dati esterni non ancora arrivati: il prossimo giro deve ricalcolare
     // anche se i file letti non cambiano.

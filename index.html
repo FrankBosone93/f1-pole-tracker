@@ -414,13 +414,16 @@
         #chartCard.trend-off #trendBtn { display: none; }
         #trendBtn { display: flex; align-items: center; width: calc(100% + 16px); height: 52px; margin: 12px -8px 0; padding: 0 16px; border-top: 1px solid #2C2C2E; color: #fff; text-align: left; cursor: pointer; }
         #trendBtn:focus-visible { outline: 2px solid #E10600; outline-offset: -4px; border-radius: var(--radius-lg); }
-        /* Su una riga sola anche sugli schermi più stretti. */
-        #trendTitle { flex: 1; min-width: 0; white-space: nowrap; font-size: min(18px, calc((100vw - 128px) / 15.5)); }
+        /* Su una riga sola anche sugli schermi più stretti (misura presa sul
+           grassetto). Da chiusa è una riga come le altre, aperta è il titolo
+           del testo: il grassetto arriva con l'apertura. */
+        #trendTitle { flex: 1; min-width: 0; white-space: nowrap; font-size: min(18px, calc((100vw - 128px) / 15.5)); font-weight: 400; }
+        #trendBtn[aria-expanded="true"] #trendTitle { font-weight: 700; }
         #trendBtn svg { flex: none; }
         .trend-icon { width: 22px; height: 22px; margin-right: 10px; color: #FF3B30; }
         .trend-arrow { width: 16px; height: 16px; }
         #trendBtn[aria-expanded="true"] .trend-arrow { transform: rotate(180deg); }
-        #trendBtn > * { transition: opacity .2s, transform .3s; }
+        #trendBtn > * { transition: opacity .2s, transform .3s, font-weight .3s; }
         @media (hover: hover) { #trendBtn:hover > * { opacity: .8; } }
         #trendBox { margin: 0 -8px; }
         #trendBody { padding: 2px 16px 16px; }
@@ -435,6 +438,7 @@
             body.desk #trendBtn .trend-arrow { transform: rotate(calc(-90deg + 180deg * var(--ty, 0))); }
             #chartCard.trend-side { padding-right: calc(16px + 100% / 3 * var(--tx, 1)); padding-bottom: calc(66px - 50px * var(--ty, 1)); }
             .trend-side #trendBtn { position: absolute; z-index: 1; top: calc((100% - 52px) * (1 - var(--ty, 1))); right: 0; width: calc(100% - 200% / 3 * var(--tx, 1)); margin: 0; border-top-color: rgb(44 44 46 / calc(1 - 4 * var(--ty, 1))); }
+            #chartCard.trend-side #trendTitle { font-weight: calc(400 + 300 * var(--ty, 1)); }
             .trend-side .trend-icon { width: calc(22px * (1 - var(--tx, 1))); margin-right: calc(10px * (1 - var(--tx, 1))); opacity: calc(1 - var(--tx, 1)) !important; }
             body.desk .trend-side #trendBtn .trend-arrow { transform: rotate(calc(-90deg + 180deg * var(--ty, 1))); }
             .trend-side #trendBox { position: absolute; top: 0; right: 0; bottom: 0; width: calc(100% / 3); margin: 0; overflow: hidden; }
@@ -755,7 +759,7 @@
                      tempi in qualifica ed è anche il suo titolo (toggleTrend). -->
                 <button type="button" id="trendBtn" onclick="toggleTrend()" aria-expanded="false" aria-controls="trendBox">
                     <svg class="trend-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 17 9 11 13 15 21 7"></polyline><polyline points="15 7 21 7 21 13"></polyline></svg>
-                    <span id="trendTitle" class="leading-snug italic font-bold tracking-tight uppercase">Analisi dei tempi in qualifica</span>
+                    <span id="trendTitle" class="leading-snug italic tracking-tight uppercase">Analisi dei tempi in qualifica</span>
                     <svg class="trend-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </button>
                 <div id="trendBox" hidden><div id="trendBody"></div></div>
@@ -2017,28 +2021,28 @@
         // --- ANALISI DEI TEMPI IN QUALIFICA ----------------------------------
         // Dal 2027-01-01: la riga in fondo al riquadro del grafico apre, nello
         // stesso riquadro, l'analisi dei tempi della pole rispetto agli anni
-        // precedenti, la stessa delle Statistiche (qualiTimes). È una per
-        // stagione, uguale per tutti i circuiti. Solo con il grafico dei tempi:
+        // precedenti, la stessa delle Statistiche (qualiTimes): la più
+        // recente, uguale per tutti i circuiti. Solo con il grafico dei tempi:
         // in telemetria si toglie e tornando ai tempi si ritrova aperta.
         let trendOpen = false;
-        let trendText = null;  // { year, text }, appena letto
+        let trendText = null;  // { year, season }, appena letta
         let trendShift = null; // animazione su computer: { t: 0 chiusa - 1 aperta, openH, frame }
         const trendVisible = () => trendOpen && chartViewMode !== 'telemetry';
         const trendBeside = () => isDesktopLayout() && window.innerWidth >= 1024;
 
-        // L'analisi più recente: della stagione in corso se è conclusa,
-        // altrimenti dell'ultima che ce l'ha.
+        // L'analisi più recente: della stagione in corso dal primo terzo di gare
+        // in poi, prima dell'ultima che ce l'ha.
         async function loadTrend() {
             if (!statsData) await fetchStatsData();
             for (const { year } of [statsData, ...(statsData.pastSeasons || [])]) {
-                const times = finalQualiTimes((await statsYearData(year)).season);
-                if (times) return (trendText = { year, text: times.text });
+                const { season } = await statsYearData(year);
+                if (season.qualiTimes) return (trendText = { year, season });
             }
             throw new Error('nessuna analisi dei tempi in qualifica');
         }
         function fillTrend(message) {
             document.getElementById('trendBody').innerHTML = trendText
-                ? qualiTimesBody(trendText.text, `Stagione ${trendText.year}, tutti i circuiti. `)
+                ? qualiTimesBody(trendText.season, trendText.year)
                 : `<p class="text-sm text-gray-500">${message}</p>`;
         }
 
@@ -5482,13 +5486,17 @@ void main() {
             fadeIn(gpCard);
         }
 
-        // Tempi in qualifica rispetto agli anni precedenti, scritti dall'IA una
-        // volta sola a stagione conclusa (dal 2026-12-20): qui nella scheda
-        // della stagione e, dal 2027-01-01, nel riquadro del grafico dei tempi
-        // (toggleTrend), con la nota che comincia dalla stagione (about).
-        const finalQualiTimes = s => s.racesDone >= s.racesTotal && s.qualiTimes?.text ? s.qualiTimes : null;
-        const qualiTimesBody = (text, about = '') => `${text.split(/\n\s*\n/).map(p => `<p class="text-sm text-gray-200 leading-relaxed mb-3">${escapeHtml(p.trim())}</p>`).join('')}
-                    <p class="text-[11px] text-gray-500">${about}Scritto con l'IA a fine stagione dai tempi della pole sul sito, qualifiche sul bagnato escluse.</p>`;
+        // Tempi in qualifica rispetto agli anni precedenti (dal 2026-12-20),
+        // scritti dall'IA a ogni terzo di stagione (dal 2027-01-01, prima solo
+        // alla fine; races = gare contate, nel 2026 non c'è: tutte): qui nella
+        // scheda della stagione e nel riquadro del grafico dei tempi
+        // (toggleTrend), dove la nota comincia dalla stagione (year).
+        const qualiTimesBody = ({ qualiTimes: { text, races }, racesTotal }, year) => {
+            const partial = races < racesTotal ? `dopo ${races} GP su ${racesTotal}` : '';
+            const about = year ? `Stagione ${year}, ${partial || 'tutti i circuiti'}. ` : partial && `${partial[0].toUpperCase()}${partial.slice(1)}. `;
+            return `${text.split(/\n\s*\n/).map(p => `<p class="text-sm text-gray-200 leading-relaxed mb-3">${escapeHtml(p.trim())}</p>`).join('')}
+                    <p class="text-[11px] text-gray-500">${about}Scritto con l'IA ${partial ? '' : 'a fine stagione '}dai tempi della pole sul sito, qualifiche sul bagnato escluse.</p>`;
+        };
 
         function renderStats(data, gp, text) {
             statsView = data;
@@ -5535,15 +5543,14 @@ void main() {
             // riscritto dopo ogni GP: paragrafi separati da una riga vuota.
             // Senza racconto (chiave o API non disponibili) la scheda non c'è.
             const story = s.story?.text ? s.story : null;
-            // A stagione conclusa (dal 2026-12-20), nella stessa scheda sotto
-            // il racconto: i tempi della pole rispetto agli anni precedenti,
-            // scritti dall'IA una volta sola dopo l'ultima gara. Con la
-            // stagione nuova la scheda mostra quella nuova; si rilegge
-            // scegliendo un GP di quell'anno nel menu.
-            const qualiTimes = finalQualiTimes(s);
+            // Nella stessa scheda, sotto il racconto: i tempi della pole
+            // rispetto agli anni precedenti (qualiTimesBody), dal primo terzo di
+            // stagione. Con la stagione nuova la scheda mostra quella nuova; si
+            // rilegge scegliendo un GP di quell'anno nel menu.
+            const qualiTimes = s.qualiTimes;
             const qualiTimesHtml = qualiTimes ? `<div class="${story ? 'mt-4 pt-4 border-t border-gray-800' : ''}">
                     <h3 class="text-lg leading-snug italic font-bold tracking-tight uppercase text-[#E10600] mb-3">Tempi in qualifica rispetto agli anni precedenti</h3>
-                    ${qualiTimesBody(qualiTimes.text)}
+                    ${qualiTimesBody(s)}
                 </div>` : '';
             const storyCard = story || qualiTimes ? card(`La stagione ${data.year}${s.racesDone < s.racesTotal ? ' finora' : ''}`,
                 (story ? story.text.split(/\n\s*\n/).map(p => `<p class="text-sm text-gray-200 leading-relaxed mb-3">${escapeHtml(p.trim())}</p>`).join('') +
