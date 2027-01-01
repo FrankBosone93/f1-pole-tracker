@@ -21,7 +21,7 @@
          (scripts/build-css.js), che rigenera styles.css e aggiorna il ?v= qui
          sotto (impronta del contenuto). Il workflow check-css.yml segnala se
          styles.css non è aggiornato. -->
-    <link rel="stylesheet" href="styles.css?v=4c3a187d58">
+    <link rel="stylesheet" href="styles.css?v=7f5abaea0c">
 
     <!-- Chart.js per il grafico, dal CDN. Versione FISSA con controllo di
          integrità (SRI): prima puntava alla "ultima versione", quindi una
@@ -182,6 +182,10 @@
         /* Tasti bassi 36px, ma si toccano per 46 come quello che hanno accanto. */
         #seasonButtonsDesktopSlot #seasonButtons button { position: relative; height: 36px; padding-top: 0; padding-bottom: 0; font-size: 11px; }
         #seasonButtonsDesktopSlot #seasonButtons button::after { content: ''; position: absolute; inset: -5px 0; }
+        /* Prossimo GP sul telefono: freccetta che chiude e riapre le sessioni. */
+        .gp-when { display: flex; flex: none; align-items: center; gap: 8px; margin-top: -3px; }
+        .gp-arrow { width: 18px; height: 18px; margin-right: -3px; color: #AEAEB2; transition: transform .3s; }
+        #gpToggle[aria-expanded="true"] .gp-arrow { transform: rotate(180deg); }
         /* Riquadro del prossimo GP (gpCardHtml): nome, date e conto alla
            rovescia su una riga; sotto, una colonna per sessione (--n), larga
            almeno quanto le sue scritte. */
@@ -420,6 +424,9 @@
            con l'apertura. */
         #trendTitle { flex: 1; min-width: 0; white-space: nowrap; font-size: min(16px, calc(100vw / 26)); font-weight: 400; }
         #trendBtn[aria-expanded="true"] #trendTitle { font-weight: 700; }
+        /* Pallino "da leggere", come quello delle Novità (syncTrendDot). */
+        #trendDot { display: inline-block; width: 8px; height: 8px; margin-left: 9px; border-radius: 50%; background: #E10600; vertical-align: calc(.35em - 4px); transition: opacity .2s, visibility .2s; }
+        #trendDot:not(.on) { opacity: 0; visibility: hidden; }
         #trendBtn svg { flex: none; }
         .trend-icon { width: 22px; height: 22px; margin-right: 10px; color: #FF3B30; }
         .trend-arrow { width: 16px; height: 16px; }
@@ -561,6 +568,7 @@
         body:not(.quali-wide) #detailsList > .year-row { min-height: 112px; }
         #detailsList .year-row { background: #1C1C1E; --tw-ring-inset: inset; outline-offset: -3px !important; border-radius: 22px; }
         @media (hover: hover) { #detailsList .year-row.cursor-pointer:hover { background: #2C2C2E; } }
+        #detailsList .year-row { -webkit-tap-highlight-color: transparent; } /* si schiarisce da solo, vedi updateApp */
         body.quali-wide #detailsList > .year-row { flex-direction: column-reverse; justify-content: flex-end; padding: .9rem; gap: .6rem; }
         body.quali-wide .year-time { text-align: left; font-size: var(--t); }
         body.quali-wide .year-driver { font-size: 14px; }
@@ -759,7 +767,7 @@
                      tempi in qualifica ed è anche il suo titolo (toggleTrend). -->
                 <button type="button" id="trendBtn" onclick="toggleTrend()" aria-expanded="false" aria-controls="trendBox">
                     <svg class="trend-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 17 9 11 13 15 21 7"></polyline><polyline points="15 7 21 7 21 13"></polyline></svg>
-                    <span id="trendTitle" class="leading-snug italic tracking-tight uppercase">Analisi dei tempi in qualifica</span>
+                    <span id="trendTitle" class="leading-snug italic tracking-tight uppercase">Analisi dei tempi in qualifica<span id="trendDot" role="img" aria-label="Da leggere"></span></span>
                     <svg class="trend-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </button>
                 <div id="trendBox" hidden><div id="trendBody"></div></div>
@@ -2044,6 +2052,24 @@
             document.getElementById('trendBody').innerHTML = trendText
                 ? qualiTimesBody(trendText.season, trendText.year)
                 : `<p class="text-sm text-gray-500">${message}</p>`;
+            syncTrendDot();
+        }
+
+        // Pallino rosso accanto al titolo finché il testo di adesso non è stato
+        // aperto su questo dispositivo: la prima volta e poi a ogni testo nuovo
+        // (ogni terzo di stagione, o se viene riscritto per un tempo corretto:
+        // hash, l'impronta salvata con il testo). Con il testo aperto davanti
+        // conta come letto. Senza testo (rete assente) il pallino non c'è.
+        const TREND_SEEN_KEY = 'trendSeen';
+        function syncTrendDot() {
+            if (!trendText) return;
+            const { hash } = trendText.season.qualiTimes, reading = trendVisible() && siteMode === 'quali';
+            let seen = null;
+            try {
+                if (reading) localStorage.setItem(TREND_SEEN_KEY, hash);
+                seen = localStorage.getItem(TREND_SEEN_KEY);
+            } catch (e) {}
+            document.getElementById('trendDot').classList.toggle('on', !reading && seen !== hash);
         }
 
         // Riga e testo come devono stare, senza animazione: cambio di vista o
@@ -2063,6 +2089,7 @@
             chartCard.classList.toggle('trend-off', chartViewMode === 'telemetry');
             chartCard.classList.toggle('trend-side', side);
             document.getElementById('trendBtn').setAttribute('aria-expanded', String(open));
+            syncTrendDot();
         }
 
         // Altezza del grafico con il testo accanto: quella di prima più i 50px
@@ -2142,9 +2169,10 @@
 
         async function toggleTrend() {
             trendOpen = !trendOpen;
-            if (trendOpen && !trendText) {
-                // Di solito i dati ci sono già (prefetchStats); con rete lenta
-                // si apre lo stesso e il testo arriva dopo.
+            // Di solito il testo c'è già (letto all'avvio, per il pallino); con
+            // rete lenta si apre lo stesso e il testo arriva dopo.
+            if (trendOpen && trendText) fillTrend();
+            else if (trendOpen) {
                 let done = false;
                 const loading = loadTrend().catch(() => {}).then(() => { done = true; });
                 await Promise.race([loading, new Promise(r => setTimeout(r, 150))]);
@@ -3188,12 +3216,14 @@
             updateModeToggle();
             // Pagina già disegnata: le Statistiche si scaricano in background
             // (telemetria e passo gara del circuito partono da updateApp).
-            if (urlState.site !== 'stats') prefetchStats();
+            const statsReady = urlState.site !== 'stats' && prefetchStats();
             if (urlState.site === 'pace') await setSiteMode('pace', { state: { year: urlState.year, circuit: urlState.circuit, a: urlState.a, b: urlState.b } });
             else if (urlState.site === 'stats') {
                 await setSiteMode('stats', { state: urlState });
                 if (urlState.focus === 'stagione') focusSeasonStory();
             } else if (urlState.focus === 'test') focusTests(urlState.date);
+            // Poi l'analisi dei tempi in qualifica, per il suo pallino.
+            Promise.resolve(statsReady).then(loadTrend).then(syncTrendDot).catch(() => {});
 
             // Hash incollato/modificato a mano nella stessa scheda (replaceState
             // non lo fa scattare, quindi nessun ciclo con syncUrlState).
@@ -4246,11 +4276,15 @@
             // Titolo "Interlagos (San Paolo) · R20" (dal 2026-11-11, prima
             // "20. Interlagos (San Paolo)"; col puntino dal 2026-11-12, prima
             // "- R20" come le schede GP delle Stats); stesso carattere di prima.
-            const headerHtml = `<div class="flex items-end justify-between gap-3">
-                    <div class="min-w-0"><div class="text-[17px] leading-tight font-bold text-white">${escapeHtml(race.isTest ? race.name : race.circuit)}</div>
-                    <div class="text-xs text-gray-400 mt-0.5">${raceSubtitle(race)}</div></div>
-                    ${countdown ? `<div class="featured-countdown num text-[17px] leading-tight font-semibold text-white whitespace-nowrap">${countdown}</div>` : ''}
-                </div>`;
+            // Telefono: l'intestazione intera è il tasto che chiude e riapre le
+            // sessioni (toggleGpSessions). Il nome ha una riga tutta sua; sotto,
+            // date a sinistra, conto alla rovescia e freccetta a destra.
+            const sessionsHtml = renderSessionsBlock(race, 'widget-mobile');
+            const headerHtml = `<span class="block text-[17px] leading-tight font-bold text-white">${escapeHtml(race.isTest ? race.name : race.circuit)}</span>
+                    <span class="flex items-end justify-between gap-2">
+                        <span class="min-w-0 text-xs text-gray-400 mt-0.5">${raceSubtitle(race)}</span>
+                        <span class="gp-when">${countdown ? `<span class="featured-countdown num text-[17px] leading-tight font-semibold text-white whitespace-nowrap">${countdown}</span>` : ''}<svg class="gp-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+                    </span>`;
 
             // idPrefix diverso per mobile/desktop: la stessa gara compare in
             // entrambi i contenitori contemporaneamente (uno nascosto via CSS,
@@ -4264,8 +4298,8 @@
             const openPanelIds = openResultPanels();
 
             mobileContainer.innerHTML = `<div class="bg-[#1C1C1E] px-4 py-3 rounded-xl border border-gray-800">
-                    <div class="mb-2.5 pb-2.5 border-b border-gray-800">${headerHtml}</div>
-                    ${renderSessionsBlock(race, 'widget-mobile')}
+                    <button type="button" id="gpToggle" onclick="toggleGpSessions()" aria-expanded="${!gpCollapsed}" aria-controls="gpSessions" class="block w-full text-left cursor-pointer">${headerHtml}</button>
+                    <div id="gpSessions" class="mt-2.5 pt-2.5 border-t border-gray-800"${gpCollapsed ? ' hidden' : ''}>${sessionsHtml}</div>
                 </div>`;
             // Computer: i risultati si aprono sotto la testata, non nel riquadro.
             const sessions = sessionList(race, 'widget-desktop');
@@ -4274,6 +4308,18 @@
                 .map(s => `<div id="${s.panelId}" class="hidden"><h3>${race.isTest ? '' : 'Risultati · '}${s.label}</h3>${s.panel}</div>`).join('');
 
             showResultPanels(openPanelIds);
+        }
+
+        // Telefono: chiude e riapre le sessioni del riquadro. Chiuso restano nome,
+        // date e conto alla rovescia, anche riaprendo il sito su questo
+        // dispositivo.
+        let gpCollapsed = !!detailsPrefs.gpCollapsed;
+        function toggleGpSessions() {
+            gpCollapsed = detailsPrefs.gpCollapsed = !gpCollapsed;
+            saveDetailsPrefs();
+            document.getElementById('gpToggle').setAttribute('aria-expanded', String(!gpCollapsed));
+            const sessions = document.getElementById('gpSessions');
+            slide(sessions, !gpCollapsed, v => { sessions.hidden = v; });
         }
 
         // Link della notifica dei test invernali (#s=test&d=2027-02-27): apre il
@@ -4285,7 +4331,10 @@
             const test = tests.find(t => t.date === date) || tests.filter(testIsOver).pop() || tests[0];
             if (!test) return;
             window.scrollTo(0, 0);
-            if (featuredTests()?.round === test.round) return showResultPanels(['widget-mobile', 'widget-desktop'].map(id => `${id}-results-${test.round}-riepilogo`));
+            if (featuredTests()?.round === test.round) {
+                if (gpCollapsed) { gpCollapsed = false; renderFeaturedRace(); } // solo per questa volta
+                return showResultPanels(['widget-mobile', 'widget-desktop'].map(id => `${id}-results-${test.round}-riepilogo`));
+            }
             if (document.getElementById('calendarPanel').classList.contains('hidden')) toggleCalendarPanel();
             showResultPanels([`cal-results-${test.round}-riepilogo`]);
             if (!slideIsOpen(document.getElementById(`raceSchedule-cal-${test.round}`))) toggleRaceSchedule('cal', test.round);
@@ -5239,6 +5288,7 @@ void main() {
                 await openPaceView();
             } else {
                 applyChartHeight();
+                syncTrendDot();
                 // Circuito cambiato intanto in un'altra sezione.
                 markPaceCircuits();
                 if (currentFiltered.length && currentFiltered[0].circuit !== select.value) updateApp(select.value);
@@ -5285,7 +5335,7 @@ void main() {
         // In background dopo la comparsa della pagina e cambiando circuito: la
         // scheda Statistiche si apre senza attese.
         function prefetchStats() {
-            (statsData ? Promise.resolve() : fetchStatsData()).then(() => {
+            return (statsData ? Promise.resolve() : fetchStatsData()).then(() => {
                 const gp = statsGpOf(select.value) || statsGps()[0];
                 return gp && Promise.all([statsYearData(gp.year), statsGpData(gp)]);
             }).catch(() => {});
@@ -6454,7 +6504,12 @@ void main() {
                 card.dataset.year = String(d.year);
                 card.className = "year-row" + (hasTelemetryForYear ? " cursor-pointer" : "");
                 if (hasTelemetryForYear) {
-                    card.onclick = () => showTelemetryForYear(d.year);
+                    card.onclick = () => {
+                        // Si schiarisce un attimo: sul telefono non c'è il
+                        // mouse che ci passa sopra.
+                        if (!reducedMotion()) card.animate([{ offset: 0, backgroundColor: '#3A3A3C' }], { duration: 500, easing: 'ease-in' });
+                        showTelemetryForYear(d.year);
+                    };
                     card.setAttribute('role', 'button');
                     card.tabIndex = 0;
                     card.title = `Vedi la telemetria del giro di pole ${d.year}`;
@@ -6467,7 +6522,7 @@ void main() {
                         <div class="year-driver">${escapeHtml(firstNames)} <span class="year-surname">${escapeHtml(surname)}${poleTyreHtml(getTelemetryEntry(String(d.year), circuitName)?.tyre)}</span></div>
                         <div class="year-team">${escapeHtml(d.team)}</div>
                         <div class="year-meta"><span>${escapeHtml(d.weather)}</span></div>
-                        ${hasTelemetryForYear ? '<div class="year-tel">Telemetria</div>' : ''}
+                        ${hasTelemetryForYear ? '<div class="year-tel">Vedi la telemetria</div>' : ''}
                         ${d.penaltyNote ? `<div class="year-note">${escapeHtml(d.penaltyNote)}</div>` : ''}
                     </div>
                     <div class="year-time num"><div class="${isRecord ? 'is-record' : ''}">${d.timeStr}</div><div class="year-gap ${isRecord ? 'is-record' : ''}" title="Distacco dal record del circuito">${gap}</div></div>
